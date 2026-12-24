@@ -38,7 +38,10 @@ export function assertCargoAuditReport(report, activePackages) {
     || report.vulnerabilities?.count !== 0
     || !Array.isArray(report.vulnerabilities?.list)
     || report.vulnerabilities.list.length !== 0) {
-    reject('a vulnerability is present');
+    const found = (report.vulnerabilities?.list ?? []).map(({ advisory, package: crate }) => (
+      `${advisory?.id} in ${crate?.name} ${crate?.version}: ${advisory?.title}`
+    ));
+    reject(`a vulnerability is present\n${found.join('\n')}`);
   }
   const warnings = report.warnings;
   if (!warnings || typeof warnings !== 'object' || Array.isArray(warnings)) {

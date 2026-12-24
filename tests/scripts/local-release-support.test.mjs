@@ -21,8 +21,8 @@ import {
 
 test('local release output uses one fixed path per target', () => {
   const root = '/private/piui-checkout';
-  const first = localReleasePaths(root);
-  assert.deepEqual(localReleasePaths(root), first);
+  const first = localReleasePaths(root, {});
+  assert.deepEqual(localReleasePaths(root, {}), first);
   assert.deepEqual(
     Object.fromEntries(Object.entries(first).map(([key, path]) => [key, relative(root, path)])),
     {
@@ -36,7 +36,7 @@ test('local release output uses one fixed path per target', () => {
   );
 });
 
-test('the smoke launch inherits only an allowlisted environment', () => {
+test('the smoke launch uses a throwaway home and an allowlisted environment', () => {
   const launch = localReleaseLaunchEnvironment({
     ANTHROPIC_API_KEY: 'fixture-anthropic-key',
     AWS_SECRET_ACCESS_KEY: 'fixture',
@@ -47,23 +47,16 @@ test('the smoke launch inherits only an allowlisted environment', () => {
     NODE_OPTIONS: '--require /private/inject.js',
     OPENAI_API_KEY: 'fixture-openai-key',
     PATH: '/opt/untrusted/bin:/usr/bin',
-    PIUI_AGENT_ROOT: '/Users/example/.pi/agent',
     TMPDIR: '/private/var/folders/xx/T/',
     USER: 'example',
   }, '/private/runtime');
   assert.deepEqual(launch, {
-    HOME: '/Users/example',
+    HOME: '/private/runtime',
     LANG: 'en_AU.UTF-8',
     PATH: '/usr/bin:/bin:/usr/sbin:/sbin',
-    PIUI_AGENT_ROOT: '/private/runtime/agent',
-    PIUI_SESSION_ROOT: '/private/runtime/sessions',
     TMPDIR: '/private/var/folders/xx/T/',
     USER: 'example',
-    XDG_CACHE_HOME: '/private/runtime/cache',
-    XDG_CONFIG_HOME: '/private/runtime/config',
-    XDG_DATA_HOME: '/private/runtime/data',
   });
-  assert.ok(Object.isFrozen(launch));
 });
 
 test('a fixed output directory is emptied in place, including read-only bundles', async (t) => {

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "au.com.piui.desktop",
   "build": {
-    "beforeBuildCommand": "node scripts/tauri-build-hook.mjs",
+    "beforeBuildCommand": "pnpm build",
     "frontendDist": "../dist"
   },
   "app": {

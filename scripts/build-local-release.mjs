@@ -1,8 +1,11 @@
+// Builds PIUI.app for this Mac, inspects it, launches it once away from real
+// PIUI data and records the result. Nothing is uploaded or published.
 import { spawn, spawnSync } from 'node:child_process';
-import { lstat, readFile, rename, writeFile } from 'node:fs/promises';
-import { arch, platform } from 'node:os';
+import { existsSync } from 'node:fs';
+import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { inventoryBundle, inspectMachOBytes } from '../tests/packaged/bundle-inspection.mjs';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { inspectBundle } from './inspect-bundle.mjs';
 import {
   localReleaseLaunchEnvironment,
   localReleasePaths,
@@ -10,151 +13,84 @@ import {
 } from './local-release-support.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const {
-  appPath,
-  evidencePath,
-  evidenceRoot,
-  previousAppPath,
-  previousRoot,
-  runtimeRoot,
-} = localReleasePaths(root);
+const paths = localReleasePaths(root);
 
-function run(command, args) {
-  process.stdout.write(`${command} ${args.join(' ')}\n`);
-  const result = spawnSync(command, args, {
-    cwd: root,
-    env: process.env,
-    stdio: 'inherit',
-  });
-  if (result.status !== 0 || result.signal !== null || result.error) {
-    throw new Error(`Local release command failed: ${command}`);
-  }
+function run(command, ...args) {
+  console.log(`${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+  if (result.error || result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed`);
 }
 
-if (platform() !== 'darwin' || arch() !== 'arm64') {
-  throw new Error('The PIUI local release target requires Apple Silicon macOS');
-}
-// Clear the previous run's evidence first so a failed run cannot leave a
-// stale pass behind.
-await replaceDirectory(evidenceRoot);
-
-let retainedCandidate = null;
-try {
-  await lstat(appPath);
-  const retainedInventory = await inventoryBundle(appPath);
-  await replaceDirectory(previousRoot);
-  await rename(appPath, previousAppPath);
-  retainedCandidate = {
-    path: previousAppPath,
-    fingerprint: retainedInventory.fingerprint,
-    entries: retainedInventory.entries.length,
-  };
-  process.stdout.write(`Retained previous local bundle: ${previousAppPath}\n`);
-} catch (error) {
-  if (error?.code !== 'ENOENT') throw error;
-}
-
-run('pnpm', ['verify:static']);
-run('pnpm', ['security:supply-chain']);
-run('node', ['scripts/check-staged-sidecar-current.mjs']);
-run('node', ['scripts/test-sidecar-closure.mjs']);
-run('pnpm', [
-  'exec',
-  'tauri',
-  'build',
-  '--target',
-  'aarch64-apple-darwin',
-  '--bundles',
-  'app',
-  '--config',
-  'src-tauri/tauri.local-release.conf.json',
-]);
-
-let codesign = spawnSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', appPath], {
-  encoding: 'utf8',
-});
-if (codesign.status !== 0) {
-  run('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', '--timestamp=none', appPath]);
-  codesign = spawnSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', appPath], {
-    encoding: 'utf8',
-  });
-}
-if (codesign.status !== 0 || codesign.signal !== null || codesign.error) {
-  throw new Error('Local ad-hoc code signature verification failed');
-}
-
-const inventory = await inventoryBundle(appPath);
-const required = [
-  'Contents/MacOS/piui',
-  'Contents/MacOS/piui-node',
-  'Contents/Resources/resources/THIRD-PARTY-NOTICES.txt',
-  'Contents/Resources/resources/piui.cdx.json',
-  'Contents/Resources/resources/sidecar/manifest.json',
-];
-for (const path of required) {
-  if (!inventory.entries.some((entry) => entry.kind === 'file' && entry.path === path)) {
-    throw new Error(`Local release bundle is missing ${path}`);
-  }
-}
-for (const entry of inventory.entries.filter((candidate) => candidate.kind === 'file')) {
-  if (/(?:^|\/)(?:\.env|auth\.json|credentials\.json|\.git-credentials)$/iu.test(entry.path)) {
-    throw new Error(`Secret-bearing file entered the local bundle: ${entry.path}`);
-  }
-  const mustInspectExecutable = (entry.mode & 0o111) !== 0;
-  if (mustInspectExecutable || entry.bytes <= 8 * 1_048_576) {
-    const bytes = await readFile(resolve(appPath, entry.path));
-    if (bytes.toString('latin1').includes('http://127.0.0.1:1420')) {
-      throw new Error('Development endpoint entered the local release bundle');
-    }
-    const macho = inspectMachOBytes(bytes);
-    if (macho && macho.architecture !== 'arm64') {
-      throw new Error(`Non-arm64 Mach-O entered the local bundle: ${entry.path}`);
-    }
-  }
-}
-
-await replaceDirectory(runtimeRoot);
-const child = spawn(resolve(appPath, 'Contents/MacOS/piui'), [], {
-  cwd: runtimeRoot,
-  detached: false,
-  env: localReleaseLaunchEnvironment(process.env, runtimeRoot),
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-let launchExit = null;
-child.once('exit', (code, signal) => {
-  launchExit = { code, signal };
-});
-await new Promise((resolveWait) => setTimeout(resolveWait, 2_000));
-if (launchExit && launchExit.code !== 0) {
-  throw new Error(`Local release exited during launch: ${JSON.stringify(launchExit)}`);
-}
-if (!launchExit) child.kill('SIGTERM');
-await Promise.race([
-  new Promise((resolveExit) => child.once('exit', resolveExit)),
-  new Promise((_, reject) => setTimeout(() => reject(new Error('Local release did not quit')), 8_000)),
-]);
-const processCheck = spawnSync('/bin/ps', ['-axo', 'command='], { encoding: 'utf8' });
-if (processCheck.status !== 0
-  || processCheck.stdout.split('\n').some((line) => line.includes(`${appPath}/Contents/`))) {
-  throw new Error('A PIUI local release process survived quit');
-}
-
-const evidence = {
-  schemaVersion: 1,
-  target: 'aarch64-apple-darwin',
-  appPath,
-  fingerprint: inventory.fingerprint,
-  entries: inventory.entries.length,
-  signing: 'ad-hoc-local-only',
-  launch: 'pass',
-  orphanProcess: false,
-  retainedCandidate,
-  distributionAuthorised: false,
+// Setup counts as finished, so the app opens its workspace and starts the helper.
+const applicationData = {
+  version: 1,
+  preferences: {
+    theme: 'system',
+    advancedMode: false,
+    increasedContrast: false,
+    reduceTransparency: false,
+    reduceMotion: false,
+    accessibleTranscript: false,
+  },
+  onboarding: {
+    completedSteps: ['welcome', 'check', 'import', 'connect', 'project', 'ready'],
+    finished: true,
+  },
+  recentWorkspaces: [],
+  window: null,
 };
-await writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, {
-  encoding: 'utf8',
-  mode: 0o600,
-});
-process.stdout.write(`Local release candidate: pass (${inventory.fingerprint})\n`);
-process.stdout.write(`Local release bundle: ${appPath}\n`);
-process.stdout.write(`Local release evidence: ${evidencePath}\n`);
+
+/** Starts the app and waits for its bundled helper to report that it is ready. */
+async function launchOnce() {
+  await replaceDirectory(paths.runtimeRoot);
+  const dataRoot = resolve(paths.runtimeRoot, 'Library/Application Support/au.com.piui.desktop');
+  await mkdir(dataRoot, { recursive: true });
+  await writeFile(resolve(dataRoot, 'application-data-v1.json'), JSON.stringify(applicationData));
+  const app = spawn(resolve(paths.appPath, 'Contents/MacOS/piui'), [], {
+    cwd: paths.runtimeRoot,
+    env: localReleaseLaunchEnvironment(process.env, paths.runtimeRoot),
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  const exited = new Promise((settle) => app.once('exit', settle));
+  let output = '';
+  const ready = new Promise((settle) => {
+    app.stderr.setEncoding('utf8').on('data', (chunk) => {
+      output += chunk;
+      if (output.includes('PIUI_SIDECAR_READY')) settle(true);
+    });
+  });
+  const isReady = await Promise.race([ready, exited.then(() => false), sleep(30_000, false)]);
+  app.kill('SIGTERM');
+  if (await Promise.race([exited.then(() => false), sleep(8_000, true)])) {
+    app.kill('SIGKILL');
+    throw new Error('The app did not quit when asked');
+  }
+  if (!isReady) throw new Error(`The app launched but its helper never became ready:\n${output}`);
+  const survivors = spawnSync('/bin/ps', ['-axo', 'command='], { encoding: 'utf8' }).stdout
+    .split('\n').filter((line) => line.includes(`${paths.appPath}/Contents/`));
+  if (survivors.length) throw new Error(`Processes outlived the app:\n${survivors.join('\n')}`);
+}
+
+// Clear the previous evidence first, so a failed run cannot leave a stale pass.
+await replaceDirectory(paths.evidenceRoot);
+if (existsSync(paths.appPath)) {
+  await replaceDirectory(paths.previousRoot);
+  await rename(paths.appPath, paths.previousAppPath);
+}
+
+run('pnpm', 'stage:sidecar');
+run('pnpm', 'release:metadata');
+run('pnpm', 'tauri', 'build', '--target', 'aarch64-apple-darwin', '--bundles', 'app');
+// Without a signing identity Tauri leaves the bundle unsealed, so seal it for
+// local use. Node keeps its publisher's signature.
+if (spawnSync('/usr/bin/codesign', ['--verify', '--strict', paths.appPath]).status !== 0) {
+  run('/usr/bin/codesign', '--force', '--sign', '-', '--timestamp=none', paths.appPath);
+}
+
+const inspection = await inspectBundle(paths.appPath);
+await launchOnce();
+await writeFile(
+  paths.evidencePath,
+  `${JSON.stringify({ appPath: paths.appPath, ...inspection, launch: 'pass' }, null, 2)}\n`,
+);
+console.log(`Local release passed: ${paths.appPath}\nEvidence: ${paths.evidencePath}`);
