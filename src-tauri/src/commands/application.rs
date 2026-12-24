@@ -173,8 +173,3 @@ pub async fn diagnostics_export(
     .map_err(|_| "diagnostics-export-worker-failed".to_string())??;
     Ok(true)
 }
-
-#[tauri::command]
-pub fn update_status() -> crate::domain::update_state::UpdateState {
-    crate::updates::UpdateConfiguration::default().state()
-}

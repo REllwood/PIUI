@@ -31,7 +31,7 @@ function invokedCommands(): Set<string> {
 
 function registeredCommands(): Set<string> {
   const source = readFileSync(resolve(root, 'src-tauri/src/lib.rs'), 'utf8');
-  const handlers = [...source.matchAll(/tauri::generate_handler!\[([\s\S]*?)\n\s*\];/gu)];
+  const handlers = [...source.matchAll(/tauri::generate_handler!\[([\s\S]*?)\n\s*\]/gu)];
   if (handlers.length === 0) throw new Error('Tauri command handler inventory was not found');
   return new Set(
     handlers
