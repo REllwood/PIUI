@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import viteConfig from '../../vite.config';
 
 const root = resolve(import.meta.dirname, '../..');
 
@@ -61,24 +62,36 @@ describe('Tauri authority boundary', () => {
     expect(JSON.stringify(capability)).not.toMatch(/shell|filesystem|fs:|http|process/iu);
   });
 
-  it('uses the exact restrictive production CSP without ambient remote authority', () => {
+  it('uses the exact restrictive content policies, in the app and in development', () => {
     const config = JSON.parse(
       readFileSync(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
     ) as {
       app: { withGlobalTauri: boolean; security: { csp: string }; windows: unknown[] };
     };
-    const csp = config.app.security.csp;
+    const policy = (connections: string) =>
+      [
+        "default-src 'none'",
+        "script-src 'self'",
+        "script-src-attr 'none'",
+        "style-src 'self'",
+        "style-src-attr 'none'",
+        "img-src 'self'",
+        "font-src 'self'",
+        `connect-src ${connections}`,
+        "object-src 'none'",
+        "frame-src 'none'",
+        "child-src 'none'",
+        "worker-src 'none'",
+        "media-src 'none'",
+        "manifest-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+      ].join('; ');
     expect(config.app.withGlobalTauri).toBe(false);
     expect(config.app.windows).toHaveLength(1);
-    expect(csp).toContain("default-src 'none'");
-    expect(csp).toContain("worker-src 'none'");
-    expect(csp).toContain("frame-ancestors 'none'");
-    expect(csp).toContain('connect-src ipc: http://ipc.localhost');
-    expect(csp).not.toContain('unsafe-inline');
-    expect(csp).not.toContain('unsafe-eval');
-    expect(csp).not.toMatch(/https?:\/\/\*/u);
-    expect(csp).not.toContain('file:');
-    expect(csp).not.toContain('data:');
-    expect(csp).not.toContain('blob:');
+    expect(config.app.security.csp).toBe(policy('ipc: http://ipc.localhost'));
+    const headers = viteConfig.server?.headers as Record<string, string>;
+    expect(headers['Content-Security-Policy']).toBe(policy("'none'"));
   });
 });

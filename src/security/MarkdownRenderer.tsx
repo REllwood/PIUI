@@ -25,14 +25,11 @@ import {
   MAX_PARSER_ELEMENTS,
   boundedAltText,
   highlightLineCount,
-  isOpaqueAssetCapability,
   isWithinHighlightBounds,
   prepareMarkdown,
   safeMarkdownUrlTransform,
   utf8Length,
   validateExternalHttps,
-  validateOpaqueAssetDescriptor,
-  type OpaqueAssetDescriptor,
   type ValidatedExternalTarget,
 } from './markdownPolicy';
 import {
@@ -42,20 +39,15 @@ import {
   type HighlightJobRegistry,
 } from './shikiHighlighter';
 
-export type SafeMarkdownSpikeProps = Readonly<{
+type MarkdownRendererProps = Readonly<{
   markdown: string;
-  assetRegistry: ReadonlyMap<string, OpaqueAssetDescriptor>;
   openExternal: (target: ValidatedExternalTarget) => void;
   complete?: boolean;
-  applicationOrigin?: string;
-  embedded?: boolean;
 }>;
 
 type MarkdownAuthority = Readonly<{
-  assetRegistry: ReadonlyMap<string, OpaqueAssetDescriptor>;
   openExternal: (target: ValidatedExternalTarget) => void;
   complete: boolean;
-  applicationOrigin: string;
   highlightJobs: HighlightJobRegistry;
 }>;
 
@@ -188,42 +180,15 @@ function SafeExternalLink({ children, href }: { children?: ReactNode; href?: str
   );
 }
 
-function OmittedAsset({ alt }: { alt?: string }) {
+// Remote and local images both reach outside the message, so only their
+// description is shown.
+function OmittedImage({ alt }: { alt?: string }) {
   const description = boundedAltText(alt);
   return (
     <span className="markdown__asset-omitted" role="note">
       <span aria-hidden="true">◇</span>
       <span>{description || 'No image description was provided'}</span>
       <span className="markdown__asset-reason">Image omitted for safety</span>
-    </span>
-  );
-}
-
-function SafeOpaqueImage({ src, alt }: { src?: string; alt?: string }) {
-  const authority = useContext(AuthorityContext);
-  if (!authority || typeof src !== 'string' || !isOpaqueAssetCapability(src)) {
-    return <OmittedAsset alt={alt} />;
-  }
-
-  const validated = validateOpaqueAssetDescriptor(
-    src,
-    authority.assetRegistry.get(src),
-    Date.now(),
-    authority.applicationOrigin,
-  );
-  const description = boundedAltText(alt);
-  if (!validated || !description) return <OmittedAsset alt={alt} />;
-
-  return (
-    <span className="markdown__asset-card">
-      <img
-        className="markdown__asset-image"
-        src={validated.url}
-        alt={description}
-        loading="lazy"
-        decoding="async"
-      />
-      <span className="markdown__asset-meta">Registered local image · {validated.mime}</span>
     </span>
   );
 }
@@ -479,7 +444,7 @@ const safeComponents: Components = {
   hr: ThematicBreak,
   br: LineBreak,
   a: SafeExternalLink,
-  img: SafeOpaqueImage,
+  img: OmittedImage,
   pre: CodeBlock,
   code: SafeCode,
   table: SafeTable,
@@ -559,30 +524,21 @@ function scrollPlainFallback(event: ReactKeyboardEvent<HTMLPreElement>): void {
   event.currentTarget.scrollLeft += event.key === 'ArrowRight' ? 48 : -48;
 }
 
-export function SafeMarkdownSpike({
+/** Renders untrusted Markdown as inert prose with no navigation or network authority. */
+export function MarkdownRenderer({
   markdown,
-  assetRegistry,
   openExternal,
   complete = true,
-  applicationOrigin = window.location.origin,
-  embedded = false,
-}: SafeMarkdownSpikeProps) {
+}: MarkdownRendererProps) {
   const prepared = useMemo(() => prepareMarkdown(markdown), [markdown]);
   const highlightJobs = useMemo(() => createHighlightJobRegistry(), [markdown]);
   const authority: MarkdownAuthority = useMemo(
-    () =>
-      Object.freeze({
-        assetRegistry,
-        openExternal,
-        complete,
-        applicationOrigin,
-        highlightJobs,
-      }),
-    [applicationOrigin, assetRegistry, complete, highlightJobs, openExternal],
+    () => Object.freeze({ openExternal, complete, highlightJobs }),
+    [complete, highlightJobs, openExternal],
   );
 
-  const content = (
-    <>
+  return (
+    <section className="markdown-embedded" aria-label="Message content">
       {prepared.rawHtmlOmitted ? (
         <details className="markdown__raw-audit" open>
           <summary>
@@ -630,33 +586,6 @@ export function SafeMarkdownSpike({
           </AuthorityContext.Provider>
         </article>
       )}
-    </>
-  );
-
-  if (embedded) {
-    return (
-      <section className="markdown-embedded" aria-label="Message content">
-        {content}
-      </section>
-    );
-  }
-
-  return (
-    <main className="markdown-spike" aria-labelledby="markdown-spike-title">
-      <header className="markdown-spike__header">
-        <p className="markdown-spike__eyebrow">Containment proof</p>
-        <h1 id="markdown-spike-title">Safe Markdown architecture spike</h1>
-        <p>
-          Untrusted prose can present text, but it receives no navigation, network or native command
-          authority.
-        </p>
-      </header>
-      <section className="markdown-spike__surface" aria-label="Contained Markdown message">
-        {content}
-      </section>
-      <footer className="markdown-spike__footer">
-        Browser containment evidence only · packaged WKWebView proof remains A.26
-      </footer>
-    </main>
+    </section>
   );
 }

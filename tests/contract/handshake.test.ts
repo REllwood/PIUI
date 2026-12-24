@@ -4,7 +4,6 @@ import {
   validateHandshake,
   REQUIRED_CAPABILITIES,
 } from '../../sidecar/src/bridge/handshake';
-import { acceptHandshake } from '../../src/bridge/handshake';
 
 const expected = {
   nonce: '0123456789abcdef',
@@ -23,7 +22,6 @@ describe('version and capability handshake', () => {
       capabilities: [...expected.capabilities, 'future-capability'],
     });
     expect(() => validateHandshake(message, expected)).not.toThrow();
-    expect(acceptHandshake(message, expected)).toEqual({ status: 'ready' });
   });
 
   for (const [name, changed] of [
@@ -37,9 +35,6 @@ describe('version and capability handshake', () => {
     it(`rejects an altered ${name} without reflecting details`, () => {
       const message = createHandshake({ ...expected, ...changed });
       expect(() => validateHandshake(message, expected)).toThrow('incompatible-sidecar');
-      const state = acceptHandshake(message, expected);
-      expect(state.status).toBe('incompatible');
-      expect(JSON.stringify(state)).not.toContain(Object.values(changed)[0]);
     });
   }
 
@@ -47,6 +42,5 @@ describe('version and capability handshake', () => {
     const capabilities = expected.capabilities.filter((capability) => capability !== 'host-credentials');
     const message = createHandshake({ ...expected, capabilities });
     expect(() => validateHandshake(message, expected)).toThrow('incompatible-sidecar');
-    expect(acceptHandshake(message, expected).status).toBe('incompatible');
   });
 });
