@@ -563,25 +563,6 @@
     },
     {
       "type": "library",
-      "name": "block-buffer",
-      "version": "0.12.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/block-buffer@0.12.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/utils"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "block-padding",
       "version": "0.3.3",
       "licenses": [
@@ -1190,25 +1171,6 @@
     },
     {
       "type": "library",
-      "name": "cpufeatures",
-      "version": "0.3.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/cpufeatures@0.3.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/utils"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "crc32fast",
       "version": "1.5.0",
       "licenses": [
@@ -1276,25 +1238,6 @@
         }
       ],
       "purl": "pkg:cargo/crypto-common@0.1.7",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/traits"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "crypto-common",
-      "version": "0.2.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/crypto-common@0.2.2",
       "externalReferences": [
         {
           "type": "website",
@@ -1375,44 +1318,6 @@
         {
           "type": "website",
           "url": "https://github.com/mmastrac/rust-ctor"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "curve25519-dalek-derive",
-      "version": "0.1.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/curve25519-dalek-derive@0.1.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "curve25519-dalek",
-      "version": "5.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/curve25519-dalek@5.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
         }
       ]
     },
@@ -1561,25 +1466,6 @@
         }
       ],
       "purl": "pkg:cargo/digest@0.10.7",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/traits"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "digest",
-      "version": "0.11.3",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/digest@0.11.3",
       "externalReferences": [
         {
           "type": "website",
@@ -1855,44 +1741,6 @@
     },
     {
       "type": "library",
-      "name": "ed25519-dalek",
-      "version": "3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ed25519-dalek@3.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "ed25519",
-      "version": "3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ed25519@3.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/signatures/tree/master/ed25519"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "embed_plist",
       "version": "1.2.2",
       "licenses": [
@@ -2116,25 +1964,6 @@
         {
           "type": "website",
           "url": "https://github.com/image-rs/fdeflate"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "fiat-crypto",
-      "version": "0.3.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0 OR BSD-1-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/fiat-crypto@0.3.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/mit-plv/fiat-crypto"
         }
       ]
     },
@@ -3123,25 +2952,6 @@
         {
           "type": "website",
           "url": "https://github.com/seanmonstar/httparse"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "hybrid-array",
-      "version": "0.4.14",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/hybrid-array@0.4.14",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/hybrid-array"
         }
       ]
     },
@@ -6156,25 +5966,6 @@
     },
     {
       "type": "library",
-      "name": "sha2",
-      "version": "0.11.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/sha2@0.11.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/hashes"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "shlex",
       "version": "2.0.1",
       "licenses": [
@@ -6208,25 +5999,6 @@
         {
           "type": "website",
           "url": "https://github.com/vorner/signal-hook"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "signature",
-      "version": "3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/signature@3.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/traits"
         }
       ]
     },
@@ -11932,25 +11704,6 @@
     },
     {
       "type": "library",
-      "name": "has-flag",
-      "version": "4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/has-flag@4.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/has-flag#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "hast-util-to-html",
       "version": "9.0.5",
       "licenses": [
@@ -14112,25 +13865,6 @@
         {
           "type": "website",
           "url": "https://github.com/remarkablemark/style-to-object#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "supports-color",
-      "version": "8.1.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/supports-color@8.1.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/supports-color#readme"
         }
       ]
     },

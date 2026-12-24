@@ -119,10 +119,6 @@ block-buffer 0.10.4 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/RustCrypto/utils
 
-block-buffer 0.12.1 [cargo]
-Licence: MIT OR Apache-2.0
-Upstream: https://github.com/RustCrypto/utils
-
 block-padding 0.3.3 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/RustCrypto/utils
@@ -251,10 +247,6 @@ cpufeatures 0.2.17 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/RustCrypto/utils
 
-cpufeatures 0.3.0 [cargo]
-Licence: MIT OR Apache-2.0
-Upstream: https://github.com/RustCrypto/utils
-
 crc32fast 1.5.0 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/srijs/rust-crc32fast
@@ -268,10 +260,6 @@ Licence: MIT OR Apache-2.0
 Upstream: https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-utils
 
 crypto-common 0.1.7 [cargo]
-Licence: MIT OR Apache-2.0
-Upstream: https://github.com/RustCrypto/traits
-
-crypto-common 0.2.2 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/RustCrypto/traits
 
@@ -290,14 +278,6 @@ Upstream: https://github.com/mmastrac/rust-ctor
 ctor 0.8.0 [cargo]
 Licence: Apache-2.0 OR MIT
 Upstream: https://github.com/mmastrac/rust-ctor
-
-curve25519-dalek-derive 0.1.1 [cargo]
-Licence: MIT/Apache-2.0
-Upstream: https://github.com/dalek-cryptography/curve25519-dalek
-
-curve25519-dalek 5.0.0 [cargo]
-Licence: BSD-3-Clause
-Upstream: https://github.com/dalek-cryptography/curve25519-dalek
 
 darling_core 0.23.0 [cargo]
 Licence: MIT
@@ -328,10 +308,6 @@ Licence: MIT
 Upstream: https://github.com/JelteF/derive_more
 
 digest 0.10.7 [cargo]
-Licence: MIT OR Apache-2.0
-Upstream: https://github.com/RustCrypto/traits
-
-digest 0.11.3 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/RustCrypto/traits
 
@@ -391,14 +367,6 @@ dyn-clone 1.0.20 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/dtolnay/dyn-clone
 
-ed25519-dalek 3.0.0 [cargo]
-Licence: BSD-3-Clause
-Upstream: https://github.com/dalek-cryptography/curve25519-dalek
-
-ed25519 3.0.0 [cargo]
-Licence: Apache-2.0 OR MIT
-Upstream: https://github.com/RustCrypto/signatures/tree/master/ed25519
-
 embed_plist 1.2.2 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/nvzqz/embed-plist-rs
@@ -446,10 +414,6 @@ Upstream: https://github.com/smol-rs/fastrand
 fdeflate 0.3.7 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/image-rs/fdeflate
-
-fiat-crypto 0.3.0 [cargo]
-Licence: MIT OR Apache-2.0 OR BSD-1-Clause
-Upstream: https://github.com/mit-plv/fiat-crypto
 
 field-offset 0.3.6 [cargo]
 Licence: MIT OR Apache-2.0
@@ -658,10 +622,6 @@ Upstream: https://github.com/hyperium/http
 httparse 1.10.1 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/seanmonstar/httparse
-
-hybrid-array 0.4.14 [cargo]
-Licence: MIT OR Apache-2.0
-Upstream: https://github.com/RustCrypto/hybrid-array
 
 hyper-util 0.1.20 [cargo]
 Licence: MIT
@@ -1297,10 +1257,6 @@ sha2 0.10.9 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/RustCrypto/hashes
 
-sha2 0.11.0 [cargo]
-Licence: MIT OR Apache-2.0
-Upstream: https://github.com/RustCrypto/hashes
-
 shlex 2.0.1 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/comex/rust-shlex
@@ -1308,10 +1264,6 @@ Upstream: https://github.com/comex/rust-shlex
 signal-hook-registry 1.4.8 [cargo]
 Licence: MIT OR Apache-2.0
 Upstream: https://github.com/vorner/signal-hook
-
-signature 3.0.0 [cargo]
-Licence: Apache-2.0 OR MIT
-Upstream: https://github.com/RustCrypto/traits
 
 simd-adler32 0.3.10 [cargo]
 Licence: MIT
@@ -2513,10 +2465,6 @@ graceful-fs 4.2.11 [npm]
 Licence: ISC
 Upstream: https://github.com/isaacs/node-graceful-fs#readme
 
-has-flag 4.0.0 [npm]
-Licence: MIT
-Upstream: https://github.com/sindresorhus/has-flag#readme
-
 hast-util-to-html 9.0.5 [npm]
 Licence: MIT
 Upstream: https://github.com/syntax-tree/hast-util-to-html#readme
@@ -2972,10 +2920,6 @@ Upstream: https://github.com/remarkablemark/style-to-js#readme
 style-to-object 1.0.14 [npm]
 Licence: MIT
 Upstream: https://github.com/remarkablemark/style-to-object#readme
-
-supports-color 8.1.1 [npm]
-Licence: MIT
-Upstream: https://github.com/chalk/supports-color#readme
 
 trim-lines 3.0.1 [npm]
 Licence: MIT
