@@ -16,7 +16,7 @@ fn lifecycle_crash_restarts_with_new_generations_then_halts_and_allows_user_reco
     let mut restart = RestartController::new(3, Duration::from_millis(5), Duration::from_secs(60));
 
     for attempt in 1..=3 {
-        crash_generation(&mut supervisor, generation, attempt);
+        crash(&mut supervisor, *old_pids.last().unwrap());
         let recovered = restart
             .automatic_restart(&mut supervisor, &paths)
             .expect("bounded automatic restart");
@@ -33,14 +33,13 @@ fn lifecycle_crash_restarts_with_new_generations_then_halts_and_allows_user_reco
         old_pids.push(recovered.pid.expect("recovered pid") as i32);
     }
 
-    crash_generation(&mut supervisor, generation, 4);
+    crash(&mut supervisor, *old_pids.last().unwrap());
     let halted = restart
         .automatic_restart(&mut supervisor, &paths)
         .expect_err("crash loop must halt");
     assert_eq!(halted, RESTART_HALTED_REPORT);
     assert!(restart.is_halted());
     assert!(!halted.contains('/'));
-    assert!(!halted.contains("code 70"));
 
     let user_recovered = restart
         .user_restart(&mut supervisor, &paths)
@@ -69,19 +68,8 @@ fn lifecycle_crash_restarts_with_new_generations_then_halts_and_allows_user_reco
     }
 }
 
-fn crash_generation(supervisor: &mut SidecarSupervisor, generation: u64, attempt: u64) {
-    let request: Envelope = serde_json::from_value(serde_json::json!({
-        "version": 1,
-        "kind": "request",
-        "id": format!("web-crash-{attempt}"),
-        "sequence": 1,
-        "payload": {"method": "spike.crash"}
-    }))
-    .unwrap();
-    supervisor
-        .send_for_generation(generation, &request)
-        .expect("crash request sent");
-    let _ = supervisor.receive_for_generation(generation, Duration::from_secs(1));
+fn crash(supervisor: &mut SidecarSupervisor, pid: i32) {
+    assert_eq!(unsafe { libc::kill(pid, libc::SIGKILL) }, 0);
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         let status = supervisor.status();

@@ -33,7 +33,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 
-async function startSidecar(extraEnv: Record<string, string> = {}): Promise<Harness> {
+async function startSidecar(): Promise<Harness> {
   const home = await mkdtemp(join(tmpdir(), 'piui-sidecar-process-'));
   roots.push(home);
   const child = spawn(process.execPath, [join(sidecar, 'dist/index.js')], {
@@ -44,7 +44,6 @@ async function startSidecar(extraEnv: Record<string, string> = {}): Promise<Harn
       PI_OFFLINE: '1',
       PIUI_DESKTOP_VERSION: '0.1.0',
       PIUI_HANDSHAKE_NONCE: 'process-test-00000001',
-      ...extraEnv,
     },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -98,37 +97,17 @@ function request(id: string, sequence: number, payload: Record<string, unknown>)
 const correlated = (id: string) => (frame: ProtocolEnvelope) => frame.correlationId === id;
 
 describe('sidecar process protocol', () => {
-  it('rejects the crash and stream fixtures unless test methods are enabled', async () => {
+  it('rejects an unknown method and keeps serving', async () => {
     const harness = await startSidecar();
-    harness.send(request('fixture-stream-1', 1, { method: 'stream.fixture' }));
-    const stream = await harness.waitFor(correlated('fixture-stream-1'), 'stream rejection');
-    expect(stream.kind).toBe('response');
-    expect(stream.error).toMatchObject({ category: 'invalid-request' });
-    harness.send(request('fixture-crash-1', 2, { method: 'spike.crash' }));
-    const crash = await harness.waitFor(correlated('fixture-crash-1'), 'crash rejection');
-    expect(crash.error).toMatchObject({ category: 'invalid-request' });
-    harness.send(request('status-1', 3, { method: 'status' }));
+    harness.send(request('unknown-1', 1, { method: 'no.such.method' }));
+    const rejected = await harness.waitFor(correlated('unknown-1'), 'rejection');
+    expect(rejected.kind).toBe('response');
+    expect(rejected.error).toMatchObject({ category: 'invalid-request' });
+    harness.send(request('status-1', 2, { method: 'status' }));
     expect((await harness.waitFor(correlated('status-1'), 'status')).payload).toMatchObject({
       status: 'ready',
     });
     expect(harness.child.exitCode).toBeNull();
-  });
-
-  it('serves the stream fixture when test methods are enabled', async () => {
-    const harness = await startSidecar({ PIUI_ENABLE_TEST_METHODS: '1' });
-    harness.send(request('fixture-stream-2', 1, { method: 'stream.fixture' }));
-    const terminal = await harness.waitFor(
-      (frame) =>
-        frame.correlationId === 'fixture-stream-2' && frame.payload.terminal === 'complete',
-      'stream terminal',
-    );
-    expect(terminal.kind).toBe('event');
-    expect(
-      harness.frames.some(
-        (frame) =>
-          frame.correlationId === 'fixture-stream-2' && frame.payload.eventType === 'stream.delta',
-      ),
-    ).toBe(true);
   });
 
   it('keeps stdout for protocol frames while other writers are sent to stderr', async () => {
