@@ -227,6 +227,9 @@ export default function (pi) {
   pi.registerTool(tool('mcp__fake__direct', { exposure: 'direct' }));
   pi.registerTool(tool('mcp__fake__codemode', { exposure: 'codemode' }));
   pi.registerTool(tool('mcp__fake__deferred', { exposure: 'deferred' }));
+  pi.registerTool(tool('read_mcp_resource'));
+  pi.registerTool(tool('list_mcp_resources'));
+  pi.registerTool(tool('list_mcp_resource_templates'));
   pi.registerPendingNamespace('late', new Promise(() => {}));
   pi.on('tool_call', () => { pi.registerTool(tool('late__tool')); pi.registerTool(tool('ls')); });
   pi.on('before_agent_start', () => {
@@ -292,14 +295,23 @@ export default function (pi) {
     expect(await readFile(marker, 'utf8')).toBe('loaded\n');
     expect(host.approvals.map((approval) => approval.toolName)).toEqual(['read', 'ls', 'bash']);
     // Not even registered: Pi would otherwise keep MCP names past the allowlist.
-    await expect(
-      callSession(product, session, 'product.setting.save', {
-        key: 'tools.active',
-        value: ['mcp__fake__direct'],
-        scope: 'project',
-        expectedRevision: 0,
-      }),
-    ).rejects.toThrow('setting-value-invalid');
+    for (const name of [
+      'plain_tool',
+      'mcp__fake__direct',
+      'read_mcp_resource',
+      'list_mcp_resources',
+      'list_mcp_resource_templates',
+    ]) {
+      await expect(
+        callSession(product, session, 'product.setting.save', {
+          key: 'tools.active',
+          value: [name],
+          scope: 'project',
+          expectedRevision: 0,
+        }),
+        name,
+      ).rejects.toThrow('setting-value-invalid');
+    }
   });
 
   it('ignores tools a repository names in its saved PIUI settings but PIUI does not wrap', async () => {

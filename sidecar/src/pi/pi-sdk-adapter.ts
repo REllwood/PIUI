@@ -874,10 +874,10 @@ export class PiSdkAdapter implements PiAdapter {
       sessionManager,
       model,
       thinkingLevel: 'medium',
-      // Only the wrapped tools exist in the session. Pi keeps `mcp__` tools past an
-      // allowlist unless they are excluded by name.
+      // Only the wrapped tools exist in the session. Pi keeps the names it reserves
+      // for MCP past an allowlist unless they are excluded as well.
       tools: definitions.map((definition) => definition.name),
-      excludeTools: ['mcp__*'],
+      excludeTools: ['mcp__*', '*_mcp_resource*'],
       customTools: [...definitions],
     });
     gate.bindSession(created.session);
