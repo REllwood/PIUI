@@ -6,7 +6,7 @@ import type { PublicAgentSession } from './public-sdk.js';
 
 export type ThinkingLevel = PublicAgentSession['thinkingLevel'];
 
-// Every level Pi 0.82 accepts. Keyed by Pi's own type so a level added to or
+// Every level Pi accepts. Keyed by Pi's own type so a level added to or
 // removed from Pi fails the build here. Pi, not PIUI, clamps a chosen level to
 // what the session's current model supports.
 const THINKING_LEVELS: Readonly<Record<ThinkingLevel, true>> = Object.freeze({
@@ -74,7 +74,24 @@ export class TypedSettingsAdapter {
     );
   }
 
-  seed(key: string, value: unknown, scope: SettingScope, origin: string): SettingRecord {
+  /** The value a settings file holds for a key, the project's before the user's. */
+  stored(key: string): unknown {
+    return (this.#states.get('project')?.values[key] ?? this.#states.get('global')?.values[key])
+      ?.value;
+  }
+
+  /**
+   * `usable` turns a stored value into one this session can apply, or undefined
+   * when none of it can be, for example a model Pi no longer has. The session's
+   * own value then stands in, and the file is left alone until the user saves.
+   */
+  seed(
+    key: string,
+    value: unknown,
+    scope: SettingScope,
+    origin: string,
+    usable: (stored: unknown) => unknown = (stored) => stored,
+  ): SettingRecord {
     const existing = this.#values.get(key);
     if (existing) return existing;
     assertSettingKey(key);
@@ -83,7 +100,7 @@ export class TypedSettingsAdapter {
     const global = this.#states.get('global')?.values[key];
     const stored = project ?? global;
     const storedScope: SettingScope = project ? 'project' : global ? 'global' : scope;
-    const nextValue = stored ? stored.value : value;
+    const nextValue = stored ? (usable(stored.value) ?? value) : value;
     assertSettingValue(key, nextValue);
     const record = Object.freeze({
       key,
@@ -125,7 +142,9 @@ export class TypedSettingsAdapter {
     if (
       (currentEntry?.revision ?? 0) !==
         (expectedRecord?.scope === scope ? expectedRecord.revision : 0) ||
-      (currentEntry && expectedRecord?.scope === scope && !sameJson(currentEntry.value, expectedRecord.value))
+      (currentEntry &&
+        expectedRecord?.scope === scope &&
+        !sameJson(currentEntry.value, this.#states.get(scope)?.values[key]?.value))
     ) {
       throw new Error('setting-save-conflict');
     }

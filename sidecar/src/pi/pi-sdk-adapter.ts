@@ -22,9 +22,7 @@ import { ChangeRegistry } from './changes.js';
 import { safeDiagnosticSnapshot } from './diagnostics.js';
 import {
   PublicModelRuntime,
-  PublicPackageManager,
   PublicSessionManager,
-  PublicSettingsManager,
   publicCreateAgentSessionFromServices,
   publicCreateAgentSessionServices,
   publicCreateToolDefinitions,
@@ -35,7 +33,9 @@ import {
   type PublicModelRuntimeInstance,
   type PublicSessionManagerInstance,
 } from './public-sdk.js';
+import { guardModelsConfig, namesShellCommand } from './models-config.js';
 import { describeProviders } from './providers.js';
+import { createPackageLifecycle, createSessionSettings } from './session-settings.js';
 import { SessionOwnership } from './sessions.js';
 import { userShellSpawnHook } from './shell-environment.js';
 import {
@@ -87,23 +87,34 @@ export class PiSdkAdapter implements PiAdapter {
   >();
   readonly #approvalHost: ApprovalHost;
   readonly #generation: number;
+  /** models.json names a shell command, so none of it was loaded. */
+  readonly #modelsConfigIgnored: boolean;
   readonly #queueNumbers = new Map<string, number>();
   #retirementFailures = 0;
 
-  private constructor(runtime: PublicModelRuntimeInstance, options: PiAdapterOptions) {
+  private constructor(
+    runtime: PublicModelRuntimeInstance,
+    options: PiAdapterOptions,
+    modelsConfigIgnored: boolean,
+  ) {
     this.#runtime = runtime;
+    this.#modelsConfigIgnored = modelsConfigIgnored;
     this.#approvalHost = options.approvalHost;
     this.#generation = options.generation;
   }
 
   static async create(options: PiAdapterOptions): Promise<PiSdkAdapter> {
+    const hostModels = hostModelsPath();
+    const modelsPath =
+      hostModels !== null && !(await namesShellCommand(hostModels)) ? hostModels : null;
     const runtime = await PublicModelRuntime.create({
       credentials: options.credentials,
       allowModelNetwork: options.allowModelNetwork === true,
-      modelsPath: hostModelsPath(),
+      modelsPath,
     });
+    if (modelsPath !== null) guardModelsConfig(runtime, modelsPath);
     await options.prepareModelRuntime?.(runtime);
-    return new PiSdkAdapter(runtime, options);
+    return new PiSdkAdapter(runtime, options, hostModels !== null && modelsPath === null);
   }
 
   listProviders(): Promise<readonly ProviderDescriptor[]> {
@@ -741,6 +752,7 @@ export class PiSdkAdapter implements PiAdapter {
       sessionCount: this.#sessions.list().length,
       rawRpcEnabled: false,
       retirementFailures: this.#retirementFailures,
+      modelsConfigIgnored: this.#modelsConfigIgnored,
     });
   }
 
@@ -806,31 +818,11 @@ export class PiSdkAdapter implements PiAdapter {
       request.workspacePath,
       bashSpawnHook ? { bashSpawnHook } : {},
     ).map(gate.decorateToolDefinition);
-    const settingsManager = PublicSettingsManager.create(request.workspacePath, request.agentDir, {
-      projectTrusted: true,
-    });
-    settingsManager.applyOverrides({
-      packages: [],
-      extensions: [],
-      enableAnalytics: false,
-    });
-    const packageSettingsManager = PublicSettingsManager.create(
-      request.workspacePath,
-      request.agentDir,
-      { projectTrusted: true },
-    );
-    packageSettingsManager.applyOverrides({
-      enableAnalytics: false,
-    });
-    const packageManager = new PublicPackageManager({
-      cwd: request.workspacePath,
-      agentDir: request.agentDir,
-      settingsManager: packageSettingsManager,
-    });
+    const settingsManager = createSessionSettings(request.workspacePath, request.agentDir);
     const resources = await ResourceRegistry.create(
       request.workspacePath,
       request.agentDir,
-      packageManager,
+      createPackageLifecycle(request.workspacePath, request.agentDir),
     );
     // Pi's resource loader keeps the exact extension path array it is given and
     // re-reads it on every reload, so an extension toggle rewrites this array in
@@ -885,14 +877,17 @@ export class PiSdkAdapter implements PiAdapter {
       sessionManager,
       model,
       thinkingLevel: 'medium',
-      noTools: 'builtin',
+      // Only the wrapped tools exist in the session. Pi keeps `mcp__` tools past an
+      // allowlist unless they are excluded by name.
+      tools: definitions.map((definition) => definition.name),
+      excludeTools: ['mcp__*'],
       customTools: [...definitions],
     });
     gate.bindSession(created.session);
     const watch = new SessionWatch();
     const watchGeneration = { value: 0 };
     const settings = await TypedSettingsAdapter.create(request.workspacePath, request.agentDir);
-    seedSettings(settings, created.session);
+    await seedSettings(settings, created.session);
     for (const record of settings.list()) {
       if (record.origin.startsWith('PIUI ')) {
         await applySetting(created.session, settings, record.key, record.value);
@@ -1110,11 +1105,35 @@ function boundedMessage(value: string): string {
   return value.slice(0, 262_144);
 }
 
-function seedSettings(settings: TypedSettingsAdapter, session: PublicAgentSession): void {
-  settings.seed('model.provider', session.model?.provider ?? null, 'project', 'Current Pi session');
-  settings.seed('model.id', session.model?.id ?? null, 'project', 'Current Pi session');
+async function seedSettings(
+  settings: TypedSettingsAdapter,
+  session: PublicAgentSession,
+): Promise<void> {
+  const stored = await storedModel(settings, session);
+  settings.seed(
+    'model.provider',
+    session.model?.provider ?? null,
+    'project',
+    'Current Pi session',
+    () => stored?.provider,
+  );
+  settings.seed(
+    'model.id',
+    session.model?.id ?? null,
+    'project',
+    'Current Pi session',
+    () => stored?.id,
+  );
   settings.seed('reasoning.level', session.thinkingLevel, 'project', 'Current Pi session');
-  settings.seed('tools.active', session.getActiveToolNames(), 'project', 'Current Pi session');
+  // The project's settings file is repository content and may name any tool.
+  const available = new Set(session.getAllTools().map((tool) => tool.name));
+  settings.seed(
+    'tools.active',
+    session.getActiveToolNames(),
+    'project',
+    'Current Pi session',
+    (names) => (names as readonly string[]).filter((name) => available.has(name)),
+  );
   settings.seed(
     'compaction.enabled',
     session.autoCompactionEnabled,
@@ -1123,6 +1142,15 @@ function seedSettings(settings: TypedSettingsAdapter, session: PublicAgentSessio
   );
   settings.seed('retry.enabled', session.autoRetryEnabled, 'project', 'Current Pi session');
   settings.seed('queue.follow-up-mode', session.followUpMode, 'project', 'Current Pi session');
+}
+
+/** The saved model, unless Pi dropped it or its provider has no credential any more. */
+async function storedModel(settings: TypedSettingsAdapter, session: PublicAgentSession) {
+  const provider = settings.stored('model.provider') ?? session.model?.provider;
+  const id = settings.stored('model.id');
+  if (typeof provider !== 'string' || typeof id !== 'string') return undefined;
+  const model = session.modelRuntime.getModel(provider, id);
+  return model && (await session.modelRuntime.checkAuth(provider)) ? model : undefined;
 }
 
 async function applySetting(

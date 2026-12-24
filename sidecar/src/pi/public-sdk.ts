@@ -47,6 +47,8 @@ export type PublicCreateAgentSessionRuntimeFactory = CreateAgentSessionRuntimeFa
 export type PublicSessionEntry = SessionEntry;
 export type PublicSessionHeader = SessionHeader;
 export type PublicSessionManagerInstance = SessionManager;
+export type PublicSettingsManagerInstance = SettingsManager;
+export type PublicSettings = ReturnType<SettingsManager['getGlobalSettings']>;
 export type PublicToolDefinition = ToolDefinition;
 
 export const PublicModelRuntime = ModelRuntime;

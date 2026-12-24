@@ -12,231 +12,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getAgentDir } from '@earendil-works/pi-coding-agent';
-import type { ProtocolEnvelope } from '@piui/protocol';
-import {
-  HostRequestClient,
-  type CohortApprovalRequestPayload,
-} from '../../sidecar/src/bridge/host-requests.js';
-import { SidecarRouter } from '../../sidecar/src/bridge/router.js';
-import type { AdapterTurnEvent } from '../../sidecar/src/pi/adapter.js';
 import {
   publicFauxAssistantMessage,
-  publicFauxProvider,
   publicFauxToolCall,
 } from '../../sidecar/src/pi/ai-public-sdk.js';
-import { PiSdkAdapter } from '../../sidecar/src/pi/pi-sdk-adapter.js';
-import { ProductRuntime } from '../../sidecar/src/pi/product-router.js';
-
-// Drives real Pi 0.82 turns through ProductRuntime -> PiSdkAdapter with pi-ai's
-// faux provider standing in for the model. Credentials and approvals travel
-// through the real HostRequestClient, answered by a scripted fake Rust host.
-
-const PROVIDER = 'piui-e2e-provider';
-const MODEL = 'piui-e2e-model';
-const THINKING_MODEL = 'piui-e2e-thinking-model';
-const workspaceId = `workspace-${'e'.repeat(32)}`;
-
-type Deferred = { promise: Promise<void>; resolve(): void };
-function deferred(): Deferred {
-  let resolve!: () => void;
-  const promise = new Promise<void>((settle) => {
-    resolve = settle;
-  });
-  return { promise, resolve };
-}
-
-function hex(value: number): string {
-  return value.toString(16).padStart(32, '0');
-}
-
-/** Answers the sidecar's private host requests the way Rust would. */
-class ScriptedHost {
-  readonly approvals: CohortApprovalRequestPayload[] = [];
-  readonly methods: string[] = [];
-  readonly client: HostRequestClient;
-  #sequence = 1;
-
-  constructor() {
-    this.client = new HostRequestClient({
-      router: new SidecarRouter(),
-      write: (envelope) => {
-        // Reply asynchronously, as the real pipe does.
-        setImmediate(() => this.#respond(envelope));
-      },
-    });
-  }
-
-  #respond(request: ProtocolEnvelope): void {
-    if (request.kind !== 'host-request') return;
-    const payload = request.payload as Record<string, unknown>;
-    const method = String(payload.method);
-    this.methods.push(method);
-    const count = this.#sequence++;
-    const base = {
-      version: 1 as const,
-      kind: 'host-response' as const,
-      id: `host-response-${count}`,
-      correlationId: request.id,
-      sequence: count,
-    };
-    if (method === 'credential.list') {
-      this.client.consume({ ...base, payload: { entries: [] } });
-    } else if (method === 'credential.get') {
-      this.client.consume({ ...base, payload: { found: false } });
-    } else if (method === 'approval.request') {
-      const approval = payload as unknown as CohortApprovalRequestPayload;
-      this.approvals.push(approval);
-      const index = this.approvals.length;
-      this.client.consume({
-        ...base,
-        decisionId: `decision-${hex(index)}`,
-        payload: {
-          schemaVersion: 2,
-          method: 'approval.resolve',
-          approvalId: `approval-${hex(index)}`,
-          transactionId: `transaction-${hex(index)}`,
-          invocationId: approval.invocationId,
-          toolCallId: approval.toolCallId,
-          inputDigest: approval.inputDigest,
-          cohortDigest: approval.cohort.cohortDigest,
-          decision: 'approved',
-          scopeIds: [`scope-${hex(index)}`],
-        },
-      });
-    } else if (method === 'approval.ready') {
-      this.client.consume({
-        ...base,
-        payload: {
-          schemaVersion: 2,
-          method: 'approval.ready-ack',
-          invocationId: payload.invocationId,
-          accepted: true,
-        },
-      });
-    } else if (method === 'approval.abandon') {
-      this.client.consume({
-        ...base,
-        payload: {
-          schemaVersion: 2,
-          method: 'approval.abandon-ack',
-          cohortDigest: payload.cohortDigest,
-          cancelled: true,
-        },
-      });
-    }
-  }
-}
-
-let requestNumber = 0;
-function productRequest(payload: Record<string, unknown>): ProtocolEnvelope {
-  requestNumber += 1;
-  return {
-    version: 1,
-    kind: 'request',
-    id: `rust-product-e2e-${requestNumber}`,
-    sequence: requestNumber,
-    payload,
-  };
-}
-
-function turnRequest(sessionId: string, generation: number, text: string): ProtocolEnvelope {
-  requestNumber += 1;
-  return {
-    version: 1,
-    kind: 'request',
-    id: `web-e2e-turn-${requestNumber}`,
-    sequence: requestNumber,
-    payload: {
-      method: 'product.turn.start',
-      schemaVersion: 1,
-      sessionId,
-      generation,
-      text,
-      retryPrevious: false,
-      attachments: [],
-    },
-  };
-}
-
-async function collect(stream: AsyncIterable<AdapterTurnEvent>): Promise<AdapterTurnEvent[]> {
-  const events: AdapterTurnEvent[] = [];
-  for await (const event of stream) events.push(event);
-  return events;
-}
-
-function streamedText(events: readonly AdapterTurnEvent[]): string {
-  return events
-    .filter((event) => event.type === 'text')
-    .map((event) => event.text)
-    .join('');
-}
-
-type Session = { id: string; generation: number; writable: boolean };
-
-function fauxProduct() {
-  const faux = publicFauxProvider({
-    api: 'piui-e2e-api',
-    provider: PROVIDER,
-    models: [
-      {
-        id: MODEL,
-        name: 'PIUI end-to-end model',
-        reasoning: false,
-        input: ['text'],
-        contextWindow: 200_000,
-        maxTokens: 4_096,
-      },
-      {
-        id: THINKING_MODEL,
-        name: 'PIUI end-to-end reasoning model',
-        reasoning: true,
-        input: ['text'],
-        contextWindow: 200_000,
-        maxTokens: 4_096,
-      },
-    ],
-    tokenSize: { min: 3, max: 3 },
-  });
-  const host = new ScriptedHost();
-  const product = new ProductRuntime(host.client, 1, (options) =>
-    PiSdkAdapter.create({
-      ...options,
-      allowModelNetwork: false,
-      prepareModelRuntime: (modelRuntime) => modelRuntime.registerNativeProvider(faux.provider),
-    }),
-  );
-  return { faux, host, product };
-}
-
-async function workspace(root: string): Promise<{ workspacePath: string; agentDir: string }> {
-  const workspacePath = join(root, 'workspace');
-  const agentDir = join(root, 'agent');
-  await mkdir(workspacePath);
-  await mkdir(agentDir);
-  return { workspacePath, agentDir };
-}
-
-async function createSession(
-  product: ProductRuntime,
-  workspacePath: string,
-  agentDir: string,
-  modelId = MODEL,
-): Promise<Session> {
-  const created = (await product.handle(
-    productRequest({
-      method: 'product.session.create',
-      schemaVersion: 1,
-      workspaceId,
-      workspaceRevision: 1,
-      workspacePath,
-      agentDir,
-      title: 'End to end',
-      providerId: PROVIDER,
-      modelId,
-    }),
-  )) as { session: Session };
-  return created.session;
-}
+import type { ProductRuntime } from '../../sidecar/src/pi/product-router.js';
+import {
+  THINKING_MODEL,
+  collect,
+  createSession,
+  deferred,
+  fauxProduct,
+  productRequest,
+  streamedText,
+  turnRequest,
+  workspace,
+  type Session,
+} from '../support/faux-product.js';
 
 describe('product runtime end to end with real Pi turns', () => {
   const originalHome = process.env.HOME;
@@ -268,7 +60,7 @@ describe('product runtime end to end with real Pi turns', () => {
     const { faux, host, product } = fauxProduct();
     runtime = product;
 
-    // 1. A brand-new session has no file on disk until Pi's first assistant reply.
+    // 1. A brand-new session has no file on disk until the first message.
     const session = await createSession(product, workspacePath, agentDir);
     expect(session).toMatchObject({ generation: 1, writable: true });
 
