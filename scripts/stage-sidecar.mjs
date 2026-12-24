@@ -1,5 +1,5 @@
 // Builds the sidecar and stages it, with its production dependencies only, where
-// Tauri bundles it. The staged tree replaces the previous one in a single rename.
+// Tauri bundles it. The finished tree is swapped in by rename.
 import { spawnSync } from 'node:child_process';
 import {
   chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile,
