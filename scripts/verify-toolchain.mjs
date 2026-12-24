@@ -52,7 +52,6 @@ const report = {
     tauri: '2.11.5',
     react: packageJson.dependencies.react,
     vite: packageJson.devDependencies.vite,
-    tailwind: packageJson.devDependencies.tailwindcss,
     reactAriaComponents: packageJson.dependencies['react-aria-components'],
     piSdk: packageJson.dependencies['@earendil-works/pi-coding-agent']
   }
