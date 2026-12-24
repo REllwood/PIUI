@@ -175,7 +175,11 @@ pub struct SupervisorPaths {
 impl SupervisorPaths {
     #[cfg(debug_assertions)]
     pub fn development() -> Result<Self, String> {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        // macOS holds a helper that lives under Documents until someone answers
+        // a privacy prompt, so a checkout there can point at a copy elsewhere.
+        let root = std::env::var_os("PIUI_DEV_RUNTIME_ROOT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")));
         Self::validated(
             root.join("binaries/piui-node-aarch64-apple-darwin"),
             root.join("resources/sidecar"),
@@ -1212,6 +1216,15 @@ impl Drop for ProductWaiter {
     }
 }
 
+/// Prints the helper's own last lines. They were redacted when captured.
+fn report_helper_output(diagnostics: &Mutex<VecDeque<String>>) {
+    if let Ok(lines) = diagnostics.lock() {
+        for line in lines.iter().rev().take(5).rev() {
+            eprintln!("PIUI_SIDECAR_OUTPUT {line}");
+        }
+    }
+}
+
 struct RunningSidecar {
     generation: u64,
     child: Child,
@@ -1365,6 +1378,9 @@ impl SidecarSupervisor {
         let handshake = match handshake.and_then(accept_first_protocol_envelope) {
             Ok(envelope) => envelope,
             Err(error) => {
+                // Whatever the helper last printed usually names the cause.
+                std::thread::sleep(Duration::from_millis(20));
+                report_helper_output(&diagnostics);
                 return self.abort_start(child, process_group, control, error);
             }
         };
@@ -1454,9 +1470,16 @@ impl SidecarSupervisor {
         error: String,
     ) -> Result<SidecarStatus, String> {
         control.deactivate();
-        self.last_failure = Some(error.clone());
+        self.record_failure(error.clone());
         let _ = terminate_group(&mut child, process_group);
         Err(error)
+    }
+
+    /// Every failure passes through here, so an automatic restart can recover
+    /// the helper without also erasing the reason it was needed.
+    fn record_failure(&mut self, reason: String) {
+        super::report_sidecar_failure(&reason);
+        self.last_failure = Some(reason);
     }
 
     pub fn status(&mut self) -> SidecarStatus {
@@ -1473,8 +1496,9 @@ impl SidecarSupervisor {
                 let process_group = running.child.id() as i32;
                 let _ = terminate_group(&mut running.child, process_group);
                 join_transport_threads(&mut running);
+                report_helper_output(&running.diagnostics);
             }
-            self.last_failure = Some(failure);
+            self.record_failure(failure);
             return stopped_status(self.last_failure.clone());
         }
         let Some(running) = self.running.as_mut() else {
@@ -1486,7 +1510,8 @@ impl SidecarSupervisor {
             let process_group = running.child.id() as i32;
             let _ = terminate_group(&mut running.child, process_group);
             join_transport_threads(&mut running);
-            self.last_failure = Some(match exit.code() {
+            report_helper_output(&running.diagnostics);
+            self.record_failure(match exit.code() {
                 Some(code) => format!("sidecar exited unexpectedly (code {code})"),
                 None => "sidecar exited unexpectedly (signal)".into(),
             });
