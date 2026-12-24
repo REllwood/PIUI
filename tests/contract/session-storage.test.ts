@@ -332,6 +332,66 @@ export default (pi) => pi.on('before_agent_start', async () => {
     ).resolves.toMatchObject({ setting: { value: MODEL } });
   });
 
+  it('keeps an Azure credential and model choice saved before Pi renamed the provider', async () => {
+    const { host, product } = fauxProduct();
+    runtime = product;
+    host.credentials.set('azure-openai-responses', {
+      type: 'api_key',
+      key: 'fixture-key',
+      env: { AZURE_OPENAI_BASE_URL: 'https://fixture.invalid/openai/v1' },
+    });
+    const providers = async () =>
+      (
+        (await product.handle(productRequest({ method: 'product.providers.list' }))) as {
+          providers: readonly { id: string; status: string; models: readonly { id: string }[] }[];
+        }
+      ).providers;
+    const azure = (await providers()).find((provider) => provider.id === 'azure');
+    expect(azure?.status).toBe('connected');
+    const modelId = azure!.models[0]!.id;
+    await writeFile(
+      join(agentDir, 'piui-settings.json'),
+      JSON.stringify({
+        version: 1,
+        revision: 1,
+        values: {
+          'model.provider': { value: 'azure-openai-responses', revision: 1 },
+          'model.id': { value: modelId, revision: 1 },
+        },
+      }),
+    );
+    const created = (await product.handle(
+      productRequest({
+        method: 'product.session.create',
+        schemaVersion: 1,
+        workspaceId,
+        workspaceRevision: 1,
+        workspacePath,
+        agentDir,
+        title: null,
+        providerId: 'azure-openai-responses',
+        modelId,
+      }),
+    )) as { session: Session };
+    const { settings } = await callSession<{ settings: readonly { key: string; value: unknown }[] }>(
+      product,
+      created.session,
+      'product.settings.list',
+    );
+    expect(settings.find((setting) => setting.key === 'model.provider')?.value).toBe('azure');
+    expect(settings.find((setting) => setting.key === 'model.id')?.value).toBe(modelId);
+    // Reading does not move the secret, and logging out leaves neither copy.
+    expect([...host.credentials.keys()]).toEqual(['azure-openai-responses']);
+    host.credentials.set('azure', { type: 'api_key', key: 'newer-key' });
+    await product.handle(
+      productRequest({ method: 'product.provider.logout', schemaVersion: 1, providerId: 'azure' }),
+    );
+    expect(host.credentials.size).toBe(0);
+    expect((await providers()).find((provider) => provider.id === 'azure')?.status).toBe(
+      'not-connected',
+    );
+  });
+
   it("changes none of the user's Pi files when it lists, resumes and configures a session", async () => {
     await writeSession([user('Earlier question'), assistant('Earlier answer')]);
     const files = {

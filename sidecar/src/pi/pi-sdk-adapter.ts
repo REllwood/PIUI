@@ -34,6 +34,7 @@ import {
   type PublicSessionManagerInstance,
 } from './public-sdk.js';
 import { guardModelsConfig, namesShellCommand } from './models-config.js';
+import { currentProviderId } from './provider-ids.js';
 import { describeProviders } from './providers.js';
 import { createPackageLifecycle, createSessionSettings } from './session-settings.js';
 import { SessionOwnership } from './sessions.js';
@@ -122,10 +123,11 @@ export class PiSdkAdapter implements PiAdapter {
   }
 
   async login(
-    providerId: string,
+    requestedProviderId: string,
     method: 'subscription' | 'api-key',
     interaction: AuthInteractionPort,
   ): Promise<AuthReceipt> {
+    const providerId = currentProviderId(requestedProviderId);
     const provider = this.#runtime.getProvider(providerId);
     if (!provider) throw new Error('provider-unknown');
     if (method === 'subscription' && !provider.auth.oauth)
@@ -148,7 +150,7 @@ export class PiSdkAdapter implements PiAdapter {
   }
 
   logout(providerId: string): Promise<void> {
-    return this.#runtime.logout(providerId);
+    return this.#runtime.logout(currentProviderId(providerId));
   }
 
   async listSessions(request: AdapterSessionListRequest): Promise<readonly AdapterSession[]> {
@@ -980,7 +982,8 @@ export class PiSdkAdapter implements PiAdapter {
     }
   }
 
-  async #selectModel(providerId?: string, modelId?: string) {
+  async #selectModel(requestedProviderId?: string, modelId?: string) {
+    const providerId = requestedProviderId && currentProviderId(requestedProviderId);
     if (providerId && modelId) {
       const exact = this.#runtime.getModel(providerId, modelId);
       if (!exact || !(await this.#runtime.checkAuth(providerId)))
@@ -1156,9 +1159,10 @@ async function seedSettings(
 
 /** The saved model, unless Pi dropped it or its provider has no credential any more. */
 async function storedModel(settings: TypedSettingsAdapter, session: PublicAgentSession) {
-  const provider = settings.stored('model.provider') ?? session.model?.provider;
+  const savedProvider = settings.stored('model.provider') ?? session.model?.provider;
   const id = settings.stored('model.id');
-  if (typeof provider !== 'string' || typeof id !== 'string') return undefined;
+  if (typeof savedProvider !== 'string' || typeof id !== 'string') return undefined;
+  const provider = currentProviderId(savedProvider);
   const model = session.modelRuntime.getModel(provider, id);
   return model && (await session.modelRuntime.checkAuth(provider)) ? model : undefined;
 }
