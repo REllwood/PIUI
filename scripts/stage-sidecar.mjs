@@ -1304,7 +1304,6 @@ async function validateProductionClosure(path) {
     'node_modules/@earendil-works/pi-ai/dist/index.js',
     'node_modules/yaml/dist/doc/directives.js',
     'node_modules/yaml/dist/doc/Document.js',
-    'node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme-schema.json',
     'node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/light.json',
     'node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json',
   ];

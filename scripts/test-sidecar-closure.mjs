@@ -21,7 +21,6 @@ const required = [
   'node_modules/@earendil-works/pi-coding-agent/dist/utils/changelog.js',
   'node_modules/yaml/dist/doc/directives.js',
   'node_modules/yaml/dist/doc/Document.js',
-  'node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme-schema.json',
   'node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/light.json',
   'node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json',
 ];
