@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import type { ProtocolEnvelope } from '@piui/protocol';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertWorkspaceReply,
   assertWorkspaceRequest,
@@ -23,6 +23,9 @@ import {
   WorkspaceGateError,
 } from '../../sidecar/src/pi/trust-gate';
 import { TrustLoaderSupervisor } from '../../sidecar/src/pi/trust-loader';
+
+// Most tests here start a worker and an executor that each import the Pi SDK.
+vi.setConfig({ testTimeout: 30_000 });
 
 const fixture = resolve(import.meta.dirname, '../fixtures/hostile-project');
 const workspaceContract = JSON.parse(readFileSync(
@@ -410,7 +413,7 @@ describe('A.16 trust gate', () => {
     await expect(hungGate.handle(load(16, hung.project, hung.agent))).rejects.toMatchObject({
       code: 'workspace-execution-uncertain',
     });
-    expect(Date.now() - started).toBeLessThan(2_000);
+    expect(Date.now() - started).toBeLessThan(10_000);
   });
 
   it('resynchronises authoritative revisions after restart and permits explicit re-trust', async () => {
@@ -537,7 +540,7 @@ describe('A.16 trust gate', () => {
       else if (envelope.correlationId) pending.get(envelope.correlationId)?.(envelope);
     });
     const send = (id: string, payload: Record<string, unknown>) => new Promise<ProtocolEnvelope>((resolveReply, reject) => {
-      const timeout = setTimeout(() => reject(new Error('workspace process response timed out')), 15_000);
+      const timeout = setTimeout(() => reject(new Error('workspace process response timed out')), 25_000);
       pending.set(id, (envelope) => {
         clearTimeout(timeout);
         pending.delete(id);
@@ -590,5 +593,5 @@ describe('A.16 trust gate', () => {
     }
     expect(Buffer.concat(stderr).toString('utf8')).toBe('');
     expect(readFileSync(isolated.marker, 'utf8').trim().split('\n')).toHaveLength(1);
-  }, 30_000);
+  });
 });

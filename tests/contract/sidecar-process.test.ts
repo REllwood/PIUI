@@ -4,12 +4,15 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProtocolEnvelope } from '@piui/protocol';
 
 // Spawns the built sidecar (test:contract builds it first) and speaks the real
 // JSONL protocol over its pipes.
 const sidecar = resolve(import.meta.dirname, '../../sidecar');
+
+// Every test here starts a real Node process that imports the whole Pi SDK.
+vi.setConfig({ testTimeout: 30_000 });
 
 type Harness = {
   child: ChildProcessWithoutNullStreams;
@@ -75,7 +78,7 @@ async function startSidecar(extraEnv: Record<string, string> = {}): Promise<Harn
       const existing = frames.find(predicate);
       if (existing) return Promise.resolve(existing);
       return new Promise((settle, reject) => {
-        const timer = setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 10_000);
+        const timer = setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 25_000);
         waiters.push({
           predicate,
           settle: (frame) => {
