@@ -812,7 +812,6 @@ export class PiSdkAdapter implements PiAdapter {
     settingsManager.applyOverrides({
       packages: [],
       extensions: [],
-      enableInstallTelemetry: false,
       enableAnalytics: false,
     });
     const packageSettingsManager = PublicSettingsManager.create(
@@ -821,7 +820,6 @@ export class PiSdkAdapter implements PiAdapter {
       { projectTrusted: true },
     );
     packageSettingsManager.applyOverrides({
-      enableInstallTelemetry: false,
       enableAnalytics: false,
     });
     const packageManager = new PublicPackageManager({

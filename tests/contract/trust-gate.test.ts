@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -76,7 +77,7 @@ function forgedTranscriptWorker(executorSource: string) {
 }
 
 function isolatedFixture() {
-  const base = mkdtempSync(join(tmpdir(), 'piui-trust-gate-'));
+  const base = realpathSync(mkdtempSync(join(tmpdir(), 'piui-trust-gate-')));
   temporaryDirectories.push(base);
   const project = join(base, 'project');
   const agent = join(base, 'agent');
@@ -164,6 +165,20 @@ describe('A.16 trust gate', () => {
     });
     expect(readFileSync(isolated.marker, 'utf8').trim().split('\n')).toHaveLength(1);
     expect(JSON.stringify(toolPolicy)).toBe(policyBefore);
+  });
+
+  it('loads a snapshot whose temporary root is reached through a link', async () => {
+    // macOS links /var to /private/var, and the host stages snapshots there.
+    const isolated = isolatedFixture();
+    const linked = join(isolated.base, 'linked');
+    symlinkSync(isolated.base, linked);
+    const gate = trustGate(21);
+    await gate.handle(open(21));
+    await gate.handle(authorise(21));
+    await expect(
+      gate.handle(load(21, join(linked, 'project'), join(linked, 'agent'))),
+    ).resolves.toMatchObject({ resourceState: 'loaded' });
+    expect(readFileSync(isolated.marker, 'utf8').trim()).toBe('imported');
   });
 
   it('rejects stale, skipped, unknown, path-smuggling and disconnected requests without execution', async () => {
