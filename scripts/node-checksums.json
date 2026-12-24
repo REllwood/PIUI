@@ -2,7 +2,8 @@
   "22.23.1": {
     "darwin-arm64": {
       "archive": "node-v22.23.1-darwin-arm64.tar.gz",
-      "sha256": "ef28d8fab2c0e4314522d4bb1b7173270aa3937e93b92cb7de79c112ac1fa953"
+      "sha256": "ef28d8fab2c0e4314522d4bb1b7173270aa3937e93b92cb7de79c112ac1fa953",
+      "executableSha256": "2e3f1286a7eb3736346ed1803e458a0ff909e2b2d5bc746144dcb76970e9b99d"
     }
   }
 }
