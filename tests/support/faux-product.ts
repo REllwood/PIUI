@@ -233,7 +233,12 @@ export function fauxProduct() {
     PiSdkAdapter.create({
       ...options,
       allowModelNetwork: false,
-      prepareModelRuntime: (modelRuntime) => modelRuntime.registerNativeProvider(faux.provider),
+      prepareModelRuntime: async (modelRuntime) => {
+        modelRuntime.registerNativeProvider(faux.provider);
+        // Registering starts a refresh in the background. Settle it here, because
+        // Pi answers from the last finished one while another is in flight.
+        await modelRuntime.refresh({ allowNetwork: false });
+      },
     }),
   );
   return { faux, host, product };

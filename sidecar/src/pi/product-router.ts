@@ -469,7 +469,7 @@ export class ProductRuntime {
   #adapter: Promise<PiAdapter> | undefined;
 
   // The factory is an in-process test seam; the sidecar entry point always uses
-  // the pinned Pi 0.82 adapter.
+  // the pinned Pi adapter.
   constructor(
     host: HostRequestClient,
     generation: number,

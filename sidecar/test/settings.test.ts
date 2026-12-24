@@ -20,7 +20,7 @@ async function settingsRoot(): Promise<{ workspace: string; agent: string }> {
 }
 
 describe('thinking level settings', () => {
-  it('accepts every level Pi 0.82 accepts, including max, and nothing else', () => {
+  it('accepts every level Pi accepts, including max, and nothing else', () => {
     for (const level of ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']) {
       expect(isThinkingLevel(level)).toBe(true);
     }

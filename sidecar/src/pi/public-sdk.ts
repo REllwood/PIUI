@@ -55,10 +55,10 @@ export const PublicModelRuntime = ModelRuntime;
 export const PublicPackageManager = DefaultPackageManager;
 export const PublicSessionManager = SessionManager;
 export const PublicSettingsManager = SettingsManager;
-// Pi 0.82 declares getDefaultSessionDir in its session-manager module but does
+// Pi declares getDefaultSessionDir in its session-manager module but does
 // not re-export it from the supported package root. Keep the pinned encoding
 // here so PIUI can pass its native-granted agent directory without a deep SDK
-// import. The adapter contract test locks this to the 0.82 behaviour.
+// import. The adapter contract test compares it with what Pi itself uses.
 export function publicDefaultSessionDir(cwd: string, agentDir: string): string {
   const resolvedCwd = resolve(cwd);
   const safePath = `--${resolvedCwd.replace(/^[/\\]/u, '').replaceAll(/[/\\:]/gu, '-')}--`;
@@ -265,7 +265,7 @@ export async function loadTrustedProjectSnapshot(
     cwd: options.snapshotRoot,
     agentDir: options.agentRoot,
     settingsManager,
-    // Pi 0.82 has no public root-confined ancestor-skill resolver. Skills are
+    // Pi has no public root-confined ancestor-skill resolver. Skills are
     // therefore disabled in this spike; extensions, prompts and themes are
     // discovered only from the descriptor-copied synthetic project root.
     noSkills: true,

@@ -2,10 +2,12 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { SessionManager } from '@earendil-works/pi-coding-agent';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AdapterCapability, PiAdapter } from '../src/pi/adapter';
 import { PI_SDK_CAPABILITIES, RAW_RPC_DIAGNOSTIC_ENABLED } from '../src/pi/capabilities';
 import { PiSdkAdapter } from '../src/pi/pi-sdk-adapter';
+import { publicDefaultSessionDir } from '../src/pi/public-sdk';
 
 const requiredCapabilities = [
   'providers',
@@ -60,7 +62,7 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-describe('Pi 0.82 adapter contract', () => {
+describe('Pi adapter contract', () => {
   it('implements every required typed operation at runtime', () => {
     const prototype = PiSdkAdapter.prototype as unknown as Record<string, unknown>;
     for (const method of requiredMethods) expect(prototype[method], method).toBeTypeOf('function');
@@ -72,6 +74,22 @@ describe('Pi 0.82 adapter contract', () => {
     expect(Object.values(PI_SDK_CAPABILITIES).every((support) => support === 'supported' || support === 'unavailable')).toBe(true);
     expect(PI_SDK_CAPABILITIES).toEqual(Object.fromEntries(requiredCapabilities.map((capability) => [capability, 'supported'])));
     expect(RAW_RPC_DIAGNOSTIC_ENABLED).toBe(false);
+  });
+
+  it('names the session folder Pi itself uses', () => {
+    // A temporary agent folder: Pi must never resolve the real ~/.pi/agent here.
+    const agentDir = join(tmpdir(), 'piui-session-folder-name');
+    vi.stubEnv('PI_CODING_AGENT_DIR', agentDir);
+    try {
+      for (const cwd of ['/Users/someone/My Project', '/tmp/a:b/c', '/']) {
+        expect(publicDefaultSessionDir(cwd, agentDir)).toBe(
+          SessionManager.create(cwd).getSessionDir(),
+        );
+      }
+      expect(existsSync(agentDir)).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('keeps Pi imports confined to the public package root seam', () => {
@@ -121,7 +139,7 @@ function offlineAdapterOptions() {
   } as unknown as Parameters<typeof PiSdkAdapter.create>[0];
 }
 
-describe('Pi 0.82 adapter models placement', () => {
+describe('Pi adapter models placement', () => {
   const originalHome = process.env.HOME;
   const originalAgentDir = process.env.PIUI_PI_AGENT_DIR;
   const temporaryRoots: string[] = [];

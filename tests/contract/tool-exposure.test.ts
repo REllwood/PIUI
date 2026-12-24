@@ -426,11 +426,18 @@ export default function (pi) {
 });
 
 describe('the approval gate without the allowlist in front of it', () => {
+  const originalAgentDir = process.env.PI_CODING_AGENT_DIR;
   let root = '';
   beforeEach(async () => {
     root = await realpath(await mkdtemp(join(tmpdir(), 'piui-gate-only-')));
+    // This test drives Pi directly, and Pi would otherwise use the real ~/.pi/agent.
+    process.env.PI_CODING_AGENT_DIR = join(root, 'agent');
   });
-  afterEach(() => rm(root, { recursive: true, force: true }));
+  afterEach(async () => {
+    if (originalAgentDir === undefined) delete process.env.PI_CODING_AGENT_DIR;
+    else process.env.PI_CODING_AGENT_DIR = originalAgentDir;
+    await rm(root, { recursive: true, force: true });
+  });
 
   it("blocks Pi's own code mode and MCP tools, and a nested call under an approved one", async () => {
     // Pi's command line adds these extensions. PIUI never does, so this loads
@@ -483,7 +490,10 @@ describe('the approval gate without the allowlist in front of it', () => {
       noContextFiles: true,
     });
     await resourceLoader.reload();
-    const modelRuntime = await ModelRuntime.create({ modelsPath: null });
+    const modelRuntime = await ModelRuntime.create({
+      authPath: join(root, 'agent', 'auth.json'),
+      modelsPath: null,
+    });
     const faux = publicFauxProvider({ provider: 'gate-only', models: [{ id: 'gate-only' }] });
     modelRuntime.registerNativeProvider(faux.provider);
     const { session } = await createAgentSession({

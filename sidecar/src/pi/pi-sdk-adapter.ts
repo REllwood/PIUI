@@ -247,12 +247,7 @@ export class PiSdkAdapter implements PiAdapter {
     const metadata = mutation.session;
     const existing = this.#runtimeSessions.get(sessionId);
     try {
-      const sessionManager = PublicSessionManager.open(
-        source.path,
-        undefined,
-        source.workspacePath,
-      );
-      await this.#constructRuntime(metadata, sessionManager, {
+      await this.#constructRuntime(metadata, openSession(source), {
         workspaceId: metadata.workspaceId,
         workspaceRevision: source.workspaceRevision,
         workspacePath: source.workspacePath,
@@ -279,14 +274,14 @@ export class PiSdkAdapter implements PiAdapter {
     const source = this.#runtimeSessions.get(sessionId);
     if (!source) throw new Error('session-runtime-unavailable');
     const sourceFile = source.session.sessionFile;
-    // Pi has nothing on disk to fork until the source's first assistant reply.
+    // Pi has nothing on disk to fork until the source's first message.
     if (!sourceFile || (await observeSessionFile(sourceFile)) === null) {
       throw new Error('session-fork-unavailable');
     }
     const sessionManager = PublicSessionManager.forkFrom(
       sourceFile,
       source.workspacePath,
-      source.session.sessionManager.getSessionDir(),
+      publicDefaultSessionDir(source.workspacePath, source.agentDir),
     );
     const mutation = this.#sessions.beginForkAs(
       sessionId,
@@ -775,7 +770,7 @@ export class PiSdkAdapter implements PiAdapter {
     if (!source) throw new Error('session-runtime-unavailable');
     return this.#constructRuntime(
       metadata,
-      PublicSessionManager.open(source.path, undefined, source.workspacePath),
+      openSession(source),
       {
         workspaceId: source.workspaceId,
         workspaceRevision: source.workspaceRevision,
@@ -1033,6 +1028,20 @@ function hostModelsPath(): string | null {
   return agentDir !== undefined && isAbsolute(agentDir) ? join(agentDir, 'models.json') : null;
 }
 
+/**
+ * Pi's own default is a folder under HOME, which the host seals inside the app,
+ * so the session folder is always named. Pi creates forks there too.
+ */
+function openSession(
+  source: Readonly<{ path: string; workspacePath: string; agentDir: string }>,
+): PublicSessionManagerInstance {
+  return PublicSessionManager.open(
+    source.path,
+    publicDefaultSessionDir(source.workspacePath, source.agentDir),
+    source.workspacePath,
+  );
+}
+
 function opaqueSessionId(value: string): string {
   return `session-${createHash('sha256').update(value, 'utf8').digest('hex').slice(0, 32)}`;
 }
@@ -1070,13 +1079,14 @@ function projectEntry(entry: unknown): AdapterMessage[] {
   }
   if (record.type !== 'message' || !record.message || typeof record.message !== 'object') return [];
   const message = record.message as Record<string, unknown>;
-  if (!['user', 'assistant', 'system'].includes(String(message.role))) return [];
+  // Pi records its prompt and tool list as system messages. They are not conversation.
+  if (message.role !== 'user' && message.role !== 'assistant') return [];
   const text = messageText(message.content);
   if (!text) return [];
   return [
     Object.freeze({
       id,
-      role: message.role as 'user' | 'assistant' | 'system',
+      role: message.role,
       timestampUnixMs:
         typeof message.timestamp === 'number' && Number.isFinite(message.timestamp)
           ? message.timestamp
