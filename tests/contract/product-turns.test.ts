@@ -24,10 +24,10 @@ import {
   publicFauxProvider,
   publicFauxToolCall,
 } from '../../sidecar/src/pi/ai-public-sdk.js';
-import { Pi082Adapter } from '../../sidecar/src/pi/pi-082-adapter.js';
+import { PiSdkAdapter } from '../../sidecar/src/pi/pi-sdk-adapter.js';
 import { ProductRuntime } from '../../sidecar/src/pi/product-router.js';
 
-// Drives real Pi 0.82 turns through ProductRuntime -> Pi082Adapter with pi-ai's
+// Drives real Pi 0.82 turns through ProductRuntime -> PiSdkAdapter with pi-ai's
 // faux provider standing in for the model. Credentials and approvals travel
 // through the real HostRequestClient, answered by a scripted fake Rust host.
 
@@ -199,7 +199,7 @@ function fauxProduct() {
   });
   const host = new ScriptedHost();
   const product = new ProductRuntime(host.client, 1, (options) =>
-    Pi082Adapter.create({
+    PiSdkAdapter.create({
       ...options,
       allowModelNetwork: false,
       prepareModelRuntime: (modelRuntime) => modelRuntime.registerNativeProvider(faux.provider),

@@ -1,4 +1,5 @@
 use piui_lib::protocol::{MAX_LINE_BYTES, ProtocolDecoder};
+use piui_lib::supervisor::{NODE_VERSION, PI_VERSION};
 use serde::Deserialize;
 use serde_json::Value;
 use std::fs;
@@ -8,8 +9,20 @@ fn fixture_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../packages/protocol/fixtures")
 }
 
+/// Shared fixtures name the pinned versions by placeholder, so a version bump
+/// changes only `schema/runtime-versions.json`.
+fn pinned(raw: Vec<u8>) -> Vec<u8> {
+    match String::from_utf8(raw) {
+        Ok(text) => text
+            .replace("__NODE_VERSION__", NODE_VERSION)
+            .replace("__PI_VERSION__", PI_VERSION)
+            .into_bytes(),
+        Err(error) => error.into_bytes(),
+    }
+}
+
 fn lines(path: &Path) -> Vec<Vec<u8>> {
-    let raw = fs::read(path).expect("fixture readable");
+    let raw = pinned(fs::read(path).expect("fixture readable"));
     if path.file_name().and_then(|name| name.to_str()) == Some("invalid-oversized.jsonl") {
         let directive: Value = serde_json::from_slice(&raw).expect("directive JSON");
         let bytes = directive["bytes"].as_u64().expect("byte count") as usize;
@@ -62,7 +75,7 @@ fn protocol_fixtures_shared_divergence_matches_typescript_verdicts() {
         let bytes = if let Some(file) = fixture.file {
             fs::read(fixture_root().join(file)).expect("referenced fixture readable")
         } else {
-            fixture.line.unwrap_or_default().into_bytes()
+            pinned(fixture.line.unwrap_or_default().into_bytes())
         };
         let accepted = ProtocolDecoder::default().decode(&bytes).is_ok();
         assert_eq!(

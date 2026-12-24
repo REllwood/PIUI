@@ -30,12 +30,16 @@ fn is_alive(pid: u32) -> bool {
 
 #[test]
 fn contamination_after_handshake_kills_group_without_another_request() {
-    let script = r#"
-const handshake={version:1,kind:'handshake',id:'handshake',sequence:0,payload:{nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:process.versions.node,piVersion:'0.82.0',architecture:process.arch,capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']}};
+    let script = concat!(
+        r#"
+const handshake={version:1,kind:'handshake',id:'handshake',sequence:0,payload:{nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:process.versions.node,piVersion:'"#,
+        env!("PIUI_PI_VERSION"),
+        r#"',architecture:process.arch,capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']}};
 process.stdout.write(JSON.stringify(handshake)+'\n');
 setTimeout(()=>process.stdout.write('not-json contamination\n'),50);
 setInterval(()=>{},1000);
-"#;
+"#
+    );
     let (root, paths) = fixture_root("contamination-after", script);
     let mut supervisor = SidecarSupervisor::default();
     let started = supervisor.start(&paths).expect("valid handshake starts");
@@ -66,12 +70,16 @@ setInterval(()=>{},1000);
 
 #[test]
 fn runtime_stderr_is_redacted_before_diagnostics_storage() {
-    let script = r#"
+    let script = concat!(
+        r#"
 process.stderr.write('Authorization: Bearer raw-header token=raw-token https://example.test/?api_key=raw-query /Users/private-person/secret.txt\n');
-const handshake={version:1,kind:'handshake',id:'handshake',sequence:0,payload:{nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:process.versions.node,piVersion:'0.82.0',architecture:process.arch,capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']}};
+const handshake={version:1,kind:'handshake',id:'handshake',sequence:0,payload:{nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:process.versions.node,piVersion:'"#,
+        env!("PIUI_PI_VERSION"),
+        r#"',architecture:process.arch,capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']}};
 process.stdout.write(JSON.stringify(handshake)+'\n');
 process.stdin.resume();
-"#;
+"#
+    );
     let (root, paths) = fixture_root("stderr-redaction", script);
     let mut supervisor = SidecarSupervisor::default();
     supervisor.start(&paths).expect("sidecar starts");

@@ -623,20 +623,31 @@ fn read_lines(path: &Path) -> Vec<String> {
         .collect()
 }
 
-const EXIT_AFTER_HANDSHAKE_FIXTURE: &str = r#"
+const EXIT_AFTER_HANDSHAKE_FIXTURE: &str = concat!(
+    r#"
 const handshake = {version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }};
 process.stdout.write(`${JSON.stringify(handshake)}\n`, () => process.exit(0));
-"#;
+"#
+);
 
-const FORGED_IDENTIFIER_FIXTURE: &str = r#"
+const FORGED_IDENTIFIER_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -659,13 +670,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const ACK_FLOOD_FIXTURE: &str = r#"
+const ACK_FLOOD_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -693,13 +710,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const SNAPSHOT_FLOOD_FIXTURE: &str = r#"
+const SNAPSHOT_FLOOD_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -725,14 +748,20 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const ORIGIN_STRESS_FIXTURE: &str = r#"
+const ORIGIN_STRESS_FIXTURE: &str = concat!(
+    r#"
 const fs = require('node:fs');
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -769,13 +798,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const INTERLEAVED_STREAMS_FIXTURE: &str = r#"
+const INTERLEAVED_STREAMS_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -808,13 +843,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const MALFORMED_ACK_FIXTURE: &str = r#"
+const MALFORMED_ACK_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -841,9 +882,11 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const INTERNAL_SNAPSHOT_FIXTURE: &str = r#"
+const INTERNAL_SNAPSHOT_FIXTURE: &str = concat!(
+    r#"
 const fs = require('node:fs');
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({
@@ -851,7 +894,11 @@ write({
   payload:{
     nonce:process.env.PIUI_HANDSHAKE_NONCE,
     desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-    protocolVersion:1, nodeVersion:'22.23.1', piVersion:'0.82.0', architecture:'arm64',
+    protocolVersion:1, nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"', piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"', architecture:'arm64',
     capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
   }
 });
@@ -885,9 +932,11 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const FIXTURE: &str = r#"
+const FIXTURE: &str = concat!(
+    r#"
 const fs = require('node:fs');
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 let sequence = 1;
@@ -902,8 +951,12 @@ write({
     nonce: process.env.PIUI_HANDSHAKE_NONCE,
     desktopVersion: process.env.PIUI_DESKTOP_VERSION,
     protocolVersion: 1,
-    nodeVersion: '22.23.1',
-    piVersion: '0.82.0',
+    nodeVersion: '"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',
+    piVersion: '"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',
     architecture: 'arm64',
     capabilities: [
       'cancel', 'status', 'stream', 'host-credentials', 'workspace-trust-v1', 'AgentSession',
@@ -957,4 +1010,5 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);

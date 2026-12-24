@@ -1,3 +1,4 @@
+use crate::supervisor::{PI_VERSION, PROTOCOL_VERSION};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::{HashSet, VecDeque};
@@ -643,8 +644,8 @@ fn validate_handshake(payload: &Map<String, Value>) -> Result<(), ProtocolError>
     if desktop.chars().count() > 64 {
         return Err(ProtocolError("desktop version too long"));
     }
-    if payload.get("protocolVersion") != Some(&Value::from(1))
-        || payload.get("piVersion") != Some(&Value::from("0.82.0"))
+    if payload.get("protocolVersion") != Some(&Value::from(PROTOCOL_VERSION))
+        || payload.get("piVersion") != Some(&Value::from(PI_VERSION))
         || payload.get("architecture") != Some(&Value::from("arm64"))
     {
         return Err(ProtocolError("handshake version or architecture mismatch"));

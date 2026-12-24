@@ -32,6 +32,7 @@ import {
   type SessionHeader,
   type ToolDefinition,
 } from '@earendil-works/pi-coding-agent';
+import { PI_VERSION } from '@piui/protocol';
 import { join, resolve } from 'node:path';
 
 export type PublicInlineExtension = InlineExtension;
@@ -333,7 +334,7 @@ export function assertPublicSdk(): void {
   const unavailable = Object.entries(REQUIRED_PUBLIC_CAPABILITIES)
     .filter(([, available]) => !available)
     .map(([name]) => name);
-  if (VERSION !== '0.82.0') throw new Error('Pinned Pi SDK version mismatch');
+  if (VERSION !== PI_VERSION) throw new Error('Pinned Pi SDK version mismatch');
   if (unavailable.length)
     throw new Error(`Required public Pi capabilities unavailable: ${unavailable.join(', ')}`);
 }

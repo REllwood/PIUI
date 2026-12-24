@@ -2313,7 +2313,8 @@ mod tests {
             .unwrap();
         assert_eq!(trusted.revision, 1);
 
-        let script = r#"
+        let script = concat!(
+            r#"
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const markerPath = __MARKER__;
@@ -2335,8 +2336,12 @@ send('handshake', 'sidecar-handshake', {
   nonce: process.env.PIUI_HANDSHAKE_NONCE,
   desktopVersion: process.env.PIUI_DESKTOP_VERSION,
   protocolVersion: 1,
-  nodeVersion: '22.23.1',
-  piVersion: '0.82.0',
+  nodeVersion: '"#,
+            env!("PIUI_NODE_VERSION"),
+            r#"',
+  piVersion: '"#,
+            env!("PIUI_PI_VERSION"),
+            r#"',
   architecture: process.arch === 'arm64' ? 'arm64' : process.arch,
   capabilities: ['cancel', 'status', 'stream', 'host-credentials', 'workspace-trust-v1'],
 });
@@ -2379,6 +2384,7 @@ process.stdin.on('data', (chunk) => {
 });
 process.stdin.resume();
 "#
+        )
         .replace("__MARKER__", &serde_json::to_string(&marker).unwrap())
         .replace(
             "__WORKSPACE__",
@@ -2831,7 +2837,8 @@ process.stdin.resume();
         fs::write(root.join("manifest.json"), b"{}\n").unwrap();
         fs::write(
             root.join("dist/index.js"),
-            r#"
+            concat!(
+                r#"
 const fs = require('node:fs');
 fs.writeFileSync('observed-env.json', JSON.stringify({
   home: process.env.HOME ?? null,
@@ -2841,11 +2848,16 @@ fs.writeFileSync('observed-env.json', JSON.stringify({
 }));
 process.stdout.write(`${JSON.stringify({version:1,kind:'handshake',id:'sidecar-handshake',
   sequence:0,payload:{nonce:process.env.PIUI_HANDSHAKE_NONCE,
-  desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:'22.23.1',
-  piVersion:'0.82.0',architecture:'arm64',
+  desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:'"#,
+                env!("PIUI_NODE_VERSION"),
+                r#"',
+  piVersion:'"#,
+                env!("PIUI_PI_VERSION"),
+                r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']}})}\n`);
 process.stdin.resume();
-"#,
+"#
+            ),
         )
         .unwrap();
         let node =

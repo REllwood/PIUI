@@ -118,7 +118,7 @@ fn lifecycle_normal_stop_cleans_the_owned_group_and_preserves_an_unrelated_proce
     fs::create_dir_all(root.join("dist")).unwrap();
     fs::write(
         root.join("dist/index.js"),
-        r#"
+        concat!(r#"
 const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const descendant = spawn('/bin/sh', ['-c', "trap '' TERM; while :; do sleep 1; done"], { stdio: 'ignore' });
@@ -130,7 +130,7 @@ process.stdout.write(`${JSON.stringify({
     desktopVersion: process.env.PIUI_DESKTOP_VERSION,
     protocolVersion: 1,
     nodeVersion: process.versions.node,
-    piVersion: '0.82.0', architecture: 'arm64',
+    piVersion: '"#, env!("PIUI_PI_VERSION"), r#"', architecture: 'arm64',
     capabilities: [
       'cancel', 'status', 'stream', 'host-credentials', 'workspace-trust-v1',
       'AgentSession', 'AgentSessionRuntime', 'ModelRuntime', 'ProjectTrustStore',
@@ -141,7 +141,7 @@ process.stdout.write(`${JSON.stringify({
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#,
+"#),
     )
     .unwrap();
     let paths = SupervisorPaths::validated(development.node, root.clone()).unwrap();

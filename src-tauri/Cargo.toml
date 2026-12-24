@@ -38,6 +38,7 @@ path = "src/bin/approval-matrix-harness.rs"
 required-features = ["a25-approval-test"]
 
 [build-dependencies]
+serde_json = "=1.0.149"
 tauri-build = { version = "=2.6.3", features = [] }
 
 [dependencies]

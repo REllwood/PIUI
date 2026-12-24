@@ -1,6 +1,6 @@
 import type { AdapterSupport } from './adapter.js';
 
-export const PI_082_CAPABILITIES: AdapterSupport = Object.freeze({
+export const PI_SDK_CAPABILITIES: AdapterSupport = Object.freeze({
   providers: 'supported',
   authentication: 'supported',
   workspaces: 'supported',

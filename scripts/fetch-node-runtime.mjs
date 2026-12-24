@@ -15,7 +15,6 @@ import {
   mkdir,
   mkdtemp,
   open,
-  readFile,
   realpath,
   rm,
 } from 'node:fs/promises';
@@ -23,22 +22,21 @@ import { arch, platform } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { architectureToolchainPins } from './architecture-toolchain-trust.mjs';
+import { nodeRuntimePin, runtimeVersions } from './runtime-versions.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const version = '22.23.1';
+const version = runtimeVersions.node;
 const target = 'aarch64-apple-darwin';
 if (platform() !== 'darwin' || arch() !== 'arm64') throw new Error('The architecture gate requires arm64 macOS');
-const checksums = JSON.parse(await readFile(resolve(root, 'scripts/node-checksums.json'), 'utf8'));
-const pin = checksums[version]['darwin-arm64'];
-const trustedNodePin = architectureToolchainPins.node;
-if (trustedNodePin.version !== version
-  || trustedNodePin.filename !== pin.archive
-  || trustedNodePin.digest !== pin.sha256
-  || trustedNodePin.algorithm !== 'sha256'
-  || trustedNodePin.minBytes !== trustedNodePin.maxBytes) {
-  throw new Error('Bundled Node archive pins are inconsistent');
-}
+const pin = nodeRuntimePin;
+if (!pin) throw new Error(`Node ${version} has no recorded checksums`);
+const trustedNodePin = Object.freeze({
+  algorithm: 'sha256',
+  digest: pin.sha256,
+  maxBytes: pin.bytes,
+  minBytes: pin.bytes,
+  url: `https://nodejs.org/dist/v${version}/${pin.archive}`,
+});
 const cache = resolve(root, '.cache/node-runtime');
 const archive = resolve(cache, pin.archive);
 const output = resolve(root, `src-tauri/binaries/piui-node-${target}`);
@@ -451,7 +449,7 @@ if (actual !== pin.sha256) throw new Error(`Node archive checksum mismatch: ${ac
 // owns the output for the whole build and always expects the rewrite. Only the
 // plain invocation may settle for authenticating what is already in place.
 const provisioned = heldOutputFd === undefined
-  && await verifyHeldOutput(output, architectureToolchainPins.node.executableSha256);
+  && await verifyHeldOutput(output, pin.executableSha256);
 if (!provisioned) {
   const extraction = await mkdtemp(resolve(cache, 'node-extract-'));
   try {
@@ -483,8 +481,8 @@ if (!provisioned) {
       'Extracted Node executable',
     );
     const extractedSha256 = createHash('sha256').update(extractedBytes).digest('hex');
-    if (extractedSha256 !== architectureToolchainPins.node.executableSha256) {
-      throw new Error('Extracted Node executable does not match its pin');
+    if (extractedSha256 !== pin.executableSha256) {
+      throw new Error(`Extracted Node executable does not match its pin: ${extractedSha256}`);
     }
     await overwriteHeldOutput(
       output,
@@ -498,7 +496,7 @@ if (!provisioned) {
 }
 const executableBytes = await readHeldFile(output, 'Bundled Node output');
 const executableSha256 = createHash('sha256').update(executableBytes).digest('hex');
-if (executableSha256 !== architectureToolchainPins.node.executableSha256) {
+if (executableSha256 !== pin.executableSha256) {
   throw new Error('Bundled Node executable does not match the pinned official runtime');
 }
 console.log(`Bundled official Node v${version} (${actual}; executable ${executableSha256})`);

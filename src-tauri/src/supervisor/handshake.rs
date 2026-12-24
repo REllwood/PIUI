@@ -2,9 +2,13 @@ use crate::protocol::{Envelope, ProtocolKind};
 use serde_json::Value;
 use std::collections::HashSet;
 
-pub const PROTOCOL_VERSION: u64 = 1;
-pub const NODE_VERSION: &str = "22.23.1";
-pub const PI_VERSION: &str = "0.82.0";
+// Pinned in packages/protocol/schema/runtime-versions.json and exported by build.rs.
+pub const PROTOCOL_VERSION: u64 = match u64::from_str_radix(env!("PIUI_PROTOCOL_VERSION"), 10) {
+    Ok(version) => version,
+    Err(_) => panic!("the pinned protocol version is not a number"),
+};
+pub const NODE_VERSION: &str = env!("PIUI_NODE_VERSION");
+pub const PI_VERSION: &str = env!("PIUI_PI_VERSION");
 pub const REQUIRED_CAPABILITIES: [&str; 5] = [
     "cancel",
     "status",
@@ -74,8 +78,8 @@ mod tests {
     fn fixture() -> Envelope {
         serde_json::from_value(json!({
           "version":1,"kind":"handshake","id":"h","sequence":0,
-          "payload":{"nonce":"0123456789abcdef","desktopVersion":"0.1.0","protocolVersion":1,
-          "nodeVersion":"22.23.1","piVersion":"0.82.0","architecture":"arm64",
+          "payload":{"nonce":"0123456789abcdef","desktopVersion":"0.1.0","protocolVersion":PROTOCOL_VERSION,
+          "nodeVersion":NODE_VERSION,"piVersion":PI_VERSION,"architecture":"arm64",
           "capabilities":["cancel","status","stream","host-credentials","workspace-trust-v1"]}
         }))
         .unwrap()
@@ -92,8 +96,8 @@ mod tests {
 
         for (field, value) in [
             ("nonce", json!("wrong")),
-            ("protocolVersion", json!(2)),
-            ("piVersion", json!("0.83.0")),
+            ("protocolVersion", json!(PROTOCOL_VERSION + 1)),
+            ("piVersion", json!(format!("{PI_VERSION}0"))),
             ("architecture", json!("x64")),
         ] {
             let mut changed = fixture();

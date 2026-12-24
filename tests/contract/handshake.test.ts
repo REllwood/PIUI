@@ -1,3 +1,4 @@
+import { NODE_VERSION, PI_VERSION, PROTOCOL_VERSION } from '@piui/protocol';
 import { describe, expect, it } from 'vitest';
 import {
   createHandshake,
@@ -9,9 +10,9 @@ import { acceptHandshake } from '../../src/bridge/handshake';
 const expected = {
   nonce: '0123456789abcdef',
   desktopVersion: '0.1.0',
-  protocolVersion: 1,
-  nodeVersion: '22.23.1',
-  piVersion: '0.82.0',
+  protocolVersion: PROTOCOL_VERSION,
+  nodeVersion: NODE_VERSION,
+  piVersion: PI_VERSION,
   architecture: 'arm64',
   capabilities: REQUIRED_CAPABILITIES,
 } as const;
@@ -28,8 +29,8 @@ describe('version and capability handshake', () => {
 
   for (const [name, changed] of [
     ['nonce', { nonce: 'altered-nonce' }],
-    ['protocol', { protocolVersion: 2 }],
-    ['Pi', { piVersion: '0.83.0' }],
+    ['protocol', { protocolVersion: PROTOCOL_VERSION + 1 }],
+    ['Pi', { piVersion: `${PI_VERSION}0` }],
     ['Node', { nodeVersion: '23.0.0' }],
     ['architecture', { architecture: 'x64' }],
     ['desktop', { desktopVersion: '9.9.9' }],

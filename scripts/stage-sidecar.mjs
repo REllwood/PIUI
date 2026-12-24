@@ -27,6 +27,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { acquireOwnedLock, releaseOwnedLock } from './a21-gate-support.mjs';
+import { runtimeVersions } from './runtime-versions.mjs';
 import {
   isForbiddenDocumentationDirectoryPath,
   isForbiddenDocumentationFile,
@@ -903,7 +904,7 @@ async function finaliseDeployment(stagingWorkspace, controlledReceipt) {
   const manifestPath = resolve(prepared, 'manifest.json');
   await writeFile(
     manifestPath,
-    `${JSON.stringify({ node: '22.23.1', piSdk: '0.82.0', closure: 'isolated-v1', files: manifest }, null, 2)}\n`,
+    `${JSON.stringify({ node: runtimeVersions.node, piSdk: runtimeVersions.pi, closure: 'isolated-v1', files: manifest }, null, 2)}\n`,
     { mode: 0o644 },
   );
   setControlledFinalisationPhase('candidate-seal');

@@ -328,8 +328,14 @@ pub fn bridge_start_transport(state: &BridgeState) -> Result<SidecarStatus, Stri
     Ok(status)
 }
 
-const PACKAGED_AUTHENTICATED_READY: &str =
-    "PIUI_A21_AUTHENTICATED_SIDECAR_READY protocol=1 node=22.23.1 pi=0.82.0";
+const PACKAGED_AUTHENTICATED_READY: &str = concat!(
+    "PIUI_A21_AUTHENTICATED_SIDECAR_READY protocol=",
+    env!("PIUI_PROTOCOL_VERSION"),
+    " node=",
+    env!("PIUI_NODE_VERSION"),
+    " pi=",
+    env!("PIUI_PI_VERSION"),
+);
 
 fn packaged_readiness_line(status: &SidecarStatus) -> Option<&'static str> {
     (status.running
@@ -570,11 +576,13 @@ pub async fn sidecar_stop(state: State<'_, BridgeState>) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        BridgeState, packaged_readiness_line, rewrite_snapshot_after_sequence,
-        validate_snapshot_request,
+        BridgeState, PACKAGED_AUTHENTICATED_READY, packaged_readiness_line,
+        rewrite_snapshot_after_sequence, validate_snapshot_request,
     };
     use crate::protocol::Envelope;
-    use crate::supervisor::{SidecarStatus, SupervisorPaths};
+    use crate::supervisor::{
+        NODE_VERSION, PI_VERSION, PROTOCOL_VERSION, SidecarStatus, SupervisorPaths,
+    };
     use serde_json::json;
     use std::path::PathBuf;
 
@@ -605,16 +613,16 @@ mod tests {
             failure: None,
             generation: Some(1),
             pid: Some(2),
-            protocol_version: Some(1),
-            node_version: Some("22.23.1".into()),
-            pi_version: Some("0.82.0".into()),
+            protocol_version: Some(PROTOCOL_VERSION),
+            node_version: Some(NODE_VERSION.into()),
+            pi_version: Some(PI_VERSION.into()),
         };
         assert_eq!(
             packaged_readiness_line(&ready),
-            Some("PIUI_A21_AUTHENTICATED_SIDECAR_READY protocol=1 node=22.23.1 pi=0.82.0")
+            Some(PACKAGED_AUTHENTICATED_READY)
         );
         let mut stale = ready;
-        stale.pi_version = Some("0.81.0".into());
+        stale.pi_version = Some(format!("{PI_VERSION}0"));
         assert_eq!(packaged_readiness_line(&stale), None);
     }
 

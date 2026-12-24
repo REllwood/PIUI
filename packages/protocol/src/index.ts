@@ -1,4 +1,4 @@
-export const PROTOCOL_VERSION = 1 as const;
+export { NODE_VERSION, PI_VERSION, PROTOCOL_VERSION } from './versions.js';
 export const PROTOCOL_LIMITS = Object.freeze({
   maxLineBytes: 1_048_576,
   maxPayloadBytes: 524_288,

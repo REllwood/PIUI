@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { PI_VERSION } from '@piui/protocol';
 import { describe, expect, it } from 'vitest';
 import {
   PUBLIC_SESSION_VERSION,
@@ -17,7 +18,7 @@ import {
 describe('pinned public Pi SDK surface', () => {
   it('retains the exact version and package-root runtime factories', () => {
     expect(assertPublicSdk).not.toThrow();
-    expect(publicSdkMetadata()).toMatchObject({ piVersion: '0.82.0' });
+    expect(publicSdkMetadata()).toMatchObject({ piVersion: PI_VERSION });
     expect(PUBLIC_SESSION_VERSION).toBeGreaterThan(0);
     for (const value of [
       PublicModelRuntime,
@@ -31,7 +32,7 @@ describe('pinned public Pi SDK surface', () => {
   });
 
   it('keeps every adapter capability connected to a public SDK or PIUI-owned domain seam', () => {
-    const source = readFileSync(resolve(import.meta.dirname, '../../src/pi/pi-082-adapter.ts'), 'utf8');
+    const source = readFileSync(resolve(import.meta.dirname, '../../src/pi/pi-sdk-adapter.ts'), 'utf8');
     const requiredSeams = [
       'describeProviders',
       'createOAuthInteraction',

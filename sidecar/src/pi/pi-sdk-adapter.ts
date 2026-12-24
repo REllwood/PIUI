@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
+import { PI_VERSION } from '@piui/protocol';
 import { createOAuthInteraction } from '../credentials/oauth.js';
 import type { ApprovalHost } from './approval-hook.js';
 import { createApprovalGate } from './approval-hook.js';
@@ -16,7 +17,7 @@ import type {
   PiAdapterOptions,
   ProviderDescriptor,
 } from './adapter.js';
-import { PI_082_CAPABILITIES } from './capabilities.js';
+import { PI_SDK_CAPABILITIES } from './capabilities.js';
 import { ChangeRegistry } from './changes.js';
 import { safeDiagnosticSnapshot } from './diagnostics.js';
 import {
@@ -49,9 +50,9 @@ import { ResourceRegistry } from './resources.js';
 import { TextDeltaCoalescer } from './text-coalescer.js';
 import { TurnRegistry } from './turns.js';
 
-export class Pi082Adapter implements PiAdapter {
-  readonly version = '0.82.0' as const;
-  readonly capabilities = PI_082_CAPABILITIES;
+export class PiSdkAdapter implements PiAdapter {
+  readonly version = PI_VERSION;
+  readonly capabilities = PI_SDK_CAPABILITIES;
   readonly #runtime: PublicModelRuntimeInstance;
   readonly #sessions = new SessionOwnership();
   readonly #turns = new TurnRegistry();
@@ -95,14 +96,14 @@ export class Pi082Adapter implements PiAdapter {
     this.#generation = options.generation;
   }
 
-  static async create(options: PiAdapterOptions): Promise<Pi082Adapter> {
+  static async create(options: PiAdapterOptions): Promise<PiSdkAdapter> {
     const runtime = await PublicModelRuntime.create({
       credentials: options.credentials,
       allowModelNetwork: options.allowModelNetwork === true,
       modelsPath: hostModelsPath(),
     });
     await options.prepareModelRuntime?.(runtime);
-    return new Pi082Adapter(runtime, options);
+    return new PiSdkAdapter(runtime, options);
   }
 
   listProviders(): Promise<readonly ProviderDescriptor[]> {

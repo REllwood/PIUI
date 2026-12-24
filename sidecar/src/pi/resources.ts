@@ -3,6 +3,7 @@ import { constants } from 'node:fs';
 import { lstat, mkdir, open, readFile, readdir, readlink, realpath, rename } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { PI_VERSION } from '@piui/protocol';
 
 export type ResourceKind = 'skill' | 'prompt' | 'theme' | 'extension' | 'package';
 export type ResourceSource = 'global' | 'project' | 'package';
@@ -470,7 +471,7 @@ export class ResourceRegistry {
           id,
           kind,
           name: bounded(resource.name, 160, `Untitled ${kind}`),
-          version: 'Pi 0.82 resource',
+          version: `Pi ${PI_VERSION} resource`,
           source,
           trusted: true,
           enabled,
@@ -504,7 +505,7 @@ export class ResourceRegistry {
           id,
           kind: 'theme' as const,
           name: bounded(resource.name ?? basename(path), 160, 'Untitled theme'),
-          version: 'Pi 0.82 resource',
+          version: `Pi ${PI_VERSION} resource`,
           source,
           trusted: true,
           enabled,

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runtimeVersions } from './runtime-versions.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -104,8 +105,8 @@ try {
   const directiveBytes = Buffer.from('export {};\n', 'utf8');
   await writeFile(join(nested, 'directives.js'), directiveBytes);
   await writeFile(join(prepared, 'manifest.json'), `${JSON.stringify({
-    node: '22.23.1',
-    piSdk: '0.82.0',
+    node: runtimeVersions.node,
+    piSdk: runtimeVersions.pi,
     closure: 'isolated-v1',
     files: [{
       path: 'node_modules/yaml/dist/doc/directives.js',
@@ -179,8 +180,8 @@ try {
   await mkdir(mismatched, { mode: 0o700 });
   await writeFile(join(mismatched, 'runtime.js'), 'expected\n');
   await writeFile(join(mismatched, 'manifest.json'), `${JSON.stringify({
-    node: '22.23.1',
-    piSdk: '0.82.0',
+    node: runtimeVersions.node,
+    piSdk: runtimeVersions.pi,
     closure: 'isolated-v1',
     files: [{ path: 'runtime.js', bytes: 9, sha256: '0'.repeat(64) }],
   })}\n`);
@@ -198,8 +199,8 @@ try {
     await mkdir(aclCandidate, { mode: 0o700 });
     await writeFile(join(aclCandidate, 'runtime.js'), aclBytes);
     await writeFile(join(aclCandidate, 'manifest.json'), `${JSON.stringify({
-      node: '22.23.1',
-      piSdk: '0.82.0',
+      node: runtimeVersions.node,
+      piSdk: runtimeVersions.pi,
       closure: 'isolated-v1',
       files: [{
         path: 'runtime.js',

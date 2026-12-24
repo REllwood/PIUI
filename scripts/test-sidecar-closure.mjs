@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { runtimeVersions } from './runtime-versions.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const sidecar = resolve(root, 'src-tauri/resources/sidecar');
@@ -27,7 +28,7 @@ const required = [
 for (const path of required) {
   if (!paths.has(path)) throw new Error(`Closure manifest omitted required runtime asset: ${path}`);
 }
-if (manifest.closure !== 'isolated-v1' || manifest.node !== '22.23.1' || manifest.piSdk !== '0.82.0') {
+if (manifest.closure !== 'isolated-v1' || manifest.node !== runtimeVersions.node || manifest.piSdk !== runtimeVersions.pi) {
   throw new Error('Closure version metadata mismatch');
 }
 const discardedDirectoryNames = new Set(['doc', 'docs', 'example', 'examples', 'test', 'tests']);
@@ -94,7 +95,7 @@ if (runtime.status !== 0 || runtime.stderr !== '') {
 const lines = runtime.stdout.trim().split('\n');
 if (lines.length !== 1) throw new Error('Staged sidecar stdout was not protocol-only');
 const handshake = JSON.parse(lines[0]);
-if (handshake.kind !== 'handshake' || handshake.payload.piVersion !== '0.82.0' || handshake.payload.nodeVersion !== '22.23.1') {
+if (handshake.kind !== 'handshake' || handshake.payload.piVersion !== runtimeVersions.pi || handshake.payload.nodeVersion !== runtimeVersions.node) {
   throw new Error('Staged sidecar handshake metadata mismatch');
 }
 console.log(`Sidecar closure accepted: ${manifest.files.length} files; runtime handshake passed`);

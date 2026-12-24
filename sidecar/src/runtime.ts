@@ -1,5 +1,5 @@
 import { ProtocolDecoder } from '@piui/protocol/codec';
-import type { ProtocolEnvelope } from '@piui/protocol';
+import { PROTOCOL_VERSION, type ProtocolEnvelope } from '@piui/protocol';
 import { createHandshake, REQUIRED_CAPABILITIES } from './bridge/handshake.js';
 import { HostRequestClient, HostRequestError } from './bridge/host-requests.js';
 import { productOperationError } from './bridge/product-errors.js';
@@ -108,7 +108,7 @@ export function runSidecar(privateFixture?: SidecarPrivateFixture): void {
       createHandshake({
         nonce: process.env.PIUI_HANDSHAKE_NONCE ?? 'sidecar-startup-0000',
         desktopVersion: process.env.PIUI_DESKTOP_VERSION ?? '0.1.0',
-        protocolVersion: 1,
+        protocolVersion: PROTOCOL_VERSION,
         nodeVersion: sdk.nodeVersion,
         piVersion: sdk.piVersion,
         architecture: sdk.architecture,

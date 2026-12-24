@@ -3,9 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { arch, platform, release } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { architectureToolchainPins } from './architecture-toolchain-trust.mjs';
+import { nodeRuntimePin, runtimeVersions } from './runtime-versions.mjs';
 
-const pinnedNode = '22.23.1';
+const pinnedNode = runtimeVersions.node;
 const supportedNode = { major: 22, minimumMinor: 19 };
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bundledPath = resolve(root, 'src-tauri/binaries/piui-node-aarch64-apple-darwin');
@@ -20,7 +20,7 @@ if (major !== supportedNode.major || minor < supportedNode.minimumMinor) {
 
 let bundled = {
   prepared: false,
-  expectedExecutableSha256: architectureToolchainPins.node.executableSha256,
+  expectedExecutableSha256: nodeRuntimePin.executableSha256,
 };
 if (existsSync(bundledPath)) {
   const actualExecutableSha256 = createHash('sha256')
@@ -28,7 +28,7 @@ if (existsSync(bundledPath)) {
     .digest('hex');
   bundled = {
     prepared: true,
-    expectedExecutableSha256: architectureToolchainPins.node.executableSha256,
+    expectedExecutableSha256: nodeRuntimePin.executableSha256,
     actualExecutableSha256,
   };
   if (actualExecutableSha256 !== bundled.expectedExecutableSha256) {

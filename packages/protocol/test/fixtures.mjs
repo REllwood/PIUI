@@ -7,6 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const envelopeSchema = JSON.parse(readFileSync(resolve(root, 'schema/envelope.schema.json'), 'utf8'));
 const messagesSchema = JSON.parse(readFileSync(resolve(root, 'schema/messages.schema.json'), 'utf8'));
+const versions = JSON.parse(readFileSync(resolve(root, 'schema/runtime-versions.json'), 'utf8'));
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
 const envelopeValid = ajv.compile(envelopeSchema);
 const messagesValid = ajv.compile(messagesSchema);
@@ -46,13 +47,15 @@ function validateFile(path) {
   const raw = readFileSync(path);
   if (!raw.length || raw.at(-1) !== 0x0a || raw.includes(0x0d)) throw new Error('JSONL must use LF-delimited UTF-8');
   const text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
-  for (const sourceLine of text.slice(0, -1).split('\n')) {
+  const pinned = text.replaceAll('__NODE_VERSION__', versions.node).replaceAll('__PI_VERSION__', versions.pi);
+  for (const sourceLine of pinned.slice(0, -1).split('\n')) {
     let line = sourceLine;
     const directive = JSON.parse(sourceLine);
     if (directive.fixture === 'oversized-line') line = JSON.stringify({ value: 'x'.repeat(directive.bytes) });
     if (Buffer.byteLength(line) > maxLineBytes) throw new Error('line limit exceeded');
     const envelope = JSON.parse(line);
     if (!envelopeValid(envelope) || !messagesValid(envelope)) throw new Error('schema rejected envelope');
+    if (envelope.kind === 'handshake' && (envelope.payload.protocolVersion !== versions.protocol || envelope.payload.piVersion !== versions.pi)) throw new Error('handshake version mismatch');
     if (seen.has(envelope.id)) throw new Error('duplicate ID');
     seen.add(envelope.id);
     if (Buffer.byteLength(JSON.stringify(envelope.payload)) > maxPayloadBytes) throw new Error('payload limit exceeded');

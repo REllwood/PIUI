@@ -24,7 +24,7 @@ pub(crate) struct SubjectContext<'a> {
     pub home: Option<&'a Path>,
 }
 
-/// Argument names follow the pinned Pi 0.82.0 tool schemas
+/// Argument names follow the pinned Pi tool schemas
 /// (`dist/core/tools/*.js`); `file_path` is Pi's accepted legacy alias.
 pub(crate) fn derive_subject(
     tool: &str,
