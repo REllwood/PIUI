@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -171,6 +171,88 @@ describe('sidecar process protocol', () => {
       expect(stderr).toContain(text);
     }
     expect(stderr).not.toContain('abc123');
+  });
+
+  it('opens no network connection while it starts, lists providers and creates a session', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'piui-sidecar-offline-'));
+    roots.push(root);
+    const log = join(root, 'connections.log');
+    const trap = join(root, 'trap.mjs');
+    await writeFile(
+      trap,
+      `import { appendFileSync } from 'node:fs';
+import { Socket } from 'node:net';
+const connect = Socket.prototype.connect;
+Socket.prototype.connect = function (...args) {
+  appendFileSync(${JSON.stringify(log)}, 'connect\\n');
+  return connect.apply(this, args);
+};
+`,
+    );
+    const connections = async () => (await readFile(log, 'utf8').catch(() => '')).length > 0;
+    const trapped = { NODE_OPTIONS: `--import=${pathToFileURL(trap).href}` };
+
+    const agentDir = join(root, 'agent');
+    const workspacePath = join(root, 'workspace');
+    await mkdir(agentDir);
+    await mkdir(workspacePath);
+    const harness = await startSidecar({ ...trapped, PIUI_PI_AGENT_DIR: agentDir });
+    // Stored keys are what make Pi look for newer catalogues when it may.
+    const credential = { type: 'api_key', key: 'fixture-key' };
+    const connected = ['openrouter', 'anthropic'];
+    let answered = 0;
+    const answer = (frame: ProtocolEnvelope) => {
+      if (frame.kind !== 'host-request') return;
+      answered += 1;
+      const found = connected.includes(String(frame.payload.providerId));
+      harness.send({
+        version: 1,
+        kind: 'host-response',
+        id: `host-response-${answered}`,
+        correlationId: frame.id,
+        sequence: answered,
+        payload:
+          frame.payload.method === 'credential.list'
+            ? { entries: connected.map((providerId) => ({ providerId, type: 'api_key' })) }
+            : found
+              ? { found: true, credential }
+              : { found: false },
+      });
+    };
+    createInterface({ input: harness.child.stdout }).on('line', (line) =>
+      answer(JSON.parse(line) as ProtocolEnvelope),
+    );
+    harness.send(request('rust-product-offline-1', 1, { method: 'product.providers.list' }));
+    const listed = await harness.waitFor(correlated('rust-product-offline-1'), 'provider list');
+    const providers = (listed.payload as { providers: { id: string; status: string }[] }).providers;
+    expect(
+      providers.filter(({ status }) => status === 'connected').map(({ id }) => id).sort(),
+    ).toEqual([...connected].sort());
+    harness.send(
+      request('rust-product-offline-2', 2, {
+        method: 'product.session.create',
+        schemaVersion: 1,
+        workspaceId: `workspace-${'a'.repeat(32)}`,
+        workspaceRevision: 1,
+        workspacePath,
+        agentDir,
+        title: null,
+        providerId: null,
+        modelId: null,
+      }),
+    );
+    const created = await harness.waitFor(correlated('rust-product-offline-2'), 'session');
+    expect(created.error).toBeUndefined();
+    expect(await connections()).toBe(false);
+
+    // The trap does see a connection when there is one.
+    const control = spawn(
+      process.execPath,
+      ['-e', "fetch('http://127.0.0.1:65001').catch(() => undefined)"],
+      { env: trapped, stdio: 'ignore' },
+    );
+    await new Promise((settle) => control.once('exit', settle));
+    expect(await connections()).toBe(true);
   });
 
   it('reports a rejected product request by its code', async () => {
