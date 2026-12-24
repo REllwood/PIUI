@@ -1,7 +1,9 @@
 // Builds the sidecar and stages it, with its production dependencies only, where
 // Tauri bundles it. The staged tree replaces the previous one in a single rename.
 import { spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import {
+  chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile,
+} from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { NODE_PIN } from './node-runtime.mjs';
 import { isPrunedFromClosure } from './sidecar-closure-policy.mjs';
@@ -70,6 +72,8 @@ try {
   await prune(staged);
 
   const files = await describeFiles(staged);
+  // Pi is only ever loaded by the bundled Node, so nothing here needs to run.
+  for (const { path } of files) await chmod(resolve(staged, path), 0o644);
   await writeJson(resolve(staged, 'manifest.json'), {
     node: NODE_PIN.version,
     piSdk: packageJson.dependencies['@earendil-works/pi-coding-agent'],

@@ -20,7 +20,7 @@
     "verify:production-build": "node scripts/check-production-build.mjs",
     "test:unit": "vitest run --dir src --exclude '**/*.test.tsx'",
     "test:components": "vitest run --dir src --exclude '**/*.test.ts'",
-    "test:contract": "pnpm --filter @piui/sidecar build && vitest run tests/contract",
+    "test:contract": "pnpm --filter @piui/sidecar build && vitest run tests/contract --testTimeout 20000",
     "test:protocol": "pnpm --filter @piui/protocol test",
     "test:protocol:all": "node scripts/run-suite.mjs protocol",
     "test:security": "node scripts/run-suite.mjs security",

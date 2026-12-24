@@ -41,6 +41,11 @@ if (unexpected.length) {
   throw new Error(`Sidecar holds files it should not: ${unexpected.slice(0, 10).join(', ')}`);
 }
 
+const executables = spawnSync('/usr/bin/find', [sidecar, '-type', 'f', '-perm', '+111'], {
+  encoding: 'utf8',
+}).stdout;
+if (executables) throw new Error(`Sidecar files must not be executable:\n${executables}`);
+
 const roots = (await readdir(sidecar)).sort();
 if (roots.join(',') !== 'dist,manifest.json,node_modules,package.json') {
   throw new Error(`Unexpected sidecar contents: ${roots.join(', ')}`);

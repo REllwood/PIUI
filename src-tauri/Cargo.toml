@@ -9,7 +9,6 @@ license = "MIT"
 
 [lib]
 name = "piui_lib"
-crate-type = ["lib", "cdylib", "staticlib"]
 
 [build-dependencies]
 tauri-build = { version = "=2.6.3", features = [] }
@@ -62,3 +61,11 @@ debug = "line-tables-only"
 
 [profile.test]
 debug = "line-tables-only"
+
+# Without debug data Cargo strips build tools too, which can leave a procedural
+# macro that recent macOS versions refuse to load ("mis-aligned LINKEDIT").
+[profile.dev.build-override]
+strip = "none"
+
+[profile.release.build-override]
+strip = "none"

@@ -30,7 +30,6 @@ fn host_status() -> HostStatus {
     }
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(security::navigation::init())
