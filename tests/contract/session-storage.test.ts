@@ -294,7 +294,7 @@ export default (pi) => pi.on('before_agent_start', async () => {
     await writeFile(gatePath, '');
     await turn;
     expect(events.at(-1)).toBe('complete');
-    expect(events.join('')).toContain('First.Second.');
+    expect(events.join('')).toContain('First.\n\nSecond.');
     expect(seen).toEqual(['1', '2']);
   });
 
