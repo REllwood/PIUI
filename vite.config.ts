@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 // The development server applies the same deny-by-default policy as the app. It
 // has no native bridge to reach, so it allows no connections at all.
@@ -55,5 +55,9 @@ export default defineConfig({
     target: 'safari15',
     minify: 'oxc',
     sourcemap: false,
+  },
+  test: {
+    // Git worktrees kept under .claude hold their own copies of every test.
+    exclude: [...configDefaults.exclude, '.claude/**'],
   },
 });
