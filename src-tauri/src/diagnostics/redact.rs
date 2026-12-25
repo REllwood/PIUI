@@ -1,5 +1,4 @@
 use regex::Regex;
-use serde_json::Value;
 
 pub fn redact_text(value: &str) -> String {
     let credential = Regex::new(
@@ -24,36 +23,9 @@ pub fn redact_text(value: &str) -> String {
         .collect()
 }
 
-pub fn redact_json(value: &mut Value) {
-    match value {
-        Value::Object(object) => {
-            for (key, child) in object.iter_mut() {
-                if [
-                    "password",
-                    "secret",
-                    "token",
-                    "credential",
-                    "authorization",
-                    "apikey",
-                ]
-                .iter()
-                .any(|forbidden| key.to_ascii_lowercase().contains(forbidden))
-                {
-                    *child = Value::String("[redacted]".into());
-                } else {
-                    redact_json(child);
-                }
-            }
-        }
-        Value::Array(items) => items.iter_mut().for_each(redact_json),
-        Value::String(text) => *text = redact_text(text),
-        _ => {}
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{redact_json, redact_text};
+    use super::redact_text;
 
     #[test]
     fn text_redaction_removes_headers_queries_and_home_paths() {
@@ -72,21 +44,5 @@ mod tests {
         }
         assert!(output.contains("[redacted]"));
         assert!(output.contains("/Users/[home]/"));
-    }
-
-    #[test]
-    fn structured_redaction_preserves_safe_evidence_only() {
-        let mut value = serde_json::json!({
-            "code": "provider-offline",
-            "nested": {
-                "accessToken": "PIUI_STRUCTURED_CANARY",
-                "detail": "Retry is available"
-            }
-        });
-        redact_json(&mut value);
-        let output = value.to_string();
-        assert!(!output.contains("PIUI_STRUCTURED_CANARY"));
-        assert!(output.contains("provider-offline"));
-        assert!(output.contains("Retry is available"));
     }
 }

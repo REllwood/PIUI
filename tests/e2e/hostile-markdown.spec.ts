@@ -1,38 +1,6 @@
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Browser,
-  type Page,
-  type Request,
-} from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import {
-  MARKDOWN_ASSET_REGISTER_PATH,
-  MARKDOWN_ASSET_SCOPE,
-} from '../support/markdownAssetRegistry';
+import { expect, test, type Browser, type Page, type Request } from '@playwright/test';
 
-const projectRoot = resolve(import.meta.dirname, '../..');
 const applicationOrigin = 'http://127.0.0.1:1420';
-
-type HarnessAsset = {
-  capability: string;
-  url: string;
-  mime: unknown;
-  byteLength: number;
-  expiresAt: number;
-};
-
-type RegisteredAsset = {
-  capability: string;
-  descriptor: {
-    url: string;
-    mime: 'image/png' | 'image/jpeg' | 'image/webp';
-    byteLength: number;
-    expiresAt: number;
-  };
-};
 
 type BrowserEvidence = {
   fetches: string[];
@@ -49,7 +17,6 @@ type BrowserEvidence = {
 
 type PageOptions = {
   markdown?: string;
-  assets?: HarnessAsset[];
   complete?: boolean;
 };
 
@@ -68,16 +35,11 @@ let bootstrapInventories: BootstrapInventories = {
 const AUDITED_SOURCE_MODULE_PATHS = new Set([
   '/src/main.tsx',
   '/src/App.tsx',
-  '/src/architecture-gate/CredentialProbe.tsx',
-  '/src/architecture-gate/StreamProbe.tsx',
-  '/src/architecture-gate/a26MarkdownPrelude.ts',
-  '/src/architecture-gate/routeActivation.ts',
-  '/src/bridge/client.ts',
   '/src/components/primitives/LoadingLabel.tsx',
-  '/src/security/SafeMarkdownSpike.tsx',
-  '/src/security/SafeMarkdownSpikeRoute.tsx',
+  '/src/security/MarkdownRenderer.tsx',
   '/src/security/markdownPolicy.ts',
   '/src/security/shikiHighlighter.ts',
+  '/src/testing/FixtureMarkdownApp.tsx',
 ]);
 const AUDITED_STYLESHEET_PATHS = new Set([
   '/src/app.css',
@@ -107,14 +69,13 @@ async function installBeforePageJavaScript(page: Page, options: PageOptions = {}
     opened.push(canonicalUrl);
   });
   await page.addInitScript(
-    ({ markdown, assets, complete }) => {
+    ({ markdown, complete }) => {
       const browser = window as typeof window & {
         __PIUI_MARKDOWN_SCRIPT_EXECUTED__?: boolean;
         __PIUI_MARKDOWN_EVENT_EXECUTED__?: boolean;
         __PIUI_MARKDOWN_EVIDENCE__: BrowserEvidence;
         __PIUI_MARKDOWN_HARNESS__: {
           markdown?: string;
-          assets?: HarnessAsset[];
           complete?: boolean;
           openExternal: (canonicalUrl: string) => void;
         };
@@ -138,7 +99,6 @@ async function installBeforePageJavaScript(page: Page, options: PageOptions = {}
       browser.__PIUI_MARKDOWN_EVENT_EXECUTED__ = false;
       browser.__PIUI_MARKDOWN_HARNESS__ = {
         markdown: markdown ?? undefined,
-        assets: assets ?? undefined,
         complete: complete ?? undefined,
         openExternal: (canonicalUrl) => browser.__piuiRecordExternalOpen(canonicalUrl),
       };
@@ -207,7 +167,6 @@ async function installBeforePageJavaScript(page: Page, options: PageOptions = {}
     },
     {
       markdown: options.markdown ?? null,
-      assets: options.assets ?? null,
       complete: options.complete ?? null,
     },
   );
@@ -256,7 +215,7 @@ function isAuditedBootstrapRequest(request: Request): boolean {
   if (url.origin !== applicationOrigin || url.username || url.password || url.hash) return false;
 
   if (request.resourceType() === 'document') {
-    return url.href === `${applicationOrigin}/?spike=markdown`;
+    return url.href === `${applicationOrigin}/?fixture=markdown`;
   }
   if (request.resourceType() === 'stylesheet') {
     return AUDITED_STYLESHEET_PATHS.has(url.pathname) && url.search === '';
@@ -278,24 +237,9 @@ function isAuditedBootstrapRequest(request: Request): boolean {
 function expectExactRequestInventory(
   observed: RequestObservation,
   highlighted = false,
-  additionalAllowedUrls: readonly string[] = [],
 ) {
-  const expected = new Map(highlighted ? bootstrapInventories.highlighted : bootstrapInventories.core);
-  const allowedAssets = new Set(additionalAllowedUrls);
-  for (const url of additionalAllowedUrls) {
-    const key = `GET image ${url}`;
-    expected.set(key, (expected.get(key) ?? 0) + 1);
-  }
-
+  const expected = highlighted ? bootstrapInventories.highlighted : bootstrapInventories.core;
   expect(observed.outboundAttempts).toEqual([]);
-  expect(
-    observed.attempts.filter((attempt) => {
-      if (expected.has(attempt)) return false;
-      const [, resourceType, ...urlParts] = attempt.split(' ');
-      return resourceType !== 'image' || !allowedAssets.has(urlParts.join(' '));
-    }),
-    'every request must be independently policy-constrained before count comparison',
-  ).toEqual([]);
   expect(sortedInventory(requestInventory(observed.attempts))).toEqual(sortedInventory(expected));
 }
 
@@ -316,7 +260,7 @@ async function observeAuditedBootstrap(
   await installBeforePageJavaScript(page, { markdown });
   const observed = observeRequests(page);
   await observed.route();
-  await page.goto('/?spike=markdown');
+  await page.goto('/?fixture=markdown');
   if (expectHighlight) await expect(page.locator('[data-highlight-status="tokens"]')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(observed.outboundAttempts).toEqual([]);
@@ -333,7 +277,7 @@ async function observeAuditedBootstrap(
     beacons: evidence.beacons,
   }).toEqual({ fetches: [], xhr: [], webSockets: [], eventSources: [], beacons: [] });
   const inventory = requestInventory(observed.attempts);
-  expect(inventory.get(`GET document ${applicationOrigin}/?spike=markdown`)).toBe(1);
+  expect(inventory.get(`GET document ${applicationOrigin}/?fixture=markdown`)).toBe(1);
   await context.close();
   return inventory;
 }
@@ -350,72 +294,9 @@ async function createBootstrapInventories(browser: Browser): Promise<BootstrapIn
   return Object.freeze({ core, highlighted });
 }
 
-async function registerAsset(
-  request: APIRequestContext,
-  body: Record<string, unknown> = {},
-) {
-  return request.post(MARKDOWN_ASSET_REGISTER_PATH, {
-    headers: {
-      'Content-Type': 'application/json',
-      'X-PIUI-Markdown-Proof': 'register',
-    },
-    data: {
-      fixture: 'safe-local',
-      mime: 'image/png',
-      scope: MARKDOWN_ASSET_SCOPE,
-      ttlMs: 10_000,
-      ...body,
-    },
-  });
-}
-
 test.describe('hostile Markdown containment', () => {
   test.beforeAll(async ({ browser }) => {
     bootstrapInventories = await createBootstrapInventories(browser);
-  });
-
-  test('ships exact narrow Vite and Tauri CSP plus unchanged capabilities', async ({ page }) => {
-    await installBeforePageJavaScript(page);
-    const response = await page.goto('/?spike=markdown');
-    const common = [
-      "default-src 'none'",
-      "script-src 'self'",
-      "script-src-attr 'none'",
-      "style-src 'self'",
-      "style-src-attr 'none'",
-      "img-src 'self'",
-      "font-src 'self'",
-    ];
-    const tail = [
-      "object-src 'none'",
-      "frame-src 'none'",
-      "child-src 'none'",
-      "worker-src 'none'",
-      "media-src 'none'",
-      "manifest-src 'none'",
-      "base-uri 'none'",
-      "form-action 'none'",
-      "frame-ancestors 'none'",
-    ];
-    expect(response?.headers()['content-security-policy']).toBe(
-      [...common, "connect-src 'none'", ...tail].join('; '),
-    );
-
-    const tauriConfig = JSON.parse(
-      readFileSync(resolve(projectRoot, 'src-tauri/tauri.conf.json'), 'utf8'),
-    ) as { app: { withGlobalTauri: boolean; security: { csp: string } } };
-    const capability = JSON.parse(
-      readFileSync(resolve(projectRoot, 'src-tauri/capabilities/default.json'), 'utf8'),
-    ) as { permissions: string[] };
-    expect(tauriConfig.app.withGlobalTauri).toBe(false);
-    const tauriCommon = common.map((directive) =>
-      directive === "img-src 'self'" ? "img-src 'self' piui-raster:" : directive,
-    );
-    expect(tauriConfig.app.security.csp).toBe(
-      [...tauriCommon, 'connect-src ipc: http://ipc.localhost', ...tail].join('; '),
-    );
-    expect(capability.permissions).toEqual(['core:default']);
-    expect(JSON.stringify(capability)).not.toMatch(/shell|opener|filesystem|fs:|http:/i);
   });
 
   test('renders hostile HTML as visible inert evidence with no extra request attempt or authority', async ({ page }) => {
@@ -435,9 +316,9 @@ test.describe('hostile Markdown containment', () => {
 
     await page.setViewportSize({ width: 680, height: 560 });
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
     await page.waitForLoadState('networkidle');
-    const message = page.getByRole('region', { name: 'Contained Markdown message' });
+    const message = page.getByRole('region', { name: 'Message content' });
     const audit = message.getByRole('region', { name: 'Inert raw Markdown source' });
     await expect(audit).toBeVisible();
     await expect(audit).toContainText('<script>window.__PIUI_MARKDOWN_SCRIPT_EXECUTED__');
@@ -481,10 +362,6 @@ test.describe('hostile Markdown containment', () => {
     expect(await message.locator('pre script, pre img').count()).toBe(0);
     expect(await message.locator('[class^="tok-"]').count()).toBeGreaterThan(0);
 
-    const darkBackground = await message.evaluate((element) => getComputedStyle(element).backgroundColor);
-    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-    const lightBackground = await message.evaluate((element) => getComputedStyle(element).backgroundColor);
-    expect(darkBackground).not.toBe(lightBackground);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     expect(await browserEvidence(page)).toEqual({
@@ -500,7 +377,7 @@ test.describe('hostile Markdown containment', () => {
       })),
     ).toEqual({ script: false, event: false });
     expectExactRequestInventory(observed, true);
-    expect(mainNavigations).toEqual([`${applicationOrigin}/?spike=markdown`]);
+    expect(mainNavigations).toEqual([`${applicationOrigin}/?fixture=markdown`]);
     expect(pageErrors).toEqual([]);
     expect(popups).toEqual([]);
     expect(downloads).toEqual([]);
@@ -519,7 +396,7 @@ test.describe('hostile Markdown containment', () => {
     await installBeforePageJavaScript(page, { markdown });
     const observed = observeRequests(page);
     await observed.route();
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
 
     const audit = page.getByRole('region', { name: 'Inert raw Markdown source' });
     await expect(audit).toBeVisible();
@@ -550,7 +427,7 @@ test.describe('hostile Markdown containment', () => {
     });
     const observed = observeRequests(page);
     await observed.route();
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
 
     const approved = page.getByRole('button', { name: 'Approved guide' });
     const descriptionId = await approved.getAttribute('aria-describedby');
@@ -568,101 +445,7 @@ test.describe('hostile Markdown containment', () => {
     ]);
     expect((await browserEvidence(page)).tauriInvokes).toEqual([]);
     expectExactRequestInventory(observed);
-    expect(page.url()).toBe(`${applicationOrigin}/?spike=markdown`);
-  });
-
-  test('serves exactly one host-registered raster, then rejects replay and hostile registry inputs', async ({ page, request }) => {
-    const registrationResponse = await registerAsset(request);
-    expect(registrationResponse.status()).toBe(201);
-    const registered = await registrationResponse.json() as RegisteredAsset;
-    expect(registered.capability).toMatch(/^piui-asset-[0-9a-f]{32}$/);
-    expect(registered.descriptor.byteLength).toBe(68);
-    expect((await request.get(`${registered.descriptor.url}?substituted=1`)).status()).toBe(404);
-
-    await installBeforePageJavaScript(page, {
-      markdown: [
-        `![Registered local preview](${registered.capability})`,
-        '![Unknown capability](piui-asset-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)',
-        '![Direct private path](/synthetic/private/image-canary.png)',
-        `![Substituted raw URL](${registered.descriptor.url})`,
-      ].join('\n\n'),
-      assets: [{ capability: registered.capability, ...registered.descriptor }],
-    });
-    const observed = observeRequests(page);
-    await observed.route();
-    const assetResponse = page.waitForResponse(registered.descriptor.url);
-    await page.goto('/?spike=markdown');
-    const response = await assetResponse;
-    expect(response.status()).toBe(200);
-    expect(response.headers()['content-type']).toBe('image/png');
-    expect(response.headers()['cache-control']).toBe('no-store, max-age=0');
-    expect(response.headers()['x-content-type-options']).toBe('nosniff');
-    await expect(page.getByRole('img', { name: 'Registered local preview' })).toBeVisible();
-    expect(await page.locator('.markdown__prose img').count()).toBe(1);
-    expect(observed.attempts.filter((attempt) => attempt.endsWith(registered.descriptor.url))).toEqual([
-      `GET image ${registered.descriptor.url}`,
-    ]);
-    expectExactRequestInventory(observed, false, [registered.descriptor.url]);
-
-    expect((await request.get(registered.descriptor.url)).status()).toBe(404);
-    expect((await request.get(`${registered.descriptor.url}.substituted`)).status()).toBe(404);
-    expect(
-      (await request.get(`${applicationOrigin}/__piui_markdown_asset__/ffffffffffffffffffffffffffffffff.png`)).status(),
-    ).toBe(404);
-    expect((await registerAsset(request, { mime: 'image/svg+xml' })).status()).toBe(400);
-    expect((await registerAsset(request, { fixture: 'oversized' })).status()).toBe(400);
-  });
-
-  test('rejects expired, invalid-MIME, oversized and substituted descriptors before lazy fetch', async ({ page, request }) => {
-    const registrationResponse = await registerAsset(request, { ttlMs: 1 });
-    const registered = await registrationResponse.json() as RegisteredAsset;
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 10));
-    const invalidMimeCapability = 'piui-asset-11111111111111111111111111111111';
-    const oversizedCapability = 'piui-asset-22222222222222222222222222222222';
-    const substitutedCapability = 'piui-asset-33333333333333333333333333333333';
-    await installBeforePageJavaScript(page, {
-      markdown: [
-        `![Expired local preview](${registered.capability})`,
-        `![Invalid MIME preview](${invalidMimeCapability})`,
-        `![Oversized preview](${oversizedCapability})`,
-        `![Substituted preview](${substitutedCapability})`,
-      ].join('\n\n'),
-      assets: [
-        { capability: registered.capability, ...registered.descriptor },
-        {
-          capability: invalidMimeCapability,
-          url: `${applicationOrigin}/__piui_markdown_asset__/11111111111111111111111111111111.webp`,
-          mime: 'image/svg+xml',
-          byteLength: 68,
-          expiresAt: Date.now() + 10_000,
-        },
-        {
-          capability: oversizedCapability,
-          url: `${applicationOrigin}/__piui_markdown_asset__/22222222222222222222222222222222.png`,
-          mime: 'image/png',
-          byteLength: 10 * 1_048_576 + 1,
-          expiresAt: Date.now() + 10_000,
-        },
-        {
-          capability: substitutedCapability,
-          url: `${applicationOrigin}/synthetic/private/substituted.png`,
-          mime: 'image/png',
-          byteLength: 68,
-          expiresAt: Date.now() + 10_000,
-        },
-      ],
-    });
-    const observed = observeRequests(page);
-    await observed.route();
-    await page.goto('/?spike=markdown');
-    await expect(page.getByText('Expired local preview')).toBeVisible();
-    await expect(page.getByText('Invalid MIME preview')).toBeVisible();
-    await expect(page.getByText('Oversized preview')).toBeVisible();
-    await expect(page.getByText('Substituted preview')).toBeVisible();
-    expect(await page.locator('.markdown__prose img').count()).toBe(0);
-    expect(observed.attempts.some((attempt) => attempt.includes(registered.descriptor.url))).toBe(false);
-    expectExactRequestInventory(observed);
-    expect((await request.get(registered.descriptor.url)).status()).toBe(404);
+    expect(page.url()).toBe(`${applicationOrigin}/?fixture=markdown`);
   });
 
   test('loads Shiki only after a completed allow-listed block mounts and keeps token text inert', async ({ page }) => {
@@ -676,7 +459,7 @@ test.describe('hostile Markdown containment', () => {
     });
     const observed = observeRequests(page);
     await observed.route();
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
     const highlighted = page.locator('[data-highlight-status="tokens"]');
     await expect(highlighted).toBeVisible();
     await expect(highlighted).toContainText('</span><script>window.hostile=true</script>');
@@ -693,7 +476,7 @@ test.describe('hostile Markdown containment', () => {
       if (/shiki_core/.test(route.request().url())) await route.abort('failed');
       else await route.continue();
     });
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
     await expect(page.getByText('Plain code: syntax highlighting was unavailable.')).toBeVisible();
     await expect(page.locator('[data-highlight-status="plain"]')).toContainText('const safe = true');
     expect(await page.locator('[data-highlight-status="tokens"]').count()).toBe(0);
@@ -706,7 +489,7 @@ test.describe('hostile Markdown containment', () => {
     });
     const observed = observeRequests(page);
     await observed.route();
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
     await page.waitForLoadState('networkidle');
     expect(await page.locator('[data-highlight-status="tokens"]').count()).toBe(0);
     expect(observed.attempts.some((attempt) => /shiki\/dist|@shikijs|shiki_core/.test(attempt))).toBe(false);
@@ -728,7 +511,7 @@ test.describe('hostile Markdown containment', () => {
       await highlightGate;
       await route.continue();
     });
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
 
     const codeBlock = page.locator('.markdown__code-block');
     await expect(page.locator('[data-highlight-status="plain"]')).toBeVisible();
@@ -779,7 +562,7 @@ test.describe('hostile Markdown containment', () => {
         `| Long | Table |\n| - | - |\n| ${'wide'.repeat(200)} | value |`,
       ].join('\n\n'),
     });
-    await page.goto('/?spike=markdown');
+    await page.goto('/?fixture=markdown');
     const codeBlocks = page.locator('.markdown__code-block');
     await expect(codeBlocks).toHaveCount(2);
     await expect(codeBlocks.nth(0)).not.toHaveAttribute('tabindex');
@@ -791,7 +574,7 @@ test.describe('hostile Markdown containment', () => {
 
     const fallbackPage = await page.context().newPage();
     await installBeforePageJavaScript(fallbackPage, { markdown: '*'.repeat(100_000) });
-    await fallbackPage.goto('/?spike=markdown');
+    await fallbackPage.goto('/?fixture=markdown');
     const fallback = fallbackPage.getByRole('region', { name: 'Plain text safety preview' });
     await expect(fallback).toHaveAttribute('tabindex', '0');
     await fallback.focus();

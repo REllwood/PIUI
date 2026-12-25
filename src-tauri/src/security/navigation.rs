@@ -40,7 +40,7 @@ mod tests {
     fn release_allows_only_the_bundled_application_origin() {
         assert!(is_allowed_navigation(&url("tauri://localhost/"), false));
         assert!(is_allowed_navigation(
-            &url("tauri://localhost/?spike=markdown"),
+            &url("tauri://localhost/?fixture=markdown"),
             false
         ));
 
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn debug_allows_only_the_exact_vite_origin_in_addition() {
         assert!(is_allowed_navigation(
-            &url("http://127.0.0.1:1420/?spike=markdown"),
+            &url("http://127.0.0.1:1420/?fixture=markdown"),
             true
         ));
         assert!(is_allowed_navigation(&url("tauri://localhost/"), true));

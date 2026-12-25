@@ -8,28 +8,12 @@ import { SidecarRouter } from './bridge/router.js';
 import { claimProtocolStdout } from './bridge/stdout-guard.js';
 import { assertPublicSdk, publicSdkMetadata } from './pi/public-sdk.js';
 import { assertWorkspaceRequestEnvelope, TrustGate, WorkspaceGateError } from './pi/trust-gate.js';
-import { crashFixture } from './spike/crash.js';
-import { streamFixture } from './spike/stream.js';
 import { installParentPipeLifecycle } from './lifecycle.js';
-import { createA23CredentialLifecycleFromEnvironment } from './spike/credential-lifecycle.js';
 import { ProductRuntime } from './pi/product-router.js';
 
-export type SidecarPrivateFixtureContext = Readonly<{
-  hostRequests: HostRequestClient;
-  generation: number;
-}>;
-
-export type SidecarPrivateFixture = Readonly<{
-  observeIncoming?(envelope: ProtocolEnvelope, rawFrame: Uint8Array): void;
-  run(context: SidecarPrivateFixtureContext): Promise<Readonly<Record<string, unknown>>>;
-}>;
-
-export function runSidecar(privateFixture?: SidecarPrivateFixture): void {
+export function runSidecar(): void {
   // Before anything else can print: only the protocol writer may use stdout.
   const protocolSink = claimProtocolStdout();
-  // The crash and stream fixtures exist only for harnesses. Without this
-  // explicit opt-in they are rejected like any other unknown method.
-  const testMethodsEnabled = process.env.PIUI_ENABLE_TEST_METHODS === '1';
   const decoder = new ProtocolDecoder();
   const router = new SidecarRouter();
   const streams = new Map<string, AbortController>();
@@ -77,7 +61,6 @@ export function runSidecar(privateFixture?: SidecarPrivateFixture): void {
   }
 
   const write = createZeroingProtocolWriter(protocolSink, failOutputGeneration);
-  const a23Lifecycle = createA23CredentialLifecycleFromEnvironment();
   const hostRequests = new HostRequestClient({ router, write });
   const parsedGeneration = Number(process.env.PIUI_SUPERVISOR_GENERATION ?? '1');
   const generation =
@@ -373,32 +356,6 @@ export function runSidecar(privateFixture?: SidecarPrivateFixture): void {
       } else if (!outputFailed) {
         rememberTerminal(incoming.id, 'failed');
       }
-    } else if (testMethodsEnabled && incoming.kind === 'request' && method === 'spike.crash') {
-      crashFixture();
-    } else if (testMethodsEnabled && incoming.kind === 'request' && method === 'stream.fixture') {
-      const completed = completedStreams.get(incoming.id);
-      if (completed) {
-        write(
-          router.next(
-            'event',
-            `${incoming.id}-replay-terminal`,
-            {
-              eventType: completed === 'cancelled' ? 'stream.cancelled' : 'stream.complete',
-              terminal: completed,
-            },
-            incoming.id,
-          ),
-        );
-        return;
-      }
-      if (streams.has(incoming.id)) return;
-      const controller = new AbortController();
-      streams.set(incoming.id, controller);
-      const terminal = await streamFixture(incoming, router, write, controller.signal).finally(() =>
-        streams.delete(incoming.id),
-      );
-      if (outputFailed) return;
-      rememberTerminal(incoming.id, terminal);
     } else if (incoming.kind === 'cancel' && incoming.correlationId) {
       const controller = streams.get(incoming.correlationId);
       if (controller) controller.abort();
@@ -436,7 +393,6 @@ export function runSidecar(privateFixture?: SidecarPrivateFixture): void {
       input = input.subarray(lf + 1);
       try {
         const incoming = decoder.decode(line);
-        privateFixture?.observeIncoming?.(incoming, line);
         void route(incoming)
           .catch((error: unknown) => {
             if (outputFailed) return;
@@ -465,36 +421,6 @@ export function runSidecar(privateFixture?: SidecarPrivateFixture): void {
       }
     }
   });
-
-  if (a23Lifecycle) {
-    void a23Lifecycle.run(hostRequests).catch(() => {
-      diagnostic('credential lifecycle failed');
-      selectTerminalExitCode(70);
-      disconnectPrivateWork();
-      clearInput();
-      process.stdin.destroy();
-      process.stdout.destroy();
-      process.exit(terminalExitCode);
-    });
-  }
-
-  if (privateFixture) {
-    void privateFixture
-      .run(Object.freeze({ hostRequests, generation }))
-      .then((result) => {
-        if (outputFailed) return;
-        write(router.next('event', 'private-fixture-complete', { ...result }));
-      })
-      .catch(() => {
-        diagnostic('private fixture failed');
-        selectTerminalExitCode(70);
-        disconnectPrivateWork();
-        clearInput();
-        process.stdin.destroy();
-        process.stdout.destroy();
-        process.exit(terminalExitCode);
-      });
-  }
 
   installParentPipeLifecycle(streams, () => {
     disconnectPrivateWork();

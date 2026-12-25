@@ -1,8 +1,6 @@
 import { memo } from 'react';
-import { SafeMarkdownSpike } from '../../security/SafeMarkdownSpike';
-import type { OpaqueAssetDescriptor, ValidatedExternalTarget } from '../../security/markdownPolicy';
-
-const emptyAssets = new Map<string, OpaqueAssetDescriptor>();
+import { MarkdownRenderer } from '../../security/MarkdownRenderer';
+import type { ValidatedExternalTarget } from '../../security/markdownPolicy';
 
 function isLongPlainProse(markdown: string): boolean {
   return (
@@ -32,12 +30,6 @@ export const SafeMarkdown = memo(function SafeMarkdown({
     );
   }
   return (
-    <SafeMarkdownSpike
-      markdown={markdown}
-      assetRegistry={emptyAssets}
-      openExternal={openExternal}
-      complete={complete}
-      embedded
-    />
+    <MarkdownRenderer markdown={markdown} openExternal={openExternal} complete={complete} />
   );
 });

@@ -36,8 +36,6 @@ pub struct BridgeState {
     approval_registry: Arc<ApprovalRegistry>,
     workspace_registry: Arc<WorkspaceRegistry>,
     product_sessions: Arc<ProductSessionRegistry>,
-    #[cfg(feature = "a23-credential-test")]
-    a23_evidence: Option<super::a23_native_evidence::A23NativeEvidenceState>,
 }
 
 impl BridgeState {
@@ -64,20 +62,7 @@ impl BridgeState {
             approval_registry,
             workspace_registry,
             product_sessions: Arc::new(ProductSessionRegistry::default()),
-            #[cfg(feature = "a23-credential-test")]
-            a23_evidence: None,
         }
-    }
-
-    #[cfg(feature = "a23-credential-test")]
-    pub fn new_with_credentials_and_a23(
-        paths: SupervisorPaths,
-        credential_proxy: CredentialProxy,
-        a23_evidence: super::a23_native_evidence::A23NativeEvidenceState,
-    ) -> Self {
-        let mut state = Self::new_with_credentials(paths, credential_proxy);
-        state.a23_evidence = Some(a23_evidence);
-        state
     }
 
     pub(crate) fn initialise_event_output(&self, app: AppHandle) -> Result<(), String> {
@@ -87,11 +72,6 @@ impl BridgeState {
 
     pub(crate) fn enqueue_event(&self, generation: u64, envelope: &Envelope) -> Result<(), String> {
         self.event_output.enqueue(generation, envelope)?;
-        #[cfg(feature = "a23-credential-test")]
-        self.a23_evidence
-            .as_ref()
-            .ok_or_else(|| "a23-native-evidence-unavailable".to_string())?
-            .record_piui_stream_probe_admission(envelope)?;
         Ok(())
     }
 
@@ -103,11 +83,6 @@ impl BridgeState {
         let receipt = self
             .event_output
             .enqueue_with_receipt(generation, envelope)?;
-        #[cfg(feature = "a23-credential-test")]
-        self.a23_evidence
-            .as_ref()
-            .ok_or_else(|| "a23-native-evidence-unavailable".to_string())?
-            .record_piui_stream_probe_admission(envelope)?;
         Ok(receipt)
     }
 
@@ -121,11 +96,6 @@ impl BridgeState {
             envelope,
             self.acknowledgement_settlement.clone(),
         )?;
-        #[cfg(feature = "a23-credential-test")]
-        self.a23_evidence
-            .as_ref()
-            .ok_or_else(|| "a23-native-evidence-unavailable".to_string())?
-            .record_piui_stream_probe_admission(envelope)?;
         Ok(receipt)
     }
 
@@ -328,39 +298,31 @@ pub fn bridge_start_transport(state: &BridgeState) -> Result<SidecarStatus, Stri
     Ok(status)
 }
 
-const PACKAGED_AUTHENTICATED_READY: &str = concat!(
-    "PIUI_A21_AUTHENTICATED_SIDECAR_READY protocol=",
-    env!("PIUI_PROTOCOL_VERSION"),
-    " node=",
-    env!("PIUI_NODE_VERSION"),
-    " pi=",
-    env!("PIUI_PI_VERSION"),
-);
-
-fn packaged_readiness_line(status: &SidecarStatus) -> Option<&'static str> {
+/// The line a packaged launch check waits for, once the helper has answered with
+/// exactly the versions this host was built for.
+fn readiness_line(status: &SidecarStatus) -> Option<String> {
     (status.running
         && !status.failed
         && status.protocol_version == Some(PROTOCOL_VERSION)
         && status.node_version.as_deref() == Some(NODE_VERSION)
         && status.pi_version.as_deref() == Some(PI_VERSION))
-    .then_some(PACKAGED_AUTHENTICATED_READY)
+    .then(|| {
+        format!(
+            "PIUI_SIDECAR_READY protocol={PROTOCOL_VERSION} node={NODE_VERSION} pi={PI_VERSION}"
+        )
+    })
 }
 
 /// Starting waits up to ten seconds for the handshake. Tauri runs
 /// synchronous commands on the main thread, so every command that can take
 /// the supervisor lock runs on a blocking worker instead.
 #[tauri::command]
-pub async fn sidecar_start(
-    _app: AppHandle,
-    state: State<'_, BridgeState>,
-) -> Result<SidecarStatus, String> {
+pub async fn sidecar_start(state: State<'_, BridgeState>) -> Result<SidecarStatus, String> {
     let transport = state.inner().clone();
     let result = tauri::async_runtime::spawn_blocking(move || bridge_start_transport(&transport))
         .await
         .map_err(|_| "sidecar start worker failed".to_string())
         .and_then(|result| result);
-    #[cfg(feature = "a23-credential-test")]
-    record_a23_command_result(&_app, "sidecar_start", &result)?;
     // The reason the start refused is otherwise only held in memory. Reporting
     // it here is what lets a packaged run be explained from its own stderr.
     let status = match result {
@@ -373,26 +335,10 @@ pub async fn sidecar_start(
     if let Some(reason) = status.failure.as_deref() {
         report_sidecar_failure(reason);
     }
-    if let Some(line) = packaged_readiness_line(&status) {
+    if let Some(line) = readiness_line(&status) {
         eprintln!("{line}");
     }
     Ok(status)
-}
-
-#[cfg(feature = "a23-credential-test")]
-fn record_a23_command_result<T: serde::Serialize>(
-    app: &AppHandle,
-    command: &str,
-    result: &Result<T, String>,
-) -> Result<(), String> {
-    use tauri::Manager;
-    let state = app
-        .try_state::<super::a23_native_evidence::A23NativeEvidenceState>()
-        .ok_or_else(|| "a23-native-evidence-unavailable".to_string())?;
-    match result {
-        Ok(value) => state.record_invoke_result(command, value),
-        Err(_) => state.record_invoke_error(command, "command-failed"),
-    }
 }
 
 pub fn bridge_status_transport(state: &BridgeState) -> Result<SidecarStatus, String> {
@@ -576,8 +522,7 @@ pub async fn sidecar_stop(state: State<'_, BridgeState>) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        BridgeState, PACKAGED_AUTHENTICATED_READY, packaged_readiness_line,
-        rewrite_snapshot_after_sequence, validate_snapshot_request,
+        BridgeState, readiness_line, rewrite_snapshot_after_sequence, validate_snapshot_request,
     };
     use crate::protocol::Envelope;
     use crate::supervisor::{
@@ -606,7 +551,7 @@ mod tests {
     }
 
     #[test]
-    fn packaged_readiness_requires_the_exact_authenticated_pins() {
+    fn readiness_requires_the_exact_pinned_versions() {
         let ready = SidecarStatus {
             running: true,
             failed: false,
@@ -617,13 +562,12 @@ mod tests {
             node_version: Some(NODE_VERSION.into()),
             pi_version: Some(PI_VERSION.into()),
         };
-        assert_eq!(
-            packaged_readiness_line(&ready),
-            Some(PACKAGED_AUTHENTICATED_READY)
-        );
-        let mut stale = ready;
-        stale.pi_version = Some(format!("{PI_VERSION}0"));
-        assert_eq!(packaged_readiness_line(&stale), None);
+        assert!(readiness_line(&ready).is_some_and(|line| line.starts_with("PIUI_SIDECAR_READY ")));
+        let stale = SidecarStatus {
+            pi_version: Some("0.0.1".into()),
+            ..ready
+        };
+        assert_eq!(readiness_line(&stale), None);
     }
 
     #[test]

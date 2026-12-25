@@ -4,7 +4,6 @@ use std::fmt::Formatter;
 use tauri::WebviewWindow;
 
 pub mod attachments;
-pub mod deep_link;
 pub mod finder;
 #[cfg(target_os = "macos")]
 mod macos;
@@ -351,7 +350,7 @@ impl NativeCredentialSheetError {
     }
 }
 
-#[cfg(all(target_os = "macos", not(feature = "a23-credential-test")))]
+#[cfg(target_os = "macos")]
 pub(crate) async fn present_native_credential_sheet(
     window: WebviewWindow,
     provider_label: String,
@@ -359,28 +358,10 @@ pub(crate) async fn present_native_credential_sheet(
     macos::credential_sheet::present(window, provider_label).await
 }
 
-#[cfg(all(target_os = "macos", feature = "a23-credential-test"))]
-pub(crate) async fn present_native_credential_sheet(
-    window: WebviewWindow,
-    provider_label: String,
-    test_secret: SecretMaterial,
-) -> Result<CredentialSheetDecision, NativeCredentialSheetError> {
-    macos::credential_sheet::present(window, provider_label, test_secret).await
-}
-
-#[cfg(all(not(target_os = "macos"), not(feature = "a23-credential-test")))]
+#[cfg(not(target_os = "macos"))]
 pub(crate) async fn present_native_credential_sheet(
     _window: WebviewWindow,
     _provider_label: String,
-) -> Result<CredentialSheetDecision, NativeCredentialSheetError> {
-    Err(NativeCredentialSheetError::unsupported())
-}
-
-#[cfg(all(not(target_os = "macos"), feature = "a23-credential-test"))]
-pub(crate) async fn present_native_credential_sheet(
-    _window: WebviewWindow,
-    _provider_label: String,
-    _test_secret: SecretMaterial,
 ) -> Result<CredentialSheetDecision, NativeCredentialSheetError> {
     Err(NativeCredentialSheetError::unsupported())
 }

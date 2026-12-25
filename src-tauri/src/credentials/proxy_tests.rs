@@ -878,8 +878,8 @@ mod tests {
     fn credential_proxy_in_memory_get_refresh_logout_delete_lifecycle() {
         let repository = FakeRepository::new();
         let proxy = CredentialProxy::with_repository(repository.clone());
-        let canary = format!("a23-lifecycle-{}", Uuid::new_v4().simple());
-        let provider_id = "a23.lifecycle-provider";
+        let canary = format!("lifecycle-{}", Uuid::new_v4().simple());
+        let provider_id = "lifecycle.provider";
         let fake_zeroisation_events = Arc::clone(&repository.state().zeroisation_events);
 
         assert_success(&set(

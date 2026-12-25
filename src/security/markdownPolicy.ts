@@ -10,20 +10,13 @@ export const MAX_PARSER_ELEMENTS = 10_000;
 export const MAX_PARSER_DEPTH = 32;
 export const MAX_DIRECT_CHILDREN = 2_000;
 export const MAX_PLAIN_PREVIEW_UTF16 = 65_536;
-export const MAX_ASSET_BYTES = 10 * 1_048_576;
-export const MAX_ASSET_TTL_MS = 5 * 60_000;
-export const MAX_ASSET_DIMENSION = 4_096;
-export const MAX_ASSET_PIXELS = 16_777_216;
-export const MAX_ASSET_ALT_UTF16 = 512;
+export const MAX_IMAGE_ALT_UTF16 = 512;
 export const MAX_HIGHLIGHT_BYTES = 262_144;
 export const MAX_HIGHLIGHT_LINES = 2_000;
 export const MAX_RAW_AUDIT_SNIPPETS = 64;
 export const MAX_RAW_AUDIT_SNIPPET_UTF16 = 256;
 export const MAX_RAW_AUDIT_TOTAL_UTF16 = 8_192;
 
-const OPAQUE_ASSET_PATTERN = /^piui-asset-[0-9a-f]{32}$/;
-const OPAQUE_RASTER_PROTOCOL = 'piui-raster:';
-const OPAQUE_RASTER_HOST = 'localhost';
 const SAFE_EXTERNAL_HOST_PATTERN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const FORBIDDEN_URI_CHARACTERS =
   /[\u0000-\u0020\u007f-\u009f\u00a0\u1680\u2000-\u200f\u2028-\u202f\u205f-\u206f\u3000\ufeff]/u;
@@ -41,22 +34,6 @@ export type ValidatedExternalTarget = Readonly<{
   canonicalUrl: string;
   displayOrigin: string;
   [externalTargetBrand]: true;
-}>;
-
-export const RASTER_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
-export type RasterMime = (typeof RASTER_MIME_TYPES)[number];
-
-export type OpaqueAssetDescriptor = Readonly<{
-  url: string;
-  mime: RasterMime;
-  byteLength: number;
-  expiresAt: number;
-}>;
-
-export type ValidatedOpaqueAsset = Readonly<{
-  url: string;
-  mime: OpaqueAssetDescriptor['mime'];
-  byteLength: number;
 }>;
 
 export type RawHtmlAudit = Readonly<{
@@ -115,10 +92,6 @@ export function utf8Length(value: string): number {
 
 export function isWithinMarkdownUtf8Limit(value: string): boolean {
   return utf8Length(value) <= MAX_MARKDOWN_UTF8;
-}
-
-export function isRasterMime(value: unknown): value is RasterMime {
-  return typeof value === 'string' && (RASTER_MIME_TYPES as readonly string[]).includes(value);
 }
 
 export function highlightLineCount(value: string): number {
@@ -338,7 +311,7 @@ function normaliseCodeScannerContinuationLine(
 function codeBlockLimitsPass(source: string): boolean {
   const lines = source.split('\n');
   // CommonMark tab stops retain physical columns across open containers and
-  // continuation lines. This architecture proof deliberately sends any tab-
+  // continuation lines. This scanner deliberately sends any tab-
   // bearing Markdown to the bounded plain-text path rather than approximating
   // parser column state and risking a pre-parser code-budget mismatch.
   if (source.includes('\t')) return false;
@@ -514,96 +487,13 @@ export function validateExternalHttps(value: string): ValidatedExternalTarget | 
   });
 }
 
-export function isOpaqueAssetCapability(value: string): boolean {
-  return OPAQUE_ASSET_PATTERN.test(value);
-}
-
 export function safeMarkdownUrlTransform(value: string, key: string): string | undefined {
-  if (key === 'href') return validateExternalHttps(value)?.canonicalUrl;
-  if (key === 'src' && isOpaqueAssetCapability(value)) return value;
-  return undefined;
-}
-
-function assetExtension(mime: RasterMime): string {
-  if (mime === 'image/png') return 'png';
-  if (mime === 'image/jpeg') return 'jpg';
-  return 'webp';
-}
-
-export function validateOpaqueAssetDescriptor(
-  capability: string,
-  descriptor: OpaqueAssetDescriptor | undefined,
-  now: number,
-  applicationOrigin: string,
-): ValidatedOpaqueAsset | null {
-  if (
-    !isOpaqueAssetCapability(capability) ||
-    !descriptor ||
-    !isRasterMime(descriptor.mime) ||
-    !Number.isSafeInteger(now) ||
-    !Number.isSafeInteger(descriptor.byteLength) ||
-    descriptor.byteLength < 1 ||
-    descriptor.byteLength > MAX_ASSET_BYTES ||
-    !Number.isSafeInteger(descriptor.expiresAt) ||
-    descriptor.expiresAt <= now ||
-    descriptor.expiresAt - now > MAX_ASSET_TTL_MS
-  ) {
-    return null;
-  }
-
-  let expectedOrigin: URL;
-  let resolved: URL;
-  try {
-    expectedOrigin = new URL(applicationOrigin);
-    resolved = new URL(descriptor.url);
-  } catch {
-    return null;
-  }
-  if (!['http:', 'https:', 'tauri:'].includes(expectedOrigin.protocol)) {
-    return null;
-  }
-
-  const token = capability.slice('piui-asset-'.length);
-  const expectedPath = `/__piui_markdown_asset__/${token}.${assetExtension(descriptor.mime)}`;
-  const nativeRasterProtocol =
-    applicationOrigin === 'tauri://localhost' &&
-    expectedOrigin.protocol === 'tauri:' &&
-    expectedOrigin.hostname === 'localhost' &&
-    expectedOrigin.port === '' &&
-    expectedOrigin.pathname === '' &&
-    expectedOrigin.search === '' &&
-    expectedOrigin.hash === '' &&
-    expectedOrigin.username === '' &&
-    expectedOrigin.password === '' &&
-    resolved.protocol === OPAQUE_RASTER_PROTOCOL &&
-    resolved.hostname === OPAQUE_RASTER_HOST &&
-    resolved.port === '';
-  const browserProofProtocol =
-    ['http:', 'https:'].includes(expectedOrigin.protocol) &&
-    expectedOrigin.origin !== 'null' &&
-    applicationOrigin === expectedOrigin.origin &&
-    resolved.origin === expectedOrigin.origin;
-  if (
-    (!nativeRasterProtocol && !browserProofProtocol) ||
-    resolved.pathname !== expectedPath ||
-    resolved.search ||
-    resolved.hash ||
-    resolved.username ||
-    resolved.password
-  ) {
-    return null;
-  }
-
-  return Object.freeze({
-    url: resolved.toString(),
-    mime: descriptor.mime,
-    byteLength: descriptor.byteLength,
-  });
+  return key === 'href' ? validateExternalHttps(value)?.canonicalUrl : undefined;
 }
 
 export function boundedAltText(value: string | undefined): string {
   const normalised = normaliseUntrustedText(value ?? '')
     .replace(/\s+/g, ' ')
     .trim();
-  return truncateUtf16(normalised, MAX_ASSET_ALT_UTF16);
+  return truncateUtf16(normalised, MAX_IMAGE_ALT_UTF16);
 }

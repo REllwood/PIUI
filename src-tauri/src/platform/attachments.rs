@@ -80,24 +80,6 @@ impl AttachmentRegistry {
         Ok(view)
     }
 
-    pub fn validate(&self, capability_id: &str) -> Result<AttachmentView, String> {
-        let records = self
-            .records
-            .lock()
-            .map_err(|_| "attachment-registry-unavailable")?;
-        let record = records
-            .get(capability_id)
-            .ok_or("attachment-capability-expired")?;
-        if record.expires_at <= Instant::now() {
-            return Err("attachment-capability-expired".into());
-        }
-        let _ = record
-            .file
-            .metadata()
-            .map_err(|_| "attachment-unavailable")?;
-        Ok(record.view.clone())
-    }
-
     pub fn remove(&self, capability_id: &str) -> Result<bool, String> {
         Ok(self
             .records

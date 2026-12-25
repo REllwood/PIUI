@@ -4,7 +4,9 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   workers: 1,
-  timeout: 15_000,
+  // Hosted runners start Chrome and compile the first page slowly.
+  timeout: process.env.CI ? 60_000 : 15_000,
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: 'http://127.0.0.1:1420',
     browserName: 'chromium',
