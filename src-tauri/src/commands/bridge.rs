@@ -313,7 +313,7 @@ fn readiness_line(status: &SidecarStatus) -> Option<String> {
     })
 }
 
-/// Starting waits up to ten seconds for the handshake. Tauri runs
+/// Starting waits for the handshake, which can take a while. Tauri runs
 /// synchronous commands on the main thread, so every command that can take
 /// the supervisor lock runs on a blocking worker instead.
 #[tauri::command]

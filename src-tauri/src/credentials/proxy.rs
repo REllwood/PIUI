@@ -60,6 +60,13 @@ impl CredentialProxy {
         }
     }
 
+    /// Whether PIUI can read its own Keychain index right now.
+    pub(crate) fn keychain_available(&self) -> bool {
+        self.inner
+            .lock()
+            .is_ok_and(|mut repository| repository.read_index().is_ok())
+    }
+
     /// Stores an API key received by the native credential sheet through the
     /// same serialised repository/index authority used by sidecar SDK calls.
     /// The secret remains Rust-owned and this method returns only the opaque

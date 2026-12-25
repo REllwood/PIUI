@@ -34,6 +34,13 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(security::navigation::init())
         .plugin(tauri_plugin_notification::init())
+        .on_page_load(|webview, payload| {
+            // The window stays hidden until there is something in it, so nobody
+            // sees an empty grey frame while the interface loads.
+            if payload.event() == tauri::webview::PageLoadEvent::Finished {
+                let _ = webview.window().show();
+            }
+        })
         .setup(|app| {
             use tauri::Manager;
             let paths = supervisor::SupervisorPaths::from_app(app.handle())

@@ -3,7 +3,7 @@ use crate::diagnostics::checks::{CheckStatus, DiagnosticCheck, local_checks};
 use crate::diagnostics::environment::{EnvironmentFact, safe_environment};
 use crate::storage::atomic_file::{read_json, write_json};
 use crate::storage::onboarding::validate_onboarding;
-use crate::storage::schema::{ApplicationData, WindowRecord};
+use crate::storage::schema::{ApplicationData, ThemePreference, WindowRecord};
 use crate::supervisor::{NODE_VERSION, PI_VERSION};
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -19,6 +19,20 @@ impl AppStorageState {
         Self {
             path: application_data_directory.join("application-data-v1.json"),
             access: Mutex::new(()),
+        }
+    }
+
+    /// Whether native surfaces should be dark, given what macOS uses right now.
+    pub fn prefers_dark(&self, system_is_dark: bool) -> bool {
+        let theme = self.access.lock().ok().and_then(|_access| {
+            read_json::<ApplicationData>(&self.path)
+                .ok()
+                .map(|data| data.preferences.theme)
+        });
+        match theme {
+            Some(ThemePreference::Dark) => true,
+            Some(ThemePreference::Light) => false,
+            Some(ThemePreference::System) | None => system_is_dark,
         }
     }
 
@@ -86,12 +100,14 @@ fn build_diagnostics_snapshot(
     network_available: bool,
 ) -> Result<DiagnosticsSnapshot, String> {
     let status = bridge_observe_status(bridge)?;
-    let logs = bridge
-        .supervisor()
-        .lock()
-        .map_err(|_| "diagnostic-log-unavailable".to_string())?
-        .diagnostics();
-    let mut checks = local_checks(network_available);
+    let (logs, credentials) = {
+        let supervisor = bridge.supervisor();
+        let supervisor = supervisor
+            .lock()
+            .map_err(|_| "diagnostic-log-unavailable".to_string())?;
+        (supervisor.diagnostics(), supervisor.credential_proxy())
+    };
+    let mut checks = local_checks(network_available, credentials.keychain_available());
     if let Some(sidecar) = checks.iter_mut().find(|check| check.id == "sidecar") {
         sidecar.status = if status.running && !status.failed {
             CheckStatus::Pass
@@ -134,11 +150,18 @@ fn build_diagnostics_snapshot(
 }
 
 #[tauri::command]
-pub fn diagnostics_snapshot(
+pub async fn diagnostics_snapshot(
     state: State<'_, BridgeState>,
     network_available: bool,
 ) -> Result<DiagnosticsSnapshot, String> {
-    build_diagnostics_snapshot(state.inner(), network_available)
+    // The Keychain can stop to ask for a password, so this never runs on the
+    // main thread.
+    let bridge = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        build_diagnostics_snapshot(&bridge, network_available)
+    })
+    .await
+    .map_err(|_| "diagnostic-worker-failed".to_string())?
 }
 
 #[tauri::command]
@@ -154,7 +177,12 @@ pub async fn diagnostics_export(
     else {
         return Ok(false);
     };
-    let snapshot = build_diagnostics_snapshot(state.inner(), network_available)?;
+    let bridge = state.inner().clone();
+    let snapshot = tauri::async_runtime::spawn_blocking(move || {
+        build_diagnostics_snapshot(&bridge, network_available)
+    })
+    .await
+    .map_err(|_| "diagnostic-worker-failed".to_string())??;
     let bytes = serde_json::to_vec_pretty(&snapshot)
         .map_err(|_| "diagnostics-export-serialisation-failed".to_string())?;
     tauri::async_runtime::spawn_blocking(move || {

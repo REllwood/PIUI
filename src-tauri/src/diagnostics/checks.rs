@@ -21,7 +21,9 @@ pub struct DiagnosticCheck {
     pub recovery: Option<String>,
 }
 
-pub fn local_checks(network_available: bool) -> Vec<DiagnosticCheck> {
+/// `keychain_available` comes from a real read, because a locked or missing
+/// Keychain stops every sign-in while everything else looks healthy.
+pub fn local_checks(network_available: bool, keychain_available: bool) -> Vec<DiagnosticCheck> {
     let supported_host = cfg!(target_os = "macos") && std::env::consts::ARCH == "aarch64";
     vec![
         DiagnosticCheck {
@@ -50,9 +52,18 @@ pub fn local_checks(network_available: bool) -> Vec<DiagnosticCheck> {
         DiagnosticCheck {
             id: "keychain",
             label: "Credential storage",
-            status: CheckStatus::Pass,
-            detail: "macOS Keychain is the credential authority.".into(),
-            recovery: None,
+            status: if keychain_available {
+                CheckStatus::Pass
+            } else {
+                CheckStatus::Fail
+            },
+            detail: if keychain_available {
+                "PIUI can read its own entries in the macOS Keychain.".into()
+            } else {
+                "PIUI cannot reach the macOS Keychain, so it cannot use a saved sign-in.".into()
+            },
+            recovery: (!keychain_available)
+                .then(|| "Open Keychain Access, unlock the login keychain and try again.".into()),
         },
         DiagnosticCheck {
             id: "network",

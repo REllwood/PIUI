@@ -106,6 +106,9 @@ pub struct ApprovalScopeView {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ApprovalView {
     pub approval_id: String,
+    /// The Pi tool call this decides, so the interface can match it to the step
+    /// it already shows. Absent for requests that do not name one.
+    pub tool_call_id: Option<String>,
     pub decision_id: String,
     pub revision: u64,
     pub state: ApprovalState,
@@ -1878,6 +1881,7 @@ fn view(record: &Record, inner: &Inner, now: Instant) -> ApprovalView {
         });
     ApprovalView {
         approval_id: record.approval_id.clone(),
+        tool_call_id: record.tool_call_id.clone(),
         decision_id: record.decision_id.clone(),
         revision: record.revision,
         state: record.phase,

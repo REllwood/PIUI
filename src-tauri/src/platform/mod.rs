@@ -354,14 +354,16 @@ impl NativeCredentialSheetError {
 pub(crate) async fn present_native_credential_sheet(
     window: WebviewWindow,
     provider_label: String,
+    dark: bool,
 ) -> Result<CredentialSheetDecision, NativeCredentialSheetError> {
-    macos::credential_sheet::present(window, provider_label).await
+    macos::credential_sheet::present(window, provider_label, dark).await
 }
 
 #[cfg(not(target_os = "macos"))]
 pub(crate) async fn present_native_credential_sheet(
     _window: WebviewWindow,
     _provider_label: String,
+    _dark: bool,
 ) -> Result<CredentialSheetDecision, NativeCredentialSheetError> {
     Err(NativeCredentialSheetError::unsupported())
 }

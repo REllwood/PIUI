@@ -95,6 +95,7 @@ impl Drop for CredentialSheetPermit {
 pub async fn present_credential_sheet(
     window: WebviewWindow,
     state: State<'_, CredentialSheetState>,
+    storage: State<'_, super::application::AppStorageState>,
     request: CredentialSheetRequest,
 ) -> Result<CredentialSheetResult, String> {
     let provider_id = crate::credentials::proxy::normalise_provider_id(&request.provider_id)?;
@@ -103,7 +104,11 @@ pub async fn present_credential_sheet(
         .map_err(|error| error.code().to_string())?;
     let _permit = state.try_acquire()?;
 
-    let decision = present_native_credential_sheet(window, provider_label)
+    let system_is_dark = window
+        .theme()
+        .is_ok_and(|theme| theme == tauri::Theme::Dark);
+    let dark = storage.prefers_dark(system_is_dark);
+    let decision = present_native_credential_sheet(window, provider_label, dark)
         .await
         .map_err(|error| error.code().to_string())?;
     match prepare_credential_completion(decision, account_label) {
