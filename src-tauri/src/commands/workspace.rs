@@ -292,8 +292,16 @@ pub(crate) fn revoke_workspace(
     workspace_id: &str,
     expected_revision: u64,
 ) -> Result<WorkspaceSummary, String> {
+    let registry = state.workspace_registry();
+    let remembered = registry.trust_is_remembered(workspace_id);
     // Forgotten first, so a crash part way through cannot bring the trust back.
-    let forgotten = state.workspace_registry().forget_trust(workspace_id);
+    let forgotten = registry.forget_trust(workspace_id);
+    // After a try that could not be saved, access is already off and only the
+    // remembered choice is left to remove.
+    let current = registry.summary(workspace_id)?;
+    if remembered && current.trust_state == TrustState::Revoked {
+        return forgotten.map(|()| current);
+    }
     let revoked = revoke_open_workspace(state, workspace_id, expected_revision)?;
     forgotten?;
     Ok(revoked)
@@ -778,6 +786,59 @@ process.stdin.resume();
                 .is_none()
         );
         bridge_stop_transport(&state).unwrap();
+        fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[test]
+    fn trust_that_could_not_be_forgotten_can_be_removed_on_a_second_try() {
+        let fixture = std::env::temp_dir().join(format!("piui-forget-{}", Uuid::new_v4()));
+        let resources = fixture.join("sidecar");
+        let project = fixture.join("project");
+        let remembered = fixture.join("remembered.json");
+        fs::create_dir_all(resources.join("dist")).unwrap();
+        fs::create_dir_all(&project).unwrap();
+        fs::write(resources.join("manifest.json"), b"{}\n").unwrap();
+        fs::write(resources.join("dist/index.js"), b"").unwrap();
+        let state = BridgeState::with_parts(
+            SupervisorPaths::validated(
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("binaries/piui-node-aarch64-apple-darwin"),
+                resources,
+            )
+            .unwrap(),
+            crate::credentials::CredentialProxy::default(),
+            crate::domain::workspace::WorkspaceRegistry::remembering(remembered.clone()),
+        );
+        let registry = state.workspace_registry();
+        let id = registry
+            .acquire_selected_directory(&project)
+            .unwrap()
+            .workspace_id;
+        registry.inspect_metadata(&id).unwrap();
+        registry.open_untrusted(&id, 0).unwrap();
+        let (trusted, _) = registry.authorise(&id, 0).unwrap();
+        let lock = |flag: &str| {
+            let status = std::process::Command::new("/usr/bin/chflags")
+                .args([flag, remembered.to_str().unwrap()])
+                .status();
+            assert!(status.unwrap().success());
+        };
+
+        lock("uchg");
+        let first = revoke_workspace(&state, &id, trusted.revision);
+        lock("nouchg");
+        assert_eq!(first.unwrap_err(), "workspace-trust-not-forgotten");
+        assert_eq!(
+            registry.summary(&id).unwrap().trust_state,
+            TrustState::Revoked
+        );
+
+        // The person still holds the revision from before the first try.
+        let second = revoke_workspace(&state, &id, trusted.revision).unwrap();
+        assert_eq!(second.trust_state, TrustState::Revoked);
+        assert!(!registry.trust_is_remembered(&id));
+        // With nothing left to forget, a stale request is still refused.
+        assert!(revoke_workspace(&state, &id, trusted.revision).is_err());
         fs::remove_dir_all(fixture).unwrap();
     }
 
