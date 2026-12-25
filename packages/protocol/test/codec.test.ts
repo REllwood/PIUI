@@ -2,11 +2,17 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ProtocolDecoder, encodeEnvelope } from '../src/codec';
-import { PROTOCOL_LIMITS } from '../src/index';
+import { NODE_VERSION, PI_VERSION, PROTOCOL_LIMITS, PROTOCOL_VERSION } from '../src/index';
 import type { ProtocolEnvelope } from '../src/types';
 import { jsonDepth } from '../src/validate';
 
 const fixtureRoot = resolve(import.meta.dirname, '../fixtures');
+
+// Shared fixtures name the pinned versions by placeholder, so a version bump
+// changes only schema/runtime-versions.json.
+function pinned(text: string): string {
+  return text.replaceAll('__NODE_VERSION__', NODE_VERSION).replaceAll('__PI_VERSION__', PI_VERSION);
+}
 
 function fixtureLines(name: string): Buffer[] {
   const raw = readFileSync(resolve(fixtureRoot, name));
@@ -14,7 +20,7 @@ function fixtureLines(name: string): Buffer[] {
     const directive = JSON.parse(raw.toString('utf8'));
     return [Buffer.from(`${JSON.stringify({ value: 'x'.repeat(directive.bytes) })}\n`)];
   }
-  const text = raw.toString('utf8');
+  const text = pinned(raw.toString('utf8'));
   if (!text.endsWith('\n')) return [raw];
   return text.slice(0, -1).split('\n').map((line) => Buffer.from(`${line}\n`));
 }
@@ -37,7 +43,7 @@ describe('private protocol codec', () => {
 
   for (const fixture of divergenceCases) {
     it(`shared verdict: ${fixture.name}`, () => {
-      const bytes = fixture.file ? readFileSync(resolve(fixtureRoot, fixture.file)) : Buffer.from(fixture.line ?? '', 'utf8');
+      const bytes = fixture.file ? readFileSync(resolve(fixtureRoot, fixture.file)) : Buffer.from(pinned(fixture.line ?? ''), 'utf8');
       const decode = () => new ProtocolDecoder().decode(bytes);
       if (fixture.valid) expect(decode).not.toThrow();
       else expect(decode).toThrow();
@@ -54,6 +60,30 @@ describe('private protocol codec', () => {
       else expect(decode).toThrow();
     });
   }
+
+  it('accepts only a handshake that names the pinned protocol and Pi versions', () => {
+    const handshake = (changed: Record<string, unknown>) =>
+      line({
+        version: 1,
+        kind: 'handshake',
+        id: 'handshake-1',
+        sequence: 0,
+        payload: {
+          nonce: '0123456789abcdef',
+          desktopVersion: '0.1.0',
+          protocolVersion: PROTOCOL_VERSION,
+          nodeVersion: NODE_VERSION,
+          piVersion: PI_VERSION,
+          architecture: 'arm64',
+          capabilities: ['status'],
+          ...changed,
+        },
+      });
+    expect(() => new ProtocolDecoder().decode(handshake({}))).not.toThrow();
+    for (const changed of [{ piVersion: `${PI_VERSION}0` }, { protocolVersion: PROTOCOL_VERSION + 1 }]) {
+      expect(() => new ProtocolDecoder().decode(handshake(changed))).toThrow('Handshake version mismatch');
+    }
+  });
 
   it('preserves an unknown event only as redacted diagnostics', () => {
     const decoder = new ProtocolDecoder();

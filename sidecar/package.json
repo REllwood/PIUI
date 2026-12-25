@@ -12,13 +12,13 @@
     "test:pi-contract": "vitest run test/adapter-contract.test.ts test/pi-sdk test/public-sdk.test.ts test/credential-proxy.test.ts test/resources.test.ts test/session-ownership.test.ts test/changes.test.ts"
   },
   "dependencies": {
-    "@earendil-works/pi-ai": "0.82.0",
-    "@earendil-works/pi-coding-agent": "0.82.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-coding-agent": "1.11.0",
     "@piui/protocol": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "22.19.11",
-    "typescript": "7.0.2",
-    "vitest": "4.1.11"
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2",
+    "vitest": "4.1.12"
   }
 }

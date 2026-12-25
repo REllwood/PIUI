@@ -1,6 +1,6 @@
 #![cfg(debug_assertions)]
 
-use piui_lib::supervisor::{SidecarSupervisor, SupervisorPaths};
+use piui_lib::supervisor::{NODE_VERSION, PI_VERSION, SidecarSupervisor, SupervisorPaths};
 use std::process::Command;
 
 #[test]
@@ -9,8 +9,8 @@ fn supervisor_spawn_has_one_child_valid_pipes_no_listener_and_clean_stop() {
     let mut supervisor = SidecarSupervisor::default();
     let status = supervisor.start(&paths).expect("sidecar starts");
     assert!(status.running);
-    assert_eq!(status.node_version.as_deref(), Some("22.23.1"));
-    assert_eq!(status.pi_version.as_deref(), Some("0.82.0"));
+    assert_eq!(status.node_version.as_deref(), Some(NODE_VERSION));
+    assert_eq!(status.pi_version.as_deref(), Some(PI_VERSION));
     let response = supervisor.request_status().unwrap_or_else(|error| {
         let status = supervisor.status();
         let diagnostics = supervisor.diagnostics();

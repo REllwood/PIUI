@@ -6,18 +6,14 @@ use crate::commands::projector::{
     PROJECTION_BUSY, PROJECTION_REJECTED, PublicOperationClass, STREAM_ORIGIN_TTL,
 };
 use crate::protocol::{Envelope, ErrorCategory, ProtocolKind, validate_envelope};
-use crate::supervisor::{PublicRoute, RECEIVE_TIMED_OUT, TEST_METHODS_ENABLED};
+use crate::supervisor::{PublicRoute, RECEIVE_TIMED_OUT};
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, State};
-const STREAM_DEADLINE: Duration = Duration::from_secs(5);
-const PRODUCT_STREAM_DEADLINE: Duration = Duration::from_secs(900);
-// Fixture and probe streams keep the original tight budgets. A real agent
-// turn (long answers, many tool calls) needs far more before it is treated
-// as runaway output.
-const MAX_STREAM_EVENTS: u64 = 4_096;
-const MAX_STREAM_DELTA_UTF16: u64 = 262_144;
-const MAX_PRODUCT_STREAM_EVENTS: u64 = 65_536;
-const MAX_PRODUCT_STREAM_DELTA_UTF16: u64 = 8_388_608;
+
+// Long answers with many tool calls stay well inside these limits. Anything
+// past them is treated as runaway output.
+const STREAM_DEADLINE: Duration = Duration::from_secs(900);
+const MAX_STREAM_EVENTS: u64 = 65_536;
+const MAX_STREAM_DELTA_UTF16: u64 = 8_388_608;
 const STREAM_DEADLINE_EXCEEDED: &str = "sidecar stream deadline exceeded";
 const STREAM_LIMIT_EXCEEDED: &str = "sidecar stream limit exceeded";
 const SYNTHESISED_STREAM_TERMINAL_ID: &str = "host-synthesised-stream-terminal";
@@ -29,7 +25,7 @@ const FAILURE_NOTICE_RECEIPT_TIMEOUT: Duration = Duration::from_secs(1);
 
 // A stream's projection origin must outlive its longest deadline, or a
 // quiet turn (a long tool run) would have its later events dropped.
-const _: () = assert!(PRODUCT_STREAM_DEADLINE.as_secs() < STREAM_ORIGIN_TTL.as_secs());
+const _: () = assert!(STREAM_DEADLINE.as_secs() < STREAM_ORIGIN_TTL.as_secs());
 
 struct StreamBudget {
     events: u64,
@@ -38,15 +34,13 @@ struct StreamBudget {
     max_delta_utf16: u64,
 }
 
-impl StreamBudget {
-    fn fixture() -> Self {
+impl Default for StreamBudget {
+    fn default() -> Self {
         Self::with_limits(MAX_STREAM_EVENTS, MAX_STREAM_DELTA_UTF16)
     }
+}
 
-    fn product() -> Self {
-        Self::with_limits(MAX_PRODUCT_STREAM_EVENTS, MAX_PRODUCT_STREAM_DELTA_UTF16)
-    }
-
+impl StreamBudget {
     fn with_limits(max_events: u64, max_delta_utf16: u64) -> Self {
         Self {
             events: 0,
@@ -106,52 +100,6 @@ impl StreamBudget {
             .ok_or_else(|| STREAM_LIMIT_EXCEEDED.to_string())?;
         Ok(())
     }
-}
-
-fn is_product_stream(request: &Envelope) -> bool {
-    request
-        .payload
-        .get("method")
-        .and_then(serde_json::Value::as_str)
-        .is_some_and(|method| matches!(method, "product.turn.start" | "product.auth.start"))
-}
-
-#[tauri::command]
-pub async fn stream_probe(
-    app: AppHandle,
-    state: State<'_, BridgeState>,
-    request: Envelope,
-) -> Result<(), String> {
-    let transport = state.inner().clone();
-    transport.initialise_event_output(app)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        run_stream_transport_receipted(&transport, request, |generation, envelope| {
-            if envelope.kind == ProtocolKind::Ack {
-                transport
-                    .enqueue_ack_event(generation, envelope)
-                    .map(DeliveryAcceptance::Receipt)
-            } else {
-                transport
-                    .enqueue_event(generation, envelope)
-                    .map(|()| DeliveryAcceptance::Immediate)
-            }
-        })
-    })
-    .await
-    .map_err(|_| "stream worker failed".to_string())?
-}
-
-/// Waits up to a second for the sidecar's acknowledgement, so it runs off
-/// the main thread.
-#[tauri::command]
-pub async fn cancel_stream(
-    state: State<'_, BridgeState>,
-    cancellation: Envelope,
-) -> Result<(), String> {
-    let transport = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || cancel_stream_transport(&transport, cancellation))
-        .await
-        .map_err(|_| "cancellation worker failed".to_string())?
 }
 
 pub fn cancel_stream_transport(state: &BridgeState, cancellation: Envelope) -> Result<(), String> {
@@ -362,7 +310,6 @@ pub(crate) struct OpenedStream {
     generation: u64,
     route: PublicRoute,
     deadline: Instant,
-    budget: StreamBudget,
     completed: bool,
 }
 
@@ -422,23 +369,12 @@ pub(crate) fn open_stream(state: &BridgeState, request: Envelope) -> Result<Open
             return Err(error);
         }
     };
-    let product = is_product_stream(&request);
     let opened = OpenedStream {
         state: state.clone(),
         request_id: request.id.clone(),
         generation,
         route,
-        deadline: Instant::now()
-            + if product {
-                PRODUCT_STREAM_DEADLINE
-            } else {
-                STREAM_DEADLINE
-            },
-        budget: if product {
-            StreamBudget::product()
-        } else {
-            StreamBudget::fixture()
-        },
+        deadline: Instant::now() + STREAM_DEADLINE,
         completed: false,
     };
     let send_result = supervisor
@@ -463,12 +399,11 @@ where
     F: FnMut(u64, &Envelope, Duration) -> Result<(), String>,
 {
     let generation = opened.generation;
-    let budget = StreamBudget::with_limits(opened.budget.max_events, opened.budget.max_delta_utf16);
     let result = run_stream_loop(
         generation,
         &opened.request_id,
         opened.deadline,
-        budget,
+        StreamBudget::default(),
         |timeout| opened.route.receive(timeout),
         &mut deliver,
     );
@@ -652,9 +587,6 @@ fn validate_stream_request(request: &Envelope) -> Result<(), String> {
         .get("method")
         .and_then(serde_json::Value::as_str);
     let permitted_payload = match method {
-        // Fixture streams exist only where the sidecar also enables its test
-        // methods, so a release build cannot drive them.
-        Some("stream.fixture") => TEST_METHODS_ENABLED && request.payload.len() == 1,
         Some("product.turn.start") => {
             crate::protocol::product::validate_product_turn_request(&request.payload).is_ok()
         }
@@ -699,10 +631,9 @@ fn valid_id(request_id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        AcknowledgementAbandonment, DeliveryAcceptance, EVENT_OUTPUT_BUSY,
-        MAX_PRODUCT_STREAM_DELTA_UTF16, MAX_PRODUCT_STREAM_EVENTS, MAX_STREAM_DELTA_UTF16,
+        AcknowledgementAbandonment, DeliveryAcceptance, EVENT_OUTPUT_BUSY, MAX_STREAM_DELTA_UTF16,
         MAX_STREAM_EVENTS, PROJECTION_BUSY, PublicOperationClass, STREAM_DEADLINE_EXCEEDED,
-        STREAM_LIMIT_EXCEEDED, StreamBudget, finish_timed_out_acknowledgement, is_product_stream,
+        STREAM_LIMIT_EXCEEDED, StreamBudget, finish_timed_out_acknowledgement,
         project_stream_delivery, run_stream_loop, synthesise_stream_failure, validate_cancellation,
         validate_stream_request,
     };
@@ -727,21 +658,19 @@ mod tests {
     #[test]
     fn stream_and_cancellation_requests_are_bounded() {
         let request = envelope(serde_json::json!({
-            "version":1,"kind":"request","id":"web-stream-probe-1","sequence":1,
-            "payload":{"method":"stream.fixture"}
+            "version":1,"kind":"request","id":"web-stream-1","sequence":1,
+            "payload":{"method":"product.auth.start","schemaVersion":1,
+                "providerId":"example","authMethod":"subscription"}
         }));
         let cancellation = envelope(serde_json::json!({
-            "version":1,"kind":"cancel","id":"web-cancel-1","correlationId":"web-stream-probe-1",
+            "version":1,"kind":"cancel","id":"web-cancel-1","correlationId":"web-stream-1",
             "sequence":2,"payload":{}
         }));
-        assert_eq!(
-            validate_stream_request(&request).is_ok(),
-            crate::supervisor::TEST_METHODS_ENABLED
-        );
+        assert!(validate_stream_request(&request).is_ok());
         assert!(validate_cancellation(&cancellation).is_ok());
 
         let bad_request = envelope(serde_json::json!({
-            "version":1,"kind":"request","id":"web-stream-probe-1","sequence":1,
+            "version":1,"kind":"request","id":"web-stream-1","sequence":1,
             "payload":{"method":"arbitrary"}
         }));
         assert!(validate_stream_request(&bad_request).is_err());
@@ -756,10 +685,10 @@ mod tests {
     #[test]
     fn uninterrupted_stream_events_and_utf16_deltas_have_fixed_aggregate_bounds() {
         let maximum_delta = envelope(serde_json::json!({
-            "version":1,"kind":"event","id":"sidecar-delta","correlationId":"stream-probe-1",
+            "version":1,"kind":"event","id":"sidecar-delta","correlationId":"web-stream-1",
             "sequence":1,"payload":{"eventType":"stream.delta","text":"x".repeat(8_192)}
         }));
-        let mut text_budget = StreamBudget::fixture();
+        let mut text_budget = StreamBudget::default();
         for _ in 0..(MAX_STREAM_DELTA_UTF16 / 8_192) {
             assert!(text_budget.observe(&maximum_delta).is_ok());
         }
@@ -769,10 +698,10 @@ mod tests {
         );
 
         let empty_delta = envelope(serde_json::json!({
-            "version":1,"kind":"event","id":"sidecar-empty","correlationId":"stream-probe-1",
+            "version":1,"kind":"event","id":"sidecar-empty","correlationId":"web-stream-1",
             "sequence":1,"payload":{"eventType":"stream.delta","text":""}
         }));
-        let mut event_budget = StreamBudget::fixture();
+        let mut event_budget = StreamBudget::default();
         for _ in 0..MAX_STREAM_EVENTS {
             assert!(event_budget.observe(&empty_delta).is_ok());
         }
@@ -781,61 +710,14 @@ mod tests {
             Err(STREAM_LIMIT_EXCEEDED.into())
         );
 
-        let mut overflow_budget = StreamBudget::product();
-        overflow_budget.delta_utf16 = u64::MAX;
+        let mut overflow_budget = StreamBudget {
+            delta_utf16: u64::MAX,
+            ..StreamBudget::default()
+        };
         assert_eq!(
             overflow_budget.observe(&maximum_delta),
             Err(STREAM_LIMIT_EXCEEDED.into())
         );
-    }
-
-    #[test]
-    fn product_turns_get_long_turn_budgets_while_fixtures_stay_tight() {
-        let turn = envelope(serde_json::json!({
-            "version":1,"kind":"request","id":"web-turn-1","sequence":1,
-            "payload":{"method":"product.turn.start"}
-        }));
-        let fixture = envelope(serde_json::json!({
-            "version":1,"kind":"request","id":"web-stream-1","sequence":1,
-            "payload":{"method":"stream.fixture"}
-        }));
-        assert!(is_product_stream(&turn));
-        assert!(!is_product_stream(&fixture));
-
-        // A long answer runs far past the fixture ceiling of 262,144 units
-        // before a product turn's own budget ends it.
-        let large_delta = envelope(serde_json::json!({
-            "version":1,"kind":"event","id":"sidecar-delta","correlationId":"web-turn-1",
-            "sequence":1,"payload":{"eventType":"stream.delta","text":"x".repeat(8_192)}
-        }));
-        let mut product = StreamBudget::product();
-        for _ in 0..(MAX_PRODUCT_STREAM_DELTA_UTF16 / 8_192) {
-            product.observe(&large_delta).unwrap();
-        }
-        assert_eq!(
-            product.observe(&large_delta),
-            Err(STREAM_LIMIT_EXCEEDED.into())
-        );
-        let mut fixture_budget = StreamBudget::fixture();
-        for _ in 0..(MAX_STREAM_DELTA_UTF16 / 8_192) {
-            fixture_budget.observe(&large_delta).unwrap();
-        }
-        assert!(fixture_budget.observe(&large_delta).is_err());
-
-        let empty_delta = envelope(serde_json::json!({
-            "version":1,"kind":"event","id":"sidecar-empty","correlationId":"web-turn-1",
-            "sequence":1,"payload":{"eventType":"stream.delta","text":""}
-        }));
-        let mut events = StreamBudget::product();
-        for _ in 0..MAX_PRODUCT_STREAM_EVENTS {
-            events.observe(&empty_delta).unwrap();
-        }
-        assert_eq!(
-            events.observe(&empty_delta),
-            Err(STREAM_LIMIT_EXCEEDED.into())
-        );
-        assert_eq!(MAX_PRODUCT_STREAM_EVENTS, 65_536);
-        assert_eq!(MAX_PRODUCT_STREAM_DELTA_UTF16, 8_388_608);
     }
 
     fn busy_rig() -> (BridgeState, Envelope) {
@@ -971,9 +853,9 @@ mod tests {
         let mut delivered_acks = 0_u64;
         let ack_result = run_stream_loop(
             1,
-            "web-stream-probe-1",
+            "web-stream-1",
             Instant::now() + Duration::from_secs(2),
-            StreamBudget::fixture(),
+            StreamBudget::with_limits(4_096, 262_144),
             |_| {
                 ack_index += 1;
                 Ok(envelope(serde_json::json!({
@@ -988,7 +870,7 @@ mod tests {
             },
         );
         assert_eq!(ack_result, Err(STREAM_LIMIT_EXCEEDED.into()));
-        assert_eq!(delivered_acks, MAX_STREAM_EVENTS);
+        assert_eq!(delivered_acks, 4_096);
 
         let streams = (0..32)
             .map(|index| {
@@ -1005,9 +887,9 @@ mod tests {
         let mut delivered_snapshots = 0;
         let snapshot_result = run_stream_loop(
             1,
-            "web-stream-probe-1",
+            "web-stream-1",
             Instant::now() + Duration::from_secs(2),
-            StreamBudget::fixture(),
+            StreamBudget::with_limits(4_096, 262_144),
             |_| Ok(snapshot.clone()),
             |_, _, _| {
                 delivered_snapshots += 1;
@@ -1090,7 +972,7 @@ mod tests {
             1,
             "web-auth-driver-0001",
             started + Duration::from_secs(60),
-            StreamBudget::product(),
+            StreamBudget::default(),
             |_| Ok(error_response.clone()),
             |_, envelope, _| {
                 delivered.push(envelope.clone());
@@ -1119,7 +1001,7 @@ mod tests {
                 1,
                 "web-auth-driver-0001",
                 Instant::now() + Duration::from_millis(250),
-                StreamBudget::product(),
+                StreamBudget::default(),
                 |_| Ok(unrelated.clone()),
                 |_, _, _| {
                     unrelated_deliveries += 1;

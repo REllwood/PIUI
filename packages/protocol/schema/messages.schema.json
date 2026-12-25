@@ -40,9 +40,9 @@
               "properties": {
                 "nonce": { "type": "string", "minLength": 16, "maxLength": 128 },
                 "desktopVersion": { "type": "string", "maxLength": 64 },
-                "protocolVersion": { "const": 1 },
+                "protocolVersion": { "type": "integer" },
                 "nodeVersion": { "type": "string", "pattern": "^22\\." },
-                "piVersion": { "const": "0.82.0" },
+                "piVersion": { "type": "string", "maxLength": 64 },
                 "architecture": { "const": "arm64" },
                 "capabilities": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "type": "string", "maxLength": 64 } }
               }

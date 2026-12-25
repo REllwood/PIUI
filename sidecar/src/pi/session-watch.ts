@@ -10,8 +10,8 @@ export type FileIdentity = Readonly<{
 
 /**
  * `null` is an explicit observation that the session file does not exist yet.
- * Pi 0.82 creates a new or forked-without-reply session file only when the
- * first assistant message is persisted, so a PIUI-created session starts here.
+ * Pi creates a new session file only when the first message is persisted, so a
+ * PIUI-created session starts here.
  */
 export type ObservedIdentity = FileIdentity | null;
 

@@ -1,3 +1,4 @@
+use crate::supervisor::{PI_VERSION, PROTOCOL_VERSION};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::{HashSet, VecDeque};
@@ -194,9 +195,7 @@ impl ProtocolDecoder {
             if contains_secret_key(&Value::Object(envelope.payload.clone())) {
                 return Err(ProtocolError("secret-shaped diagnostic field"));
             }
-            let known_event = KNOWN_EVENT_TYPES.contains(&event_type)
-                || cfg!(feature = "a25-approval-test") && event_type == "approval-matrix.complete";
-            if !known_event {
+            if !KNOWN_EVENT_TYPES.contains(&event_type) {
                 let keys = envelope
                     .payload
                     .keys()
@@ -643,8 +642,8 @@ fn validate_handshake(payload: &Map<String, Value>) -> Result<(), ProtocolError>
     if desktop.chars().count() > 64 {
         return Err(ProtocolError("desktop version too long"));
     }
-    if payload.get("protocolVersion") != Some(&Value::from(1))
-        || payload.get("piVersion") != Some(&Value::from("0.82.0"))
+    if payload.get("protocolVersion") != Some(&Value::from(PROTOCOL_VERSION))
+        || payload.get("piVersion") != Some(&Value::from(PI_VERSION))
         || payload.get("architecture") != Some(&Value::from("arm64"))
     {
         return Err(ProtocolError("handshake version or architecture mismatch"));
@@ -843,24 +842,5 @@ mod tests {
         assert_eq!(decoded.payload["eventType"], "stream.failed");
         assert_eq!(decoded.payload["terminal"], "failed");
         assert_eq!(decoded.payload["code"], "provider-turn-failed");
-    }
-
-    #[test]
-    fn approval_matrix_event_is_visible_only_in_the_a25_twin() {
-        let line = b"{\"version\":1,\"kind\":\"event\",\"id\":\"sidecar-a25-result\",\"sequence\":1,\"payload\":{\"schemaVersion\":1,\"eventType\":\"approval-matrix.complete\",\"generation\":1,\"turns\":8,\"delegateCalls\":6,\"fiveArgumentViolations\":0}}\n";
-        let decoded = super::ProtocolDecoder::default().decode(line).unwrap();
-        if cfg!(feature = "a25-approval-test") {
-            assert_eq!(
-                decoded.payload.get("eventType"),
-                Some(&Value::String("approval-matrix.complete".into()))
-            );
-            assert_eq!(decoded.payload.get("delegateCalls"), Some(&Value::from(6)));
-        } else {
-            assert_eq!(
-                decoded.payload.get("eventType"),
-                Some(&Value::String("unknown-event".into()))
-            );
-            assert_eq!(decoded.payload.get("redacted"), Some(&Value::Bool(true)));
-        }
     }
 }

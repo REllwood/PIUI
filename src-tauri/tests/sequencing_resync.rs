@@ -20,7 +20,8 @@ fn gap_requests_one_snapshot_from_the_last_accepted_sequence() {
     fs::write(root.join("manifest.json"), "{}\n").unwrap();
     fs::write(
         root.join("dist/index.js"),
-        r#"
+        concat!(
+            r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({
   version: 1,
@@ -32,7 +33,9 @@ write({
     desktopVersion: process.env.PIUI_DESKTOP_VERSION,
     protocolVersion: 1,
     nodeVersion: process.versions.node,
-    piVersion: '0.82.0',
+    piVersion: '"#,
+            env!("PIUI_PI_VERSION"),
+            r#"',
     architecture: 'arm64',
     capabilities: [
       'cancel', 'status', 'stream', 'host-credentials', 'workspace-trust-v1', 'AgentSession',
@@ -71,7 +74,8 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#,
+"#
+        ),
     )
     .unwrap();
 

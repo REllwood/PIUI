@@ -336,7 +336,17 @@ function contained(root: string, candidate: string): boolean {
   return path === '' || (!path.startsWith(`..${sep}`) && path !== '..' && !isAbsolute(path));
 }
 
-async function validateSnapshotTree(snapshotRoot: string, agentRoot: string): Promise<void> {
+type CanonicalRoots = Readonly<{ snapshotRoot: string; agentRoot: string }>;
+
+/**
+ * Returns the canonical roots. Pi loads an extension by its canonical path, so
+ * the loader's write permissions have to name the same paths: the host's
+ * snapshot sits under /var, which macOS links to /private/var.
+ */
+async function validateSnapshotTree(
+  snapshotRoot: string,
+  agentRoot: string,
+): Promise<CanonicalRoots> {
   const rootStat = await lstat(snapshotRoot).catch(() => undefined);
   const agentStat = await lstat(agentRoot).catch(() => undefined);
   if (
@@ -399,6 +409,7 @@ async function validateSnapshotTree(snapshotRoot: string, agentRoot: string): Pr
     const stat = await lstat(path).catch(() => undefined);
     if (stat) await visit(path);
   }
+  return Object.freeze({ snapshotRoot: canonicalRoot, agentRoot: canonicalAgent });
 }
 
 export class TrustGate {
@@ -587,9 +598,9 @@ export class TrustGate {
     workspace.loadAttempted = true;
     workspace.phase = 'loading';
     try {
-      await validateSnapshotTree(request.snapshotRoot, request.agentRoot);
+      const roots = await validateSnapshotTree(request.snapshotRoot, request.agentRoot);
       if (this.#disconnected) throw new WorkspaceGateError('workspace-execution-uncertain');
-      const result = await this.#loader.run(request.snapshotRoot, request.agentRoot);
+      const result = await this.#loader.run(roots.snapshotRoot, roots.agentRoot);
       if (this.#disconnected) throw new WorkspaceGateError('workspace-execution-uncertain');
       workspace.result = result;
       workspace.phase = 'loaded';

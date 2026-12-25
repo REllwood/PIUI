@@ -159,7 +159,7 @@ export type PiAdapterOptions = Readonly<{
 }>;
 
 export interface PiAdapter {
-  readonly version: '0.82.0';
+  readonly version: string;
   readonly capabilities: AdapterSupport;
   listProviders(): Promise<readonly ProviderDescriptor[]>;
   login(

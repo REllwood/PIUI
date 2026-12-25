@@ -9,9 +9,7 @@ use piui_lib::protocol::{Envelope, ProtocolKind};
 use piui_lib::supervisor::SupervisorPaths;
 use serde_json::Value;
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -26,7 +24,8 @@ fn real_stream_projection_hides_raw_gaps_and_translates_only_current_ui_coordina
     let state = BridgeState::new(paths);
     let stream_request: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"request","id":"web-stream-actual-1","sequence":777,
-        "payload":{"method":"stream.fixture"}
+        "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
     }))
     .unwrap();
     let stream_state = state.clone();
@@ -155,7 +154,8 @@ fn internal_snapshot_identifiers_are_replaced_on_the_real_process_path() {
     let state = BridgeState::new(paths);
     let request: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"request","id":"web-stream-internal-1","sequence":1,
-        "payload":{"method":"stream.fixture"}
+        "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
     }))
     .unwrap();
     let state_for_stream = state.clone();
@@ -236,7 +236,8 @@ fn child_exit_between_start_and_stream_registration_deactivates_without_delivery
     let state = BridgeState::new(paths);
     let request: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"request","id":"web-stream-exit-gap-1","sequence":1,
-        "payload":{"method":"stream.fixture"}
+        "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
     }))
     .unwrap();
     let mut delivered = 0;
@@ -268,7 +269,8 @@ fn real_child_forged_marker_and_ui_namespace_produce_zero_projection() {
         let state = BridgeState::new(paths);
         let request: Envelope = serde_json::from_value(serde_json::json!({
             "version":1,"kind":"request","id":format!("web-stream-forged-{mode}"),"sequence":1,
-            "payload":{"method":"stream.fixture"}
+            "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
         }))
         .unwrap();
         let mut delivered = 0;
@@ -300,7 +302,8 @@ fn real_child_ack_and_snapshot_floods_stop_at_aggregate_limits() {
         let state = BridgeState::new(paths);
         let request: Envelope = serde_json::from_value(serde_json::json!({
             "version":1,"kind":"request","id":format!("web-stream-{name}-flood"),"sequence":1,
-            "payload":{"method":"stream.fixture"}
+            "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
         }))
         .unwrap();
         let mut delivered = 0;
@@ -327,7 +330,8 @@ fn real_child_recovers_after_more_than_replay_window_abandonments_and_rejects_la
     let state = BridgeState::new(paths);
     let request: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"request","id":"web-stream-origin-stress-1","sequence":1,
-        "payload":{"method":"stream.fixture"}
+        "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
     }))
     .unwrap();
     let state_for_stream = state.clone();
@@ -383,7 +387,8 @@ fn concurrent_real_streams_each_receive_every_one_of_their_own_events() {
             let worker_state = state.clone();
             let request: Envelope = serde_json::from_value(serde_json::json!({
                 "version":1,"kind":"request","id":id,"sequence":1,
-                "payload":{"method":"stream.fixture"}
+                "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
             }))
             .unwrap();
             std::thread::spawn(move || {
@@ -437,7 +442,8 @@ fn malformed_process_ack_does_not_settle_native_cancellation_or_suppress_termina
     let state = BridgeState::new(paths);
     let request: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"request","id":"web-stream-ack-proof-1","sequence":1,
-        "payload":{"method":"stream.fixture"}
+        "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
     }))
     .unwrap();
     let state_for_stream = state.clone();
@@ -472,108 +478,45 @@ fn malformed_process_ack_does_not_settle_native_cancellation_or_suppress_termina
 }
 
 #[test]
-fn real_harness_queue_captures_only_projected_consecutive_envelopes() {
+fn a_cancelled_stream_is_acknowledged_before_its_terminal() {
     let root = temporary_fixture_root();
     fs::create_dir_all(root.join("dist")).unwrap();
     fs::write(root.join("manifest.json"), "{}\n").unwrap();
-    fs::write(root.join("dist/index.js"), FIXTURE).unwrap();
-    let node = find_program("node").expect("test Node executable");
-    let mut child = Command::new(env!("CARGO_BIN_EXE_stream-harness"))
-        .env("PIUI_HARNESS_TEST_NODE", node)
-        .env("PIUI_HARNESS_TEST_RESOURCES", &root)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("stream harness starts");
-    let mut stdin = child.stdin.take().unwrap();
-    let mut stdout = BufReader::new(child.stdout.take().unwrap());
-    writeln!(
-        stdin,
-        "{}",
-        serde_json::to_string(&serde_json::json!({
-            "version":1,"kind":"request","id":"web-stream-actual-1","sequence":88,
-            "payload":{"method":"stream.fixture"}
-        }))
-        .unwrap()
-    )
+    fs::write(root.join("dist/index.js"), CANCELLATION_FIXTURE).unwrap();
+    let paths = SupervisorPaths::validated(find_program("node").unwrap(), root.clone()).unwrap();
+    let state = BridgeState::new(paths);
+    let request: Envelope = serde_json::from_value(serde_json::json!({
+        "version":1,"kind":"request","id":"web-stream-cancelled-1","sequence":1,
+        "payload":{"method":"product.auth.start","schemaVersion":1,
+            "providerId":"example","authMethod":"subscription"}
+    }))
     .unwrap();
-    stdin.flush().unwrap();
-
-    let first = read_envelope_line(&mut stdout);
-    let second = read_envelope_line(&mut stdout);
-    assert_eq!([first.sequence, second.sequence], [1, 2]);
-    assert_eq!(
-        [first.id.as_str(), second.id.as_str()],
-        ["ui-envelope-1", "ui-envelope-2"]
-    );
-    assert_eq!(first.correlation_id.as_deref(), Some("web-stream-actual-1"));
-    assert_eq!(
-        second.correlation_id.as_deref(),
-        Some("web-stream-actual-1")
-    );
-    writeln!(
-        stdin,
-        "{}",
-        serde_json::to_string(&snapshot_request("web-harness-snapshot", 2)).unwrap()
-    )
+    let state_for_stream = state.clone();
+    let (sender, receiver) = mpsc::channel();
+    let stream = std::thread::spawn(move || {
+        run_stream_transport(&state_for_stream, request, |envelope| {
+            sender
+                .send(envelope.clone())
+                .map_err(|_| "test delivery unavailable".to_string())
+        })
+    });
+    let delta = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert_eq!(delta.payload["text"], "ready");
+    let cancellation: Envelope = serde_json::from_value(serde_json::json!({
+        "version":1,"kind":"cancel","id":"web-cancel-1",
+        "correlationId":"web-stream-cancelled-1","sequence":2,"payload":{}
+    }))
     .unwrap();
-    stdin.flush().unwrap();
+    assert_eq!(cancel_stream_transport(&state, cancellation), Ok(()));
 
-    let mut delivered = vec![first, second];
-    loop {
-        let envelope = read_envelope_line(&mut stdout);
-        let terminal = envelope.payload.get("terminal").is_some();
-        delivered.push(envelope);
-        if terminal {
-            break;
-        }
-    }
-    drop(stdin);
-    let status = child.wait().unwrap();
-    let mut stderr = String::new();
-    child
-        .stderr
-        .take()
-        .unwrap()
-        .read_to_string(&mut stderr)
-        .unwrap();
-    assert!(status.success());
-    assert!(stderr.is_empty());
-    for (index, envelope) in delivered.iter().enumerate() {
-        assert_eq!(envelope.sequence, index as u64 + 1);
-        assert!(matches!(
-            envelope.kind,
-            ProtocolKind::Event | ProtocolKind::Response | ProtocolKind::Ack
-        ));
-        let encoded = serde_json::to_string(envelope).unwrap();
-        assert!(!encoded.contains("rawSequence"));
-        assert!(!encoded.contains("afterSequence"));
-        assert!(!encoded.contains("credential"));
-        assert!(!encoded.contains("sidecar-"));
-        assert!(!encoded.contains("rust-"));
-    }
-    assert_eq!(delivered[2].id, "ui-envelope-3");
-    assert_eq!(
-        delivered[2].correlation_id.as_deref(),
-        Some("web-harness-snapshot")
-    );
-    assert_eq!(delivered[2].payload["snapshot"]["sequence"], 3);
-    assert_eq!(
-        serde_json::from_str::<Value>(&wait_for_lines(&root.join("captured-input.jsonl"), 2)[1])
-            .unwrap()["payload"]["afterSequence"],
-        3
-    );
+    let acknowledgement = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert_eq!(acknowledgement.kind, ProtocolKind::Ack);
+    assert_eq!(acknowledgement.payload["accepted"], true);
+    let terminal = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert_eq!(terminal.payload["terminal"], "cancelled");
+    assert_eq!(stream.join().unwrap(), Ok(()));
+    bridge_stop_transport(&state).unwrap();
     fs::remove_dir_all(root).unwrap();
-}
-
-fn read_envelope_line(reader: &mut BufReader<impl Read>) -> Envelope {
-    let mut line = String::new();
-    assert!(
-        reader.read_line(&mut line).unwrap() > 0,
-        "harness stdout closed"
-    );
-    serde_json::from_str(&line).unwrap()
 }
 
 fn snapshot_request(id: &str, after_sequence: u64) -> Envelope {
@@ -623,20 +566,31 @@ fn read_lines(path: &Path) -> Vec<String> {
         .collect()
 }
 
-const EXIT_AFTER_HANDSHAKE_FIXTURE: &str = r#"
+const EXIT_AFTER_HANDSHAKE_FIXTURE: &str = concat!(
+    r#"
 const handshake = {version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }};
 process.stdout.write(`${JSON.stringify(handshake)}\n`, () => process.exit(0));
-"#;
+"#
+);
 
-const FORGED_IDENTIFIER_FIXTURE: &str = r#"
+const FORGED_IDENTIFIER_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -648,7 +602,7 @@ process.stdin.on('data', (chunk) => {
     const newline = input.indexOf('\n');
     const envelope = JSON.parse(input.slice(0, newline));
     input = input.slice(newline + 1);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       write({version:1,kind:'event',id:mode === 'ui' ? 'ui-envelope-9' : 'sidecar-1',
         sequence:1,correlationId:mode === 'marker'
           ? 'piui-authenticated-internal-snapshot' : envelope.id,
@@ -659,13 +613,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const ACK_FLOOD_FIXTURE: &str = r#"
+const ACK_FLOOD_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -676,15 +636,15 @@ process.stdin.on('data', (chunk) => {
     const newline = input.indexOf('\n');
     const envelope = JSON.parse(input.slice(0, newline));
     input = input.slice(newline + 1);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       let sequence = 1;
       const sendBatch = () => {
-        for (let batch = 0; batch < 2 && sequence <= 4097; batch += 1) {
+        for (let batch = 0; batch < 32 && sequence <= 65537; batch += 1) {
           write({version:1,kind:'ack',id:`sidecar-${sequence}`,sequence,
             correlationId:`web-cancel-flood-${sequence}`,payload:{accepted:true}});
           sequence += 1;
         }
-        if (sequence <= 4097) setTimeout(sendBatch, 0);
+        if (sequence <= 65537) setTimeout(sendBatch, 0);
       };
       sendBatch();
     }
@@ -693,13 +653,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const SNAPSHOT_FLOOD_FIXTURE: &str = r#"
+const SNAPSHOT_FLOOD_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -710,29 +676,34 @@ process.stdin.on('data', (chunk) => {
     const newline = input.indexOf('\n');
     const envelope = JSON.parse(input.slice(0, newline));
     input = input.slice(newline + 1);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       const streams = Object.fromEntries(Array.from({length:32}, (_, index) =>
         [`web-snapshot-stream-${index}`, {text:'x'.repeat(8192)}]));
-      write({version:1,kind:'response',id:'sidecar-1',sequence:1,
-        correlationId:'web-snapshot-flood-1',payload:{snapshot:{sequence:1,
-        state:{status:'ready',streams}}}});
-      write({version:1,kind:'response',id:'sidecar-2',sequence:2,
-        correlationId:'web-snapshot-flood-2',payload:{snapshot:{sequence:2,
-        state:{status:'ready',streams}}}});
+      for (let sequence = 1; sequence <= 33; sequence += 1) {
+        write({version:1,kind:'response',id:`sidecar-${sequence}`,sequence,
+          correlationId:`web-snapshot-flood-${sequence}`,payload:{snapshot:{sequence,
+          state:{status:'ready',streams}}}});
+      }
     }
   }
 });
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const ORIGIN_STRESS_FIXTURE: &str = r#"
+const ORIGIN_STRESS_FIXTURE: &str = concat!(
+    r#"
 const fs = require('node:fs');
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -746,7 +717,7 @@ process.stdin.on('data', (chunk) => {
     const envelope = JSON.parse(input.slice(0, newline));
     input = input.slice(newline + 1);
     fs.appendFileSync('captured-input.jsonl', `${JSON.stringify(envelope)}\n`);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       streamId = envelope.id;
       write({version:1,kind:'event',id:`sidecar-${sequence}`,sequence:sequence++,
         correlationId:streamId,payload:{eventType:'stream.delta',text:'ready'}});
@@ -769,13 +740,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const INTERLEAVED_STREAMS_FIXTURE: &str = r#"
+const INTERLEAVED_STREAMS_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -788,7 +765,7 @@ process.stdin.on('data', (chunk) => {
     const newline = input.indexOf('\n');
     const envelope = JSON.parse(input.slice(0, newline));
     input = input.slice(newline + 1);
-    if (envelope.payload.method !== 'stream.fixture') continue;
+    if (envelope.payload.method !== 'product.auth.start') continue;
     streams.push(envelope.id);
     if (streams.length < 2) continue;
     // Strictly alternate the two streams so each reader sees the other's
@@ -808,13 +785,19 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const MALFORMED_ACK_FIXTURE: &str = r#"
+const MALFORMED_ACK_FIXTURE: &str = concat!(
+    r#"
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
   nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-  protocolVersion:1,nodeVersion:'22.23.1',piVersion:'0.82.0',architecture:'arm64',
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
 }});
 let input = '';
@@ -826,7 +809,7 @@ process.stdin.on('data', (chunk) => {
     const newline = input.indexOf('\n');
     const envelope = JSON.parse(input.slice(0, newline));
     input = input.slice(newline + 1);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       streamId = envelope.id;
       write({version:1,kind:'event',id:'sidecar-1',sequence:1,correlationId:streamId,
         payload:{eventType:'stream.delta',text:'ready'}});
@@ -841,9 +824,50 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const INTERNAL_SNAPSHOT_FIXTURE: &str = r#"
+const CANCELLATION_FIXTURE: &str = concat!(
+    r#"
+const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
+write({version:1,kind:'handshake',id:'sidecar-handshake',sequence:0,payload:{
+  nonce:process.env.PIUI_HANDSHAKE_NONCE,desktopVersion:process.env.PIUI_DESKTOP_VERSION,
+  protocolVersion:1,nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',architecture:'arm64',
+  capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
+}});
+let input = '';
+let streamId = '';
+process.stdin.setEncoding('utf8');
+process.stdin.on('data', (chunk) => {
+  input += chunk;
+  while (input.includes('\n')) {
+    const newline = input.indexOf('\n');
+    const envelope = JSON.parse(input.slice(0, newline));
+    input = input.slice(newline + 1);
+    if (envelope.payload.method === 'product.auth.start') {
+      streamId = envelope.id;
+      write({version:1,kind:'event',id:'sidecar-1',sequence:1,correlationId:streamId,
+        payload:{eventType:'stream.delta',text:'ready'}});
+    } else if (envelope.kind === 'cancel') {
+      write({version:1,kind:'ack',id:'sidecar-2',sequence:2,correlationId:envelope.id,
+        payload:{accepted:true}});
+      write({version:1,kind:'event',id:'sidecar-3',sequence:3,
+        correlationId:streamId,payload:{eventType:'stream.cancelled',terminal:'cancelled'}});
+    }
+  }
+});
+process.stdin.resume();
+const keepAlive = setInterval(() => undefined, 60000);
+process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
+"#
+);
+
+const INTERNAL_SNAPSHOT_FIXTURE: &str = concat!(
+    r#"
 const fs = require('node:fs');
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 write({
@@ -851,7 +875,11 @@ write({
   payload:{
     nonce:process.env.PIUI_HANDSHAKE_NONCE,
     desktopVersion:process.env.PIUI_DESKTOP_VERSION,
-    protocolVersion:1, nodeVersion:'22.23.1', piVersion:'0.82.0', architecture:'arm64',
+    protocolVersion:1, nodeVersion:'"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"', piVersion:'"#,
+    env!("PIUI_PI_VERSION"),
+    r#"', architecture:'arm64',
     capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']
   }
 });
@@ -866,7 +894,7 @@ process.stdin.on('data', (chunk) => {
     input = input.slice(newline + 1);
     const envelope = JSON.parse(line);
     fs.appendFileSync('captured-input.jsonl', `${JSON.stringify(envelope)}\n`);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       streamId = envelope.id;
       write({version:1,kind:'event',id:'sidecar-1',sequence:1,correlationId:streamId,
         payload:{eventType:'stream.delta',text:'safe'}});
@@ -885,9 +913,11 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);
 
-const FIXTURE: &str = r#"
+const FIXTURE: &str = concat!(
+    r#"
 const fs = require('node:fs');
 const write = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 let sequence = 1;
@@ -902,8 +932,12 @@ write({
     nonce: process.env.PIUI_HANDSHAKE_NONCE,
     desktopVersion: process.env.PIUI_DESKTOP_VERSION,
     protocolVersion: 1,
-    nodeVersion: '22.23.1',
-    piVersion: '0.82.0',
+    nodeVersion: '"#,
+    env!("PIUI_NODE_VERSION"),
+    r#"',
+    piVersion: '"#,
+    env!("PIUI_PI_VERSION"),
+    r#"',
     architecture: 'arm64',
     capabilities: [
       'cancel', 'status', 'stream', 'host-credentials', 'workspace-trust-v1', 'AgentSession',
@@ -926,7 +960,7 @@ process.stdin.on('data', (chunk) => {
     input = input.slice(newline + 1);
     const envelope = JSON.parse(line);
     fs.appendFileSync('captured-input.jsonl', `${JSON.stringify(envelope)}\n`);
-    if (envelope.payload.method === 'stream.fixture') {
+    if (envelope.payload.method === 'product.auth.start') {
       streamId = envelope.id;
       event({eventType:'stream.delta', text:'A'});
       event({eventType:'future.safe-event', detail:{ordinary:'withheld'}});
@@ -957,4 +991,5 @@ process.stdin.on('data', (chunk) => {
 process.stdin.resume();
 const keepAlive = setInterval(() => undefined, 60000);
 process.stdin.on('end', () => { clearInterval(keepAlive); process.exit(0); });
-"#;
+"#
+);

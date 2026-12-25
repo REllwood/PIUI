@@ -223,16 +223,6 @@ fn dispatch_loop(
                 return;
             }
         };
-        #[cfg(feature = "a23-credential-test")]
-        if writer
-            .lock()
-            .map_err(|_| "A.23 raw capture unavailable".to_string())
-            .and_then(|writer| writer.capture_a23_inbound_frame(&line))
-            .is_err()
-        {
-            fatal("A.23 raw capture unavailable", &control, &public);
-            return;
-        }
         let envelope = match decoder.decode(&line) {
             Ok(envelope) => envelope,
             Err(_) => {
@@ -977,6 +967,7 @@ mod tests {
     use crate::protocol::validate_envelope;
     use crate::supervisor::process::NonblockingSink;
     use crate::supervisor::public_router::PublicMessage;
+    use crate::supervisor::{NODE_VERSION, PI_VERSION, PROTOCOL_VERSION};
     use std::io::Error;
     use std::sync::mpsc::SyncSender;
     use std::sync::mpsc::TryRecvError;
@@ -1142,7 +1133,7 @@ mod tests {
             let mut decoder = ProtocolDecoder::default();
             decoder.decode(&line(serde_json::json!({
                 "version":1,"kind":"handshake","id":"handshake-test","sequence":0,
-                "payload":{"protocolVersion":1,"desktopVersion":"0.1.0","piVersion":"0.82.0","nodeVersion":"22.23.1","nonce":"dispatcher-test-nonce","architecture":"arm64","capabilities":["streaming","cancellation","snapshot-resync"]}
+                "payload":{"protocolVersion":PROTOCOL_VERSION,"desktopVersion":"0.1.0","piVersion":PI_VERSION,"nodeVersion":NODE_VERSION,"nonce":"dispatcher-test-nonce","architecture":"arm64","capabilities":["streaming","cancellation","snapshot-resync"]}
             }))).unwrap();
             let approval_registry = Arc::new(ApprovalRegistry::default());
             let workspace_registry = Arc::new(WorkspaceRegistry::default());

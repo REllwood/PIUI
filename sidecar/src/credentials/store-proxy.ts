@@ -5,6 +5,7 @@ import {
   type CredentialHostGeneration,
   type CredentialHostTransport,
 } from '../bridge/host-requests.js';
+import { currentProviderId, formerProviderId } from '../pi/provider-ids.js';
 import type {
   PublicCredential,
   PublicCredentialInfo,
@@ -79,11 +80,19 @@ export class PiCredentialStore implements PublicCredentialStore {
   }
 
   read(providerId: string): Promise<PublicCredential | undefined> {
-    return this.#enqueue(providerId, () => this.#host.get(providerId));
+    return this.#enqueue(providerId, () => this.#get(providerId));
   }
 
-  list(): Promise<readonly PublicCredentialInfo[]> {
-    return this.#host.list();
+  async list(): Promise<readonly PublicCredentialInfo[]> {
+    const entries = new Map<string, PublicCredentialInfo>();
+    for (const entry of await this.#host.list()) {
+      const providerId = currentProviderId(entry.providerId);
+      // An entry under the current id wins over one left under the former id.
+      if (providerId === entry.providerId || !entries.has(providerId)) {
+        entries.set(providerId, { ...entry, providerId });
+      }
+    }
+    return [...entries.values()];
   }
 
   modify(
@@ -91,7 +100,7 @@ export class PiCredentialStore implements PublicCredentialStore {
     fn: (current: PublicCredential | undefined) => Promise<PublicCredential | undefined>,
   ): Promise<PublicCredential | undefined> {
     return this.#enqueue(providerId, async (generation) => {
-      const current = await this.#host.get(providerId);
+      const current = await this.#get(providerId);
       assertGenerationActive(generation);
       const next = await fn(current);
       assertGenerationActive(generation);
@@ -102,7 +111,20 @@ export class PiCredentialStore implements PublicCredentialStore {
   }
 
   delete(providerId: string): Promise<void> {
-    return this.#enqueue(providerId, () => this.#host.remove(providerId));
+    return this.#enqueue(providerId, async () => {
+      const former = formerProviderId(providerId);
+      // The former entry goes first. If the second removal fails, the provider
+      // still shows as connected and the user can log out again.
+      if (former) await this.#host.remove(former);
+      await this.#host.remove(providerId);
+    });
+  }
+
+  /** Reads through to the id Pi used before a rename, without moving the secret. */
+  async #get(providerId: string): Promise<PublicCredential | undefined> {
+    const current = await this.#host.get(providerId);
+    const former = formerProviderId(providerId);
+    return current ?? (former ? this.#host.get(former) : undefined);
   }
 
   #enqueue<T>(

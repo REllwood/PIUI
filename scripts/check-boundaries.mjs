@@ -31,7 +31,7 @@ for (const file of [...filesWithin(join(root, 'src')), ...filesWithin(join(root,
     if (name.startsWith('src/features/') && specifier.startsWith('@tauri-apps/')) {
       failures.push(`${name}: feature code must use src/platform, not ${specifier}`);
     }
-    if (name.startsWith('src/') && !name.startsWith('src/architecture-gate/') && /sidecar|credentials/u.test(specifier)) {
+    if (name.startsWith('src/') && /sidecar|credentials/u.test(specifier)) {
       failures.push(`${name}: WebView code cannot import sidecar or credential modules`);
     }
     if (name.startsWith('sidecar/src/') && isDeepPiImport(specifier)) {

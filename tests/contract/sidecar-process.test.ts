@@ -1,15 +1,18 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProtocolEnvelope } from '@piui/protocol';
 
 // Spawns the built sidecar (test:contract builds it first) and speaks the real
 // JSONL protocol over its pipes.
 const sidecar = resolve(import.meta.dirname, '../../sidecar');
+
+// Every test here starts a real Node process that imports the whole Pi SDK.
+vi.setConfig({ testTimeout: 30_000 });
 
 type Harness = {
   child: ChildProcessWithoutNullStreams;
@@ -33,7 +36,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 
-async function startSidecar(extraEnv: Record<string, string> = {}): Promise<Harness> {
+async function startSidecar(): Promise<Harness> {
   const home = await mkdtemp(join(tmpdir(), 'piui-sidecar-process-'));
   roots.push(home);
   const child = spawn(process.execPath, [join(sidecar, 'dist/index.js')], {
@@ -44,7 +47,6 @@ async function startSidecar(extraEnv: Record<string, string> = {}): Promise<Harn
       PI_OFFLINE: '1',
       PIUI_DESKTOP_VERSION: '0.1.0',
       PIUI_HANDSHAKE_NONCE: 'process-test-00000001',
-      ...extraEnv,
     },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -75,7 +77,7 @@ async function startSidecar(extraEnv: Record<string, string> = {}): Promise<Harn
       const existing = frames.find(predicate);
       if (existing) return Promise.resolve(existing);
       return new Promise((settle, reject) => {
-        const timer = setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 10_000);
+        const timer = setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 25_000);
         waiters.push({
           predicate,
           settle: (frame) => {
@@ -98,37 +100,17 @@ function request(id: string, sequence: number, payload: Record<string, unknown>)
 const correlated = (id: string) => (frame: ProtocolEnvelope) => frame.correlationId === id;
 
 describe('sidecar process protocol', () => {
-  it('rejects the crash and stream fixtures unless test methods are enabled', async () => {
+  it('rejects an unknown method and keeps serving', async () => {
     const harness = await startSidecar();
-    harness.send(request('fixture-stream-1', 1, { method: 'stream.fixture' }));
-    const stream = await harness.waitFor(correlated('fixture-stream-1'), 'stream rejection');
-    expect(stream.kind).toBe('response');
-    expect(stream.error).toMatchObject({ category: 'invalid-request' });
-    harness.send(request('fixture-crash-1', 2, { method: 'spike.crash' }));
-    const crash = await harness.waitFor(correlated('fixture-crash-1'), 'crash rejection');
-    expect(crash.error).toMatchObject({ category: 'invalid-request' });
-    harness.send(request('status-1', 3, { method: 'status' }));
+    harness.send(request('unknown-1', 1, { method: 'no.such.method' }));
+    const rejected = await harness.waitFor(correlated('unknown-1'), 'rejection');
+    expect(rejected.kind).toBe('response');
+    expect(rejected.error).toMatchObject({ category: 'invalid-request' });
+    harness.send(request('status-1', 2, { method: 'status' }));
     expect((await harness.waitFor(correlated('status-1'), 'status')).payload).toMatchObject({
       status: 'ready',
     });
     expect(harness.child.exitCode).toBeNull();
-  });
-
-  it('serves the stream fixture when test methods are enabled', async () => {
-    const harness = await startSidecar({ PIUI_ENABLE_TEST_METHODS: '1' });
-    harness.send(request('fixture-stream-2', 1, { method: 'stream.fixture' }));
-    const terminal = await harness.waitFor(
-      (frame) =>
-        frame.correlationId === 'fixture-stream-2' && frame.payload.terminal === 'complete',
-      'stream terminal',
-    );
-    expect(terminal.kind).toBe('event');
-    expect(
-      harness.frames.some(
-        (frame) =>
-          frame.correlationId === 'fixture-stream-2' && frame.payload.eventType === 'stream.delta',
-      ),
-    ).toBe(true);
   });
 
   it('keeps stdout for protocol frames while other writers are sent to stderr', async () => {
@@ -168,6 +150,88 @@ describe('sidecar process protocol', () => {
       expect(stderr).toContain(text);
     }
     expect(stderr).not.toContain('abc123');
+  });
+
+  it('opens no network connection while it starts, lists providers and creates a session', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'piui-sidecar-offline-'));
+    roots.push(root);
+    const log = join(root, 'connections.log');
+    const trap = join(root, 'trap.mjs');
+    await writeFile(
+      trap,
+      `import { appendFileSync } from 'node:fs';
+import { Socket } from 'node:net';
+const connect = Socket.prototype.connect;
+Socket.prototype.connect = function (...args) {
+  appendFileSync(${JSON.stringify(log)}, 'connect\\n');
+  return connect.apply(this, args);
+};
+`,
+    );
+    const connections = async () => (await readFile(log, 'utf8').catch(() => '')).length > 0;
+    const trapped = { NODE_OPTIONS: `--import=${pathToFileURL(trap).href}` };
+
+    const agentDir = join(root, 'agent');
+    const workspacePath = join(root, 'workspace');
+    await mkdir(agentDir);
+    await mkdir(workspacePath);
+    const harness = await startSidecar({ ...trapped, PIUI_PI_AGENT_DIR: agentDir });
+    // Stored keys are what make Pi look for newer catalogues when it may.
+    const credential = { type: 'api_key', key: 'fixture-key' };
+    const connected = ['openrouter', 'anthropic'];
+    let answered = 0;
+    const answer = (frame: ProtocolEnvelope) => {
+      if (frame.kind !== 'host-request') return;
+      answered += 1;
+      const found = connected.includes(String(frame.payload.providerId));
+      harness.send({
+        version: 1,
+        kind: 'host-response',
+        id: `host-response-${answered}`,
+        correlationId: frame.id,
+        sequence: answered,
+        payload:
+          frame.payload.method === 'credential.list'
+            ? { entries: connected.map((providerId) => ({ providerId, type: 'api_key' })) }
+            : found
+              ? { found: true, credential }
+              : { found: false },
+      });
+    };
+    createInterface({ input: harness.child.stdout }).on('line', (line) =>
+      answer(JSON.parse(line) as ProtocolEnvelope),
+    );
+    harness.send(request('rust-product-offline-1', 1, { method: 'product.providers.list' }));
+    const listed = await harness.waitFor(correlated('rust-product-offline-1'), 'provider list');
+    const providers = (listed.payload as { providers: { id: string; status: string }[] }).providers;
+    expect(
+      providers.filter(({ status }) => status === 'connected').map(({ id }) => id).sort(),
+    ).toEqual([...connected].sort());
+    harness.send(
+      request('rust-product-offline-2', 2, {
+        method: 'product.session.create',
+        schemaVersion: 1,
+        workspaceId: `workspace-${'a'.repeat(32)}`,
+        workspaceRevision: 1,
+        workspacePath,
+        agentDir,
+        title: null,
+        providerId: null,
+        modelId: null,
+      }),
+    );
+    const created = await harness.waitFor(correlated('rust-product-offline-2'), 'session');
+    expect(created.error).toBeUndefined();
+    expect(await connections()).toBe(false);
+
+    // The trap does see a connection when there is one.
+    const control = spawn(
+      process.execPath,
+      ['-e', "fetch('http://127.0.0.1:65001').catch(() => undefined)"],
+      { env: trapped, stdio: 'ignore' },
+    );
+    await new Promise((settle) => control.once('exit', settle));
+    expect(await connections()).toBe(true);
   });
 
   it('reports a rejected product request by its code', async () => {

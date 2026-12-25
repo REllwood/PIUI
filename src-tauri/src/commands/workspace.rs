@@ -685,14 +685,20 @@ mod tests {
         // agreeing to stop its own runtimes.
         fs::write(
             resources.join("dist/index.js"),
-            r#"
+            concat!(
+                r#"
 process.stdout.write(`${JSON.stringify({version:1,kind:'handshake',id:'sidecar-handshake',
   sequence:0,payload:{nonce:process.env.PIUI_HANDSHAKE_NONCE,
-  desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:'22.23.1',
-  piVersion:'0.82.0',architecture:'arm64',
+  desktopVersion:process.env.PIUI_DESKTOP_VERSION,protocolVersion:1,nodeVersion:'"#,
+                env!("PIUI_NODE_VERSION"),
+                r#"',
+  piVersion:'"#,
+                env!("PIUI_PI_VERSION"),
+                r#"',architecture:'arm64',
   capabilities:['cancel','status','stream','host-credentials','workspace-trust-v1']}})}\n`);
 process.stdin.resume();
-"#,
+"#
+            ),
         )
         .unwrap();
         let paths = SupervisorPaths::validated(
@@ -747,7 +753,7 @@ process.stdin.resume();
     }
 
     #[test]
-    #[ignore = "requires staged official Node 22.23.1 and sidecar resources"]
+    #[ignore = "requires the staged official Node runtime and sidecar resources"]
     fn actual_staged_workspace_path_isolated_worker_restart_replay_and_retrust() {
         let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
         let paths = SupervisorPaths::validated(

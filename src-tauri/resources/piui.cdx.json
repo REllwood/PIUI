@@ -32,7 +32,7 @@
     {
       "type": "library",
       "name": "aes",
-      "version": "0.8.4",
+      "version": "0.9.4",
       "licenses": [
         {
           "license": {
@@ -40,7 +40,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/aes@0.8.4",
+      "purl": "pkg:cargo/aes@0.9.4",
       "externalReferences": [
         {
           "type": "website",
@@ -51,7 +51,7 @@
     {
       "type": "library",
       "name": "aho-corasick",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "licenses": [
         {
           "license": {
@@ -59,7 +59,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/aho-corasick@1.1.4",
+      "purl": "pkg:cargo/aho-corasick@1.1.5",
       "externalReferences": [
         {
           "type": "website",
@@ -70,7 +70,7 @@
     {
       "type": "library",
       "name": "alloc-no-stdlib",
-      "version": "2.0.4",
+      "version": "3.0.0",
       "licenses": [
         {
           "license": {
@@ -78,7 +78,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/alloc-no-stdlib@2.0.4",
+      "purl": "pkg:cargo/alloc-no-stdlib@3.0.0",
       "externalReferences": [
         {
           "type": "website",
@@ -89,7 +89,7 @@
     {
       "type": "library",
       "name": "alloc-stdlib",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "licenses": [
         {
           "license": {
@@ -97,7 +97,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/alloc-stdlib@0.2.4",
+      "purl": "pkg:cargo/alloc-stdlib@0.3.0",
       "externalReferences": [
         {
           "type": "website",
@@ -107,27 +107,8 @@
     },
     {
       "type": "library",
-      "name": "android_system_properties",
-      "version": "0.1.5",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/android_system_properties@0.1.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/nical/android_system_properties"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "anyhow",
-      "version": "1.0.104",
+      "version": "1.0.105",
       "licenses": [
         {
           "license": {
@@ -135,7 +116,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/anyhow@1.0.104",
+      "purl": "pkg:cargo/anyhow@1.0.105",
       "externalReferences": [
         {
           "type": "website",
@@ -146,7 +127,7 @@
     {
       "type": "library",
       "name": "apple-native-keyring-store",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "licenses": [
         {
           "license": {
@@ -154,7 +135,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/apple-native-keyring-store@1.0.1",
+      "purl": "pkg:cargo/apple-native-keyring-store@1.0.3",
       "externalReferences": [
         {
           "type": "website",
@@ -203,7 +184,7 @@
     {
       "type": "library",
       "name": "async-executor",
-      "version": "1.14.0",
+      "version": "1.14.1",
       "licenses": [
         {
           "license": {
@@ -211,7 +192,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-executor@1.14.0",
+      "purl": "pkg:cargo/async-executor@1.14.1",
       "externalReferences": [
         {
           "type": "website",
@@ -222,7 +203,7 @@
     {
       "type": "library",
       "name": "async-io",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "licenses": [
         {
           "license": {
@@ -230,7 +211,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-io@2.6.0",
+      "purl": "pkg:cargo/async-io@2.7.0",
       "externalReferences": [
         {
           "type": "website",
@@ -241,7 +222,7 @@
     {
       "type": "library",
       "name": "async-lock",
-      "version": "3.4.2",
+      "version": "3.5.0",
       "licenses": [
         {
           "license": {
@@ -249,7 +230,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-lock@3.4.2",
+      "purl": "pkg:cargo/async-lock@3.5.0",
       "externalReferences": [
         {
           "type": "website",
@@ -260,7 +241,7 @@
     {
       "type": "library",
       "name": "async-process",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "licenses": [
         {
           "license": {
@@ -268,7 +249,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-process@2.5.0",
+      "purl": "pkg:cargo/async-process@2.6.0",
       "externalReferences": [
         {
           "type": "website",
@@ -279,7 +260,7 @@
     {
       "type": "library",
       "name": "async-recursion",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "licenses": [
         {
           "license": {
@@ -287,7 +268,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-recursion@1.1.1",
+      "purl": "pkg:cargo/async-recursion@1.2.0",
       "externalReferences": [
         {
           "type": "website",
@@ -298,7 +279,7 @@
     {
       "type": "library",
       "name": "async-signal",
-      "version": "0.2.14",
+      "version": "0.2.15",
       "licenses": [
         {
           "license": {
@@ -306,7 +287,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-signal@0.2.14",
+      "purl": "pkg:cargo/async-signal@0.2.15",
       "externalReferences": [
         {
           "type": "website",
@@ -317,7 +298,7 @@
     {
       "type": "library",
       "name": "async-task",
-      "version": "4.7.1",
+      "version": "4.8.0",
       "licenses": [
         {
           "license": {
@@ -325,7 +306,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-task@4.7.1",
+      "purl": "pkg:cargo/async-task@4.8.0",
       "externalReferences": [
         {
           "type": "website",
@@ -336,7 +317,7 @@
     {
       "type": "library",
       "name": "async-trait",
-      "version": "0.1.91",
+      "version": "0.1.92",
       "licenses": [
         {
           "license": {
@@ -344,7 +325,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/async-trait@0.1.91",
+      "purl": "pkg:cargo/async-trait@0.1.92",
       "externalReferences": [
         {
           "type": "website",
@@ -355,7 +336,7 @@
     {
       "type": "library",
       "name": "atk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -363,7 +344,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/atk-sys@0.18.2",
+      "purl": "pkg:cargo/atk-sys@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -374,7 +355,7 @@
     {
       "type": "library",
       "name": "atk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -382,7 +363,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/atk@0.18.2",
+      "purl": "pkg:cargo/atk@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -412,7 +393,7 @@
     {
       "type": "library",
       "name": "autocfg",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "licenses": [
         {
           "license": {
@@ -420,7 +401,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/autocfg@1.5.1",
+      "purl": "pkg:cargo/autocfg@1.5.2",
       "externalReferences": [
         {
           "type": "website",
@@ -450,7 +431,7 @@
     {
       "type": "library",
       "name": "base64",
-      "version": "0.22.1",
+      "version": "0.23.1",
       "licenses": [
         {
           "license": {
@@ -458,7 +439,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/base64@0.22.1",
+      "purl": "pkg:cargo/base64@0.23.1",
       "externalReferences": [
         {
           "type": "website",
@@ -469,7 +450,7 @@
     {
       "type": "library",
       "name": "bit-set",
-      "version": "0.8.0",
+      "version": "0.11.1",
       "licenses": [
         {
           "license": {
@@ -477,18 +458,18 @@
           }
         }
       ],
-      "purl": "pkg:cargo/bit-set@0.8.0",
+      "purl": "pkg:cargo/bit-set@0.11.1",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/contain-rs/bit-set"
+          "url": "https://github.com/contain-rs/bit-vec"
         }
       ]
     },
     {
       "type": "library",
       "name": "bit-vec",
-      "version": "0.8.0",
+      "version": "0.10.2",
       "licenses": [
         {
           "license": {
@@ -496,7 +477,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/bit-vec@0.8.0",
+      "purl": "pkg:cargo/bit-vec@0.10.2",
       "externalReferences": [
         {
           "type": "website",
@@ -507,26 +488,7 @@
     {
       "type": "library",
       "name": "bitflags",
-      "version": "1.3.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/bitflags@1.3.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/bitflags/bitflags"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "bitflags",
-      "version": "2.13.1",
+      "version": "2.13.2",
       "licenses": [
         {
           "license": {
@@ -534,7 +496,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/bitflags@2.13.1",
+      "purl": "pkg:cargo/bitflags@2.13.2",
       "externalReferences": [
         {
           "type": "website",
@@ -564,7 +526,7 @@
     {
       "type": "library",
       "name": "block-buffer",
-      "version": "0.12.1",
+      "version": "0.12.3",
       "licenses": [
         {
           "license": {
@@ -572,7 +534,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/block-buffer@0.12.1",
+      "purl": "pkg:cargo/block-buffer@0.12.3",
       "externalReferences": [
         {
           "type": "website",
@@ -583,7 +545,7 @@
     {
       "type": "library",
       "name": "block-padding",
-      "version": "0.3.3",
+      "version": "0.4.2",
       "licenses": [
         {
           "license": {
@@ -591,7 +553,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/block-padding@0.3.3",
+      "purl": "pkg:cargo/block-padding@0.4.2",
       "externalReferences": [
         {
           "type": "website",
@@ -621,7 +583,7 @@
     {
       "type": "library",
       "name": "blocking",
-      "version": "1.6.2",
+      "version": "1.7.0",
       "licenses": [
         {
           "license": {
@@ -629,7 +591,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/blocking@1.6.2",
+      "purl": "pkg:cargo/blocking@1.7.0",
       "externalReferences": [
         {
           "type": "website",
@@ -640,7 +602,7 @@
     {
       "type": "library",
       "name": "brotli-decompressor",
-      "version": "5.0.3",
+      "version": "6.4.2",
       "licenses": [
         {
           "license": {
@@ -648,7 +610,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/brotli-decompressor@5.0.3",
+      "purl": "pkg:cargo/brotli-decompressor@6.4.2",
       "externalReferences": [
         {
           "type": "website",
@@ -659,7 +621,7 @@
     {
       "type": "library",
       "name": "brotli",
-      "version": "8.0.4",
+      "version": "9.1.6",
       "licenses": [
         {
           "license": {
@@ -667,7 +629,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/brotli@8.0.4",
+      "purl": "pkg:cargo/brotli@9.1.6",
       "externalReferences": [
         {
           "type": "website",
@@ -677,27 +639,8 @@
     },
     {
       "type": "library",
-      "name": "bs58",
-      "version": "0.5.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/bs58@0.5.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/Nullus157/bs58-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "bumpalo",
-      "version": "3.20.3",
+      "version": "3.20.4",
       "licenses": [
         {
           "license": {
@@ -705,7 +648,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/bumpalo@3.20.3",
+      "purl": "pkg:cargo/bumpalo@3.20.4",
       "externalReferences": [
         {
           "type": "website",
@@ -715,27 +658,8 @@
     },
     {
       "type": "library",
-      "name": "bytemuck",
-      "version": "1.25.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Zlib OR Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/bytemuck@1.25.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/Lokathor/bytemuck"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "byteorder",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "licenses": [
         {
           "license": {
@@ -743,7 +667,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/byteorder@1.5.0",
+      "purl": "pkg:cargo/byteorder@1.5.1",
       "externalReferences": [
         {
           "type": "website",
@@ -754,7 +678,7 @@
     {
       "type": "library",
       "name": "bytes",
-      "version": "1.12.1",
+      "version": "1.12.2",
       "licenses": [
         {
           "license": {
@@ -762,7 +686,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/bytes@1.12.1",
+      "purl": "pkg:cargo/bytes@1.12.2",
       "externalReferences": [
         {
           "type": "website",
@@ -773,7 +697,7 @@
     {
       "type": "library",
       "name": "cairo-rs",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -781,7 +705,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cairo-rs@0.18.5",
+      "purl": "pkg:cargo/cairo-rs@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -792,7 +716,7 @@
     {
       "type": "library",
       "name": "cairo-sys-rs",
-      "version": "0.18.2",
+      "version": "0.22.9",
       "licenses": [
         {
           "license": {
@@ -800,7 +724,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cairo-sys-rs@0.18.2",
+      "purl": "pkg:cargo/cairo-sys-rs@0.22.9",
       "externalReferences": [
         {
           "type": "website",
@@ -811,7 +735,7 @@
     {
       "type": "library",
       "name": "camino",
-      "version": "1.2.4",
+      "version": "1.2.6",
       "licenses": [
         {
           "license": {
@@ -819,7 +743,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/camino@1.2.4",
+      "purl": "pkg:cargo/camino@1.2.6",
       "externalReferences": [
         {
           "type": "website",
@@ -830,7 +754,7 @@
     {
       "type": "library",
       "name": "cargo_metadata",
-      "version": "0.19.2",
+      "version": "0.23.1",
       "licenses": [
         {
           "license": {
@@ -838,7 +762,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cargo_metadata@0.19.2",
+      "purl": "pkg:cargo/cargo_metadata@0.23.1",
       "externalReferences": [
         {
           "type": "website",
@@ -849,7 +773,7 @@
     {
       "type": "library",
       "name": "cargo_toml",
-      "version": "0.22.3",
+      "version": "1.0.1",
       "licenses": [
         {
           "license": {
@@ -857,7 +781,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cargo_toml@0.22.3",
+      "purl": "pkg:cargo/cargo_toml@1.0.1",
       "externalReferences": [
         {
           "type": "website",
@@ -868,7 +792,7 @@
     {
       "type": "library",
       "name": "cargo-platform",
-      "version": "0.1.9",
+      "version": "0.3.3",
       "licenses": [
         {
           "license": {
@@ -876,7 +800,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cargo-platform@0.1.9",
+      "purl": "pkg:cargo/cargo-platform@0.3.3",
       "externalReferences": [
         {
           "type": "website",
@@ -887,7 +811,7 @@
     {
       "type": "library",
       "name": "cbc",
-      "version": "0.1.2",
+      "version": "0.2.1",
       "licenses": [
         {
           "license": {
@@ -895,7 +819,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cbc@0.1.2",
+      "purl": "pkg:cargo/cbc@0.2.1",
       "externalReferences": [
         {
           "type": "website",
@@ -906,7 +830,7 @@
     {
       "type": "library",
       "name": "cc",
-      "version": "1.4.0",
+      "version": "1.15.0",
       "licenses": [
         {
           "license": {
@@ -914,7 +838,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cc@1.4.0",
+      "purl": "pkg:cargo/cc@1.15.0",
       "externalReferences": [
         {
           "type": "website",
@@ -944,7 +868,7 @@
     {
       "type": "library",
       "name": "cfb",
-      "version": "0.7.3",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -952,7 +876,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cfb@0.7.3",
+      "purl": "pkg:cargo/cfb@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -963,7 +887,7 @@
     {
       "type": "library",
       "name": "cfg-expr",
-      "version": "0.15.8",
+      "version": "0.20.11",
       "licenses": [
         {
           "license": {
@@ -971,7 +895,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cfg-expr@0.15.8",
+      "purl": "pkg:cargo/cfg-expr@0.20.11",
       "externalReferences": [
         {
           "type": "website",
@@ -982,7 +906,7 @@
     {
       "type": "library",
       "name": "cfg-if",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "licenses": [
         {
           "license": {
@@ -990,7 +914,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cfg-if@1.0.4",
+      "purl": "pkg:cargo/cfg-if@1.0.5",
       "externalReferences": [
         {
           "type": "website",
@@ -1000,8 +924,8 @@
     },
     {
       "type": "library",
-      "name": "chrono",
-      "version": "0.4.45",
+      "name": "chacha20",
+      "version": "0.10.2",
       "licenses": [
         {
           "license": {
@@ -1009,18 +933,18 @@
           }
         }
       ],
-      "purl": "pkg:cargo/chrono@0.4.45",
+      "purl": "pkg:cargo/chacha20@0.10.2",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/chronotope/chrono"
+          "url": "https://github.com/RustCrypto/stream-ciphers"
         }
       ]
     },
     {
       "type": "library",
       "name": "cipher",
-      "version": "0.4.4",
+      "version": "0.5.3",
       "licenses": [
         {
           "license": {
@@ -1028,7 +952,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cipher@0.4.4",
+      "purl": "pkg:cargo/cipher@0.5.3",
       "externalReferences": [
         {
           "type": "website",
@@ -1038,8 +962,27 @@
     },
     {
       "type": "library",
+      "name": "cmov",
+      "version": "0.5.4",
+      "licenses": [
+        {
+          "license": {
+            "expression": "Apache-2.0 OR MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/cmov@0.5.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/utils"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "combine",
-      "version": "4.6.7",
+      "version": "4.6.10",
       "licenses": [
         {
           "license": {
@@ -1047,7 +990,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/combine@4.6.7",
+      "purl": "pkg:cargo/combine@4.6.10",
       "externalReferences": [
         {
           "type": "website",
@@ -1076,8 +1019,27 @@
     },
     {
       "type": "library",
+      "name": "const-oid",
+      "version": "0.10.3",
+      "licenses": [
+        {
+          "license": {
+            "expression": "Apache-2.0 OR MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/const-oid@0.10.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/formats/tree/master/const-oid"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "cookie",
-      "version": "0.18.1",
+      "version": "0.18.4",
       "licenses": [
         {
           "license": {
@@ -1085,7 +1047,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cookie@0.18.1",
+      "purl": "pkg:cargo/cookie@0.18.4",
       "externalReferences": [
         {
           "type": "website",
@@ -1171,6 +1133,25 @@
     },
     {
       "type": "library",
+      "name": "cpubits",
+      "version": "0.1.1",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT OR Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/cpubits@0.1.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/utils"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "cpufeatures",
       "version": "0.2.17",
       "licenses": [
@@ -1191,7 +1172,7 @@
     {
       "type": "library",
       "name": "cpufeatures",
-      "version": "0.3.0",
+      "version": "0.3.2",
       "licenses": [
         {
           "license": {
@@ -1199,7 +1180,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cpufeatures@0.3.0",
+      "purl": "pkg:cargo/cpufeatures@0.3.2",
       "externalReferences": [
         {
           "type": "website",
@@ -1210,7 +1191,7 @@
     {
       "type": "library",
       "name": "crc32fast",
-      "version": "1.5.0",
+      "version": "1.5.6",
       "licenses": [
         {
           "license": {
@@ -1218,7 +1199,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/crc32fast@1.5.0",
+      "purl": "pkg:cargo/crc32fast@1.5.6",
       "externalReferences": [
         {
           "type": "website",
@@ -1229,7 +1210,7 @@
     {
       "type": "library",
       "name": "crossbeam-channel",
-      "version": "0.5.16",
+      "version": "0.5.17",
       "licenses": [
         {
           "license": {
@@ -1237,7 +1218,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/crossbeam-channel@0.5.16",
+      "purl": "pkg:cargo/crossbeam-channel@0.5.17",
       "externalReferences": [
         {
           "type": "website",
@@ -1248,7 +1229,7 @@
     {
       "type": "library",
       "name": "crossbeam-utils",
-      "version": "0.8.22",
+      "version": "0.8.23",
       "licenses": [
         {
           "license": {
@@ -1256,7 +1237,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/crossbeam-utils@0.8.22",
+      "purl": "pkg:cargo/crossbeam-utils@0.8.23",
       "externalReferences": [
         {
           "type": "website",
@@ -1305,7 +1286,7 @@
     {
       "type": "library",
       "name": "cssparser-macros",
-      "version": "0.6.1",
+      "version": "0.7.1",
       "licenses": [
         {
           "license": {
@@ -1313,7 +1294,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cssparser-macros@0.6.1",
+      "purl": "pkg:cargo/cssparser-macros@0.7.1",
       "externalReferences": [
         {
           "type": "website",
@@ -1324,7 +1305,7 @@
     {
       "type": "library",
       "name": "cssparser",
-      "version": "0.36.0",
+      "version": "0.38.0",
       "licenses": [
         {
           "license": {
@@ -1332,7 +1313,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/cssparser@0.36.0",
+      "purl": "pkg:cargo/cssparser@0.38.0",
       "externalReferences": [
         {
           "type": "website",
@@ -1342,27 +1323,8 @@
     },
     {
       "type": "library",
-      "name": "ctor-proc-macro",
-      "version": "0.0.7",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ctor-proc-macro@0.0.7",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/mmastrac/rust-ctor"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "ctor",
-      "version": "0.8.0",
+      "version": "1.0.15",
       "licenses": [
         {
           "license": {
@@ -1370,56 +1332,37 @@
           }
         }
       ],
-      "purl": "pkg:cargo/ctor@0.8.0",
+      "purl": "pkg:cargo/ctor@1.0.15",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/mmastrac/rust-ctor"
+          "url": "https://github.com/mmastrac/linktime"
         }
       ]
     },
     {
       "type": "library",
-      "name": "curve25519-dalek-derive",
-      "version": "0.1.1",
+      "name": "ctutils",
+      "version": "0.4.9",
       "licenses": [
         {
           "license": {
-            "expression": "MIT/Apache-2.0"
+            "expression": "Apache-2.0 OR MIT"
           }
         }
       ],
-      "purl": "pkg:cargo/curve25519-dalek-derive@0.1.1",
+      "purl": "pkg:cargo/ctutils@0.4.9",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "curve25519-dalek",
-      "version": "5.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/curve25519-dalek@5.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
+          "url": "https://github.com/RustCrypto/utils"
         }
       ]
     },
     {
       "type": "library",
       "name": "darling_core",
-      "version": "0.23.0",
+      "version": "0.24.1",
       "licenses": [
         {
           "license": {
@@ -1427,7 +1370,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/darling_core@0.23.0",
+      "purl": "pkg:cargo/darling_core@0.24.1",
       "externalReferences": [
         {
           "type": "website",
@@ -1438,7 +1381,7 @@
     {
       "type": "library",
       "name": "darling_macro",
-      "version": "0.23.0",
+      "version": "0.24.1",
       "licenses": [
         {
           "license": {
@@ -1446,7 +1389,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/darling_macro@0.23.0",
+      "purl": "pkg:cargo/darling_macro@0.24.1",
       "externalReferences": [
         {
           "type": "website",
@@ -1457,7 +1400,7 @@
     {
       "type": "library",
       "name": "darling",
-      "version": "0.23.0",
+      "version": "0.24.1",
       "licenses": [
         {
           "license": {
@@ -1465,7 +1408,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/darling@0.23.0",
+      "purl": "pkg:cargo/darling@0.24.1",
       "externalReferences": [
         {
           "type": "website",
@@ -1495,7 +1438,7 @@
     {
       "type": "library",
       "name": "deranged",
-      "version": "0.5.8",
+      "version": "0.5.9",
       "licenses": [
         {
           "license": {
@@ -1503,7 +1446,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/deranged@0.5.8",
+      "purl": "pkg:cargo/deranged@0.5.9",
       "externalReferences": [
         {
           "type": "website",
@@ -1609,7 +1552,7 @@
     {
       "type": "library",
       "name": "dirs",
-      "version": "6.0.0",
+      "version": "7.0.0",
       "licenses": [
         {
           "license": {
@@ -1617,11 +1560,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/dirs@6.0.0",
+      "purl": "pkg:cargo/dirs@7.0.0",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/soc/dirs-rs"
+          "url": "https://codeberg.org/dirs/dirs-rs"
         }
       ]
     },
@@ -1647,7 +1590,7 @@
     {
       "type": "library",
       "name": "displaydoc",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "licenses": [
         {
           "license": {
@@ -1655,7 +1598,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/displaydoc@0.2.6",
+      "purl": "pkg:cargo/displaydoc@0.2.7",
       "externalReferences": [
         {
           "type": "website",
@@ -1704,7 +1647,7 @@
     {
       "type": "library",
       "name": "dom_query",
-      "version": "0.27.0",
+      "version": "0.30.1",
       "licenses": [
         {
           "license": {
@@ -1712,7 +1655,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/dom_query@0.27.0",
+      "purl": "pkg:cargo/dom_query@0.30.1",
       "externalReferences": [
         {
           "type": "website",
@@ -1779,44 +1722,6 @@
     },
     {
       "type": "library",
-      "name": "dtor-proc-macro",
-      "version": "0.0.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/dtor-proc-macro@0.0.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/mmastrac/rust-ctor"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "dtor",
-      "version": "0.3.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/dtor@0.3.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/mmastrac/rust-ctor"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "dunce",
       "version": "1.0.5",
       "licenses": [
@@ -1855,44 +1760,6 @@
     },
     {
       "type": "library",
-      "name": "ed25519-dalek",
-      "version": "3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ed25519-dalek@3.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "ed25519",
-      "version": "3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ed25519@3.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/signatures/tree/master/ed25519"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "embed_plist",
       "version": "1.2.2",
       "licenses": [
@@ -1913,7 +1780,7 @@
     {
       "type": "library",
       "name": "embed-resource",
-      "version": "3.0.11",
+      "version": "3.0.12",
       "licenses": [
         {
           "license": {
@@ -1921,7 +1788,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/embed-resource@3.0.11",
+      "purl": "pkg:cargo/embed-resource@3.0.12",
       "externalReferences": [
         {
           "type": "website",
@@ -1989,7 +1856,7 @@
     {
       "type": "library",
       "name": "equivalent",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "licenses": [
         {
           "license": {
@@ -1997,7 +1864,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/equivalent@1.0.2",
+      "purl": "pkg:cargo/equivalent@1.0.3",
       "externalReferences": [
         {
           "type": "website",
@@ -2008,7 +1875,7 @@
     {
       "type": "library",
       "name": "erased-serde",
-      "version": "0.4.10",
+      "version": "0.4.12",
       "licenses": [
         {
           "license": {
@@ -2016,7 +1883,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/erased-serde@0.4.10",
+      "purl": "pkg:cargo/erased-serde@0.4.12",
       "externalReferences": [
         {
           "type": "website",
@@ -2027,7 +1894,7 @@
     {
       "type": "library",
       "name": "errno",
-      "version": "0.3.14",
+      "version": "0.3.15",
       "licenses": [
         {
           "license": {
@@ -2035,7 +1902,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/errno@0.3.14",
+      "purl": "pkg:cargo/errno@0.3.15",
       "externalReferences": [
         {
           "type": "website",
@@ -2121,27 +1988,8 @@
     },
     {
       "type": "library",
-      "name": "fiat-crypto",
-      "version": "0.3.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0 OR BSD-1-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/fiat-crypto@0.3.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/mit-plv/fiat-crypto"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "field-offset",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "licenses": [
         {
           "license": {
@@ -2149,7 +1997,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/field-offset@0.3.6",
+      "purl": "pkg:cargo/field-offset@0.3.7",
       "externalReferences": [
         {
           "type": "website",
@@ -2160,7 +2008,7 @@
     {
       "type": "library",
       "name": "find-msvc-tools",
-      "version": "0.1.9",
+      "version": "0.1.18",
       "licenses": [
         {
           "license": {
@@ -2168,7 +2016,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/find-msvc-tools@0.1.9",
+      "purl": "pkg:cargo/find-msvc-tools@0.1.18",
       "externalReferences": [
         {
           "type": "website",
@@ -2179,7 +2027,7 @@
     {
       "type": "library",
       "name": "flate2",
-      "version": "1.1.9",
+      "version": "1.1.11",
       "licenses": [
         {
           "license": {
@@ -2187,7 +2035,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/flate2@1.1.9",
+      "purl": "pkg:cargo/flate2@1.1.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2293,7 +2141,7 @@
     {
       "type": "library",
       "name": "form_urlencoded",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "licenses": [
         {
           "license": {
@@ -2301,7 +2149,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/form_urlencoded@1.2.2",
+      "purl": "pkg:cargo/form_urlencoded@1.2.3",
       "externalReferences": [
         {
           "type": "website",
@@ -2312,7 +2160,7 @@
     {
       "type": "library",
       "name": "futures-channel",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2320,7 +2168,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-channel@0.3.33",
+      "purl": "pkg:cargo/futures-channel@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2331,7 +2179,7 @@
     {
       "type": "library",
       "name": "futures-core",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2339,7 +2187,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-core@0.3.33",
+      "purl": "pkg:cargo/futures-core@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2350,7 +2198,7 @@
     {
       "type": "library",
       "name": "futures-executor",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2358,7 +2206,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-executor@0.3.33",
+      "purl": "pkg:cargo/futures-executor@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2369,7 +2217,7 @@
     {
       "type": "library",
       "name": "futures-io",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2377,7 +2225,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-io@0.3.33",
+      "purl": "pkg:cargo/futures-io@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2388,7 +2236,7 @@
     {
       "type": "library",
       "name": "futures-lite",
-      "version": "2.6.1",
+      "version": "2.7.0",
       "licenses": [
         {
           "license": {
@@ -2396,7 +2244,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-lite@2.6.1",
+      "purl": "pkg:cargo/futures-lite@2.7.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2407,7 +2255,7 @@
     {
       "type": "library",
       "name": "futures-macro",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2415,7 +2263,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-macro@0.3.33",
+      "purl": "pkg:cargo/futures-macro@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2426,7 +2274,7 @@
     {
       "type": "library",
       "name": "futures-sink",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2434,7 +2282,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-sink@0.3.33",
+      "purl": "pkg:cargo/futures-sink@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2445,7 +2293,7 @@
     {
       "type": "library",
       "name": "futures-task",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2453,7 +2301,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-task@0.3.33",
+      "purl": "pkg:cargo/futures-task@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2464,7 +2312,7 @@
     {
       "type": "library",
       "name": "futures-util",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -2472,7 +2320,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/futures-util@0.3.33",
+      "purl": "pkg:cargo/futures-util@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -2483,7 +2331,7 @@
     {
       "type": "library",
       "name": "gdk-pixbuf-sys",
-      "version": "0.18.0",
+      "version": "0.22.9",
       "licenses": [
         {
           "license": {
@@ -2491,7 +2339,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdk-pixbuf-sys@0.18.0",
+      "purl": "pkg:cargo/gdk-pixbuf-sys@0.22.9",
       "externalReferences": [
         {
           "type": "website",
@@ -2502,7 +2350,7 @@
     {
       "type": "library",
       "name": "gdk-pixbuf",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -2510,7 +2358,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdk-pixbuf@0.18.5",
+      "purl": "pkg:cargo/gdk-pixbuf@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2521,7 +2369,7 @@
     {
       "type": "library",
       "name": "gdk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2529,7 +2377,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdk-sys@0.18.2",
+      "purl": "pkg:cargo/gdk-sys@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2540,7 +2388,7 @@
     {
       "type": "library",
       "name": "gdk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2548,7 +2396,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdk@0.18.2",
+      "purl": "pkg:cargo/gdk@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2559,7 +2407,7 @@
     {
       "type": "library",
       "name": "gdkwayland-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2567,7 +2415,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdkwayland-sys@0.18.2",
+      "purl": "pkg:cargo/gdkwayland-sys@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2578,7 +2426,7 @@
     {
       "type": "library",
       "name": "gdkx11-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2586,7 +2434,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdkx11-sys@0.18.2",
+      "purl": "pkg:cargo/gdkx11-sys@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2597,7 +2445,7 @@
     {
       "type": "library",
       "name": "gdkx11",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2605,7 +2453,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gdkx11@0.18.2",
+      "purl": "pkg:cargo/gdkx11@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2629,25 +2477,6 @@
         {
           "type": "website",
           "url": "https://github.com/fizyk20/generic-array.git"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "getrandom",
-      "version": "0.2.17",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/getrandom@0.2.17",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rust-random/getrandom"
         }
       ]
     },
@@ -2692,7 +2521,7 @@
     {
       "type": "library",
       "name": "gio-sys",
-      "version": "0.18.1",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -2700,7 +2529,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gio-sys@0.18.1",
+      "purl": "pkg:cargo/gio-sys@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2711,7 +2540,7 @@
     {
       "type": "library",
       "name": "gio",
-      "version": "0.18.4",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -2719,7 +2548,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gio@0.18.4",
+      "purl": "pkg:cargo/gio@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2730,7 +2559,7 @@
     {
       "type": "library",
       "name": "glib-macros",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -2738,7 +2567,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/glib-macros@0.18.5",
+      "purl": "pkg:cargo/glib-macros@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2749,7 +2578,7 @@
     {
       "type": "library",
       "name": "glib-sys",
-      "version": "0.18.1",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -2757,7 +2586,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/glib-sys@0.18.1",
+      "purl": "pkg:cargo/glib-sys@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2768,7 +2597,7 @@
     {
       "type": "library",
       "name": "glib",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -2776,7 +2605,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/glib@0.18.5",
+      "purl": "pkg:cargo/glib@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -2806,7 +2635,7 @@
     {
       "type": "library",
       "name": "gobject-sys",
-      "version": "0.18.0",
+      "version": "0.22.9",
       "licenses": [
         {
           "license": {
@@ -2814,7 +2643,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gobject-sys@0.18.0",
+      "purl": "pkg:cargo/gobject-sys@0.22.9",
       "externalReferences": [
         {
           "type": "website",
@@ -2825,7 +2654,7 @@
     {
       "type": "library",
       "name": "gtk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2833,7 +2662,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gtk-sys@0.18.2",
+      "purl": "pkg:cargo/gtk-sys@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2844,7 +2673,7 @@
     {
       "type": "library",
       "name": "gtk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2852,7 +2681,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gtk@0.18.2",
+      "purl": "pkg:cargo/gtk@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2863,7 +2692,7 @@
     {
       "type": "library",
       "name": "gtk3-macros",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "licenses": [
         {
           "license": {
@@ -2871,7 +2700,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/gtk3-macros@0.18.2",
+      "purl": "pkg:cargo/gtk3-macros@0.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -2901,7 +2730,7 @@
     {
       "type": "library",
       "name": "hashbrown",
-      "version": "0.17.1",
+      "version": "0.17.2",
       "licenses": [
         {
           "license": {
@@ -2909,30 +2738,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hashbrown@0.17.1",
+      "purl": "pkg:cargo/hashbrown@0.17.2",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/rust-lang/hashbrown"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "heck",
-      "version": "0.4.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/heck@0.4.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/withoutboats/heck"
         }
       ]
     },
@@ -2958,7 +2768,7 @@
     {
       "type": "library",
       "name": "hermit-abi",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "licenses": [
         {
           "license": {
@@ -2966,7 +2776,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hermit-abi@0.5.2",
+      "purl": "pkg:cargo/hermit-abi@0.5.3",
       "externalReferences": [
         {
           "type": "website",
@@ -2996,7 +2806,7 @@
     {
       "type": "library",
       "name": "hkdf",
-      "version": "0.12.4",
+      "version": "0.13.0",
       "licenses": [
         {
           "license": {
@@ -3004,7 +2814,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hkdf@0.12.4",
+      "purl": "pkg:cargo/hkdf@0.13.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3015,7 +2825,7 @@
     {
       "type": "library",
       "name": "hmac",
-      "version": "0.12.1",
+      "version": "0.13.0",
       "licenses": [
         {
           "license": {
@@ -3023,7 +2833,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hmac@0.12.1",
+      "purl": "pkg:cargo/hmac@0.13.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3034,7 +2844,7 @@
     {
       "type": "library",
       "name": "html5ever",
-      "version": "0.38.0",
+      "version": "0.40.1",
       "licenses": [
         {
           "license": {
@@ -3042,7 +2852,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/html5ever@0.38.0",
+      "purl": "pkg:cargo/html5ever@0.40.1",
       "externalReferences": [
         {
           "type": "website",
@@ -3053,7 +2863,7 @@
     {
       "type": "library",
       "name": "http-body-util",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "licenses": [
         {
           "license": {
@@ -3061,7 +2871,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/http-body-util@0.1.4",
+      "purl": "pkg:cargo/http-body-util@0.1.5",
       "externalReferences": [
         {
           "type": "website",
@@ -3091,7 +2901,7 @@
     {
       "type": "library",
       "name": "http",
-      "version": "1.4.2",
+      "version": "1.6.0",
       "licenses": [
         {
           "license": {
@@ -3099,7 +2909,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/http@1.4.2",
+      "purl": "pkg:cargo/http@1.6.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3129,7 +2939,7 @@
     {
       "type": "library",
       "name": "hybrid-array",
-      "version": "0.4.14",
+      "version": "0.4.16",
       "licenses": [
         {
           "license": {
@@ -3137,7 +2947,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hybrid-array@0.4.14",
+      "purl": "pkg:cargo/hybrid-array@0.4.16",
       "externalReferences": [
         {
           "type": "website",
@@ -3148,7 +2958,7 @@
     {
       "type": "library",
       "name": "hyper-util",
-      "version": "0.1.20",
+      "version": "0.1.22",
       "licenses": [
         {
           "license": {
@@ -3156,7 +2966,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hyper-util@0.1.20",
+      "purl": "pkg:cargo/hyper-util@0.1.22",
       "externalReferences": [
         {
           "type": "website",
@@ -3167,7 +2977,7 @@
     {
       "type": "library",
       "name": "hyper",
-      "version": "1.11.0",
+      "version": "1.13.1",
       "licenses": [
         {
           "license": {
@@ -3175,7 +2985,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/hyper@1.11.0",
+      "purl": "pkg:cargo/hyper@1.13.1",
       "externalReferences": [
         {
           "type": "website",
@@ -3185,46 +2995,8 @@
     },
     {
       "type": "library",
-      "name": "iana-time-zone-haiku",
-      "version": "0.1.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/iana-time-zone-haiku@0.1.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/strawlab/iana-time-zone"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "iana-time-zone",
-      "version": "0.1.65",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/iana-time-zone@0.1.65",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/strawlab/iana-time-zone"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "ico",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "licenses": [
         {
           "license": {
@@ -3232,7 +3004,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/ico@0.5.0",
+      "purl": "pkg:cargo/ico@0.6.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3243,7 +3015,7 @@
     {
       "type": "library",
       "name": "icu_collections",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3251,7 +3023,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_collections@2.2.0",
+      "purl": "pkg:cargo/icu_collections@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3262,7 +3034,7 @@
     {
       "type": "library",
       "name": "icu_locale_core",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3270,7 +3042,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_locale_core@2.2.0",
+      "purl": "pkg:cargo/icu_locale_core@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3281,7 +3053,7 @@
     {
       "type": "library",
       "name": "icu_normalizer_data",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3289,7 +3061,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_normalizer_data@2.2.0",
+      "purl": "pkg:cargo/icu_normalizer_data@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3300,7 +3072,7 @@
     {
       "type": "library",
       "name": "icu_normalizer",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3308,7 +3080,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_normalizer@2.2.0",
+      "purl": "pkg:cargo/icu_normalizer@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3319,7 +3091,7 @@
     {
       "type": "library",
       "name": "icu_properties_data",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3327,7 +3099,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_properties_data@2.2.0",
+      "purl": "pkg:cargo/icu_properties_data@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3338,7 +3110,7 @@
     {
       "type": "library",
       "name": "icu_properties",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3346,7 +3118,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_properties@2.2.0",
+      "purl": "pkg:cargo/icu_properties@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3357,7 +3129,7 @@
     {
       "type": "library",
       "name": "icu_provider",
-      "version": "2.2.0",
+      "version": "2.4.0",
       "licenses": [
         {
           "license": {
@@ -3365,7 +3137,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/icu_provider@2.2.0",
+      "purl": "pkg:cargo/icu_provider@2.4.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3452,7 +3224,7 @@
     {
       "type": "library",
       "name": "indexmap",
-      "version": "2.14.0",
+      "version": "2.15.0",
       "licenses": [
         {
           "license": {
@@ -3460,7 +3232,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/indexmap@2.14.0",
+      "purl": "pkg:cargo/indexmap@2.15.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3471,7 +3243,7 @@
     {
       "type": "library",
       "name": "infer",
-      "version": "0.19.0",
+      "version": "0.22.0",
       "licenses": [
         {
           "license": {
@@ -3479,7 +3251,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/infer@0.19.0",
+      "purl": "pkg:cargo/infer@0.22.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3490,7 +3262,7 @@
     {
       "type": "library",
       "name": "inout",
-      "version": "0.1.4",
+      "version": "0.2.6",
       "licenses": [
         {
           "license": {
@@ -3498,7 +3270,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/inout@0.1.4",
+      "purl": "pkg:cargo/inout@0.2.6",
       "externalReferences": [
         {
           "type": "website",
@@ -3509,7 +3281,7 @@
     {
       "type": "library",
       "name": "ipnet",
-      "version": "2.12.0",
+      "version": "2.12.3",
       "licenses": [
         {
           "license": {
@@ -3517,7 +3289,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/ipnet@2.12.0",
+      "purl": "pkg:cargo/ipnet@2.12.3",
       "externalReferences": [
         {
           "type": "website",
@@ -3528,7 +3300,7 @@
     {
       "type": "library",
       "name": "itoa",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "licenses": [
         {
           "license": {
@@ -3536,7 +3308,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/itoa@1.0.18",
+      "purl": "pkg:cargo/itoa@1.0.19",
       "externalReferences": [
         {
           "type": "website",
@@ -3547,7 +3319,7 @@
     {
       "type": "library",
       "name": "javascriptcore-rs-sys",
-      "version": "1.1.1",
+      "version": "2.1.0",
       "licenses": [
         {
           "license": {
@@ -3555,7 +3327,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/javascriptcore-rs-sys@1.1.1",
+      "purl": "pkg:cargo/javascriptcore-rs-sys@2.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3566,7 +3338,7 @@
     {
       "type": "library",
       "name": "javascriptcore-rs",
-      "version": "1.1.2",
+      "version": "2.1.0",
       "licenses": [
         {
           "license": {
@@ -3574,7 +3346,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/javascriptcore-rs@1.1.2",
+      "purl": "pkg:cargo/javascriptcore-rs@2.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3661,7 +3433,7 @@
     {
       "type": "library",
       "name": "js-sys",
-      "version": "0.3.103",
+      "version": "0.3.108",
       "licenses": [
         {
           "license": {
@@ -3669,7 +3441,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/js-sys@0.3.103",
+      "purl": "pkg:cargo/js-sys@0.3.108",
       "externalReferences": [
         {
           "type": "website",
@@ -3680,7 +3452,7 @@
     {
       "type": "library",
       "name": "json-patch",
-      "version": "3.0.1",
+      "version": "5.0.0",
       "licenses": [
         {
           "license": {
@@ -3688,7 +3460,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/json-patch@3.0.1",
+      "purl": "pkg:cargo/json-patch@5.0.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3699,7 +3471,7 @@
     {
       "type": "library",
       "name": "jsonptr",
-      "version": "0.6.3",
+      "version": "0.8.2",
       "licenses": [
         {
           "license": {
@@ -3707,7 +3479,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/jsonptr@0.6.3",
+      "purl": "pkg:cargo/jsonptr@0.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -3718,7 +3490,7 @@
     {
       "type": "library",
       "name": "keyboard-types",
-      "version": "0.7.0",
+      "version": "0.8.3",
       "licenses": [
         {
           "license": {
@@ -3726,18 +3498,18 @@
           }
         }
       ],
-      "purl": "pkg:cargo/keyboard-types@0.7.0",
+      "purl": "pkg:cargo/keyboard-types@0.8.3",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/pyfisch/keyboard-types"
+          "url": "https://github.com/rust-windowing/keyboard-types"
         }
       ]
     },
     {
       "type": "library",
       "name": "keyring-core",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "licenses": [
         {
           "license": {
@@ -3745,7 +3517,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/keyring-core@1.0.0",
+      "purl": "pkg:cargo/keyring-core@1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3775,7 +3547,7 @@
     {
       "type": "library",
       "name": "libappindicator-sys",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "licenses": [
         {
           "license": {
@@ -3783,12 +3555,12 @@
           }
         }
       ],
-      "purl": "pkg:cargo/libappindicator-sys@0.9.0"
+      "purl": "pkg:cargo/libappindicator-sys@0.10.0"
     },
     {
       "type": "library",
       "name": "libappindicator",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "licenses": [
         {
           "license": {
@@ -3796,7 +3568,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/libappindicator@0.9.0"
+      "purl": "pkg:cargo/libappindicator@0.10.0"
     },
     {
       "type": "library",
@@ -3839,7 +3611,7 @@
     {
       "type": "library",
       "name": "libloading",
-      "version": "0.7.4",
+      "version": "0.9.1",
       "licenses": [
         {
           "license": {
@@ -3847,7 +3619,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/libloading@0.7.4",
+      "purl": "pkg:cargo/libloading@0.9.1",
       "externalReferences": [
         {
           "type": "website",
@@ -3858,7 +3630,7 @@
     {
       "type": "library",
       "name": "libredox",
-      "version": "0.1.18",
+      "version": "0.1.25",
       "licenses": [
         {
           "license": {
@@ -3866,11 +3638,30 @@
           }
         }
       ],
-      "purl": "pkg:cargo/libredox@0.1.18",
+      "purl": "pkg:cargo/libredox@0.1.25",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://gitlab.redox-os.org/redox-os/libredox.git"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "link-section",
+      "version": "0.19.5",
+      "licenses": [
+        {
+          "license": {
+            "expression": "Apache-2.0 OR MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/link-section@0.19.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/mmastrac/linktime"
         }
       ]
     },
@@ -3896,7 +3687,7 @@
     {
       "type": "library",
       "name": "litemap",
-      "version": "0.8.2",
+      "version": "0.8.3",
       "licenses": [
         {
           "license": {
@@ -3904,7 +3695,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/litemap@0.8.2",
+      "purl": "pkg:cargo/litemap@0.8.3",
       "externalReferences": [
         {
           "type": "website",
@@ -3934,7 +3725,7 @@
     {
       "type": "library",
       "name": "log",
-      "version": "0.4.33",
+      "version": "0.4.35",
       "licenses": [
         {
           "license": {
@@ -3942,7 +3733,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/log@0.4.33",
+      "purl": "pkg:cargo/log@0.4.35",
       "externalReferences": [
         {
           "type": "website",
@@ -3953,7 +3744,7 @@
     {
       "type": "library",
       "name": "mac-notification-sys",
-      "version": "0.6.15",
+      "version": "0.6.16",
       "licenses": [
         {
           "license": {
@@ -3961,7 +3752,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/mac-notification-sys@0.6.15",
+      "purl": "pkg:cargo/mac-notification-sys@0.6.16",
       "externalReferences": [
         {
           "type": "website",
@@ -3972,7 +3763,7 @@
     {
       "type": "library",
       "name": "markup5ever",
-      "version": "0.38.0",
+      "version": "0.40.0",
       "licenses": [
         {
           "license": {
@@ -3980,7 +3771,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/markup5ever@0.38.0",
+      "purl": "pkg:cargo/markup5ever@0.40.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3991,7 +3782,7 @@
     {
       "type": "library",
       "name": "memchr",
-      "version": "2.8.3",
+      "version": "2.8.4",
       "licenses": [
         {
           "license": {
@@ -3999,7 +3790,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/memchr@2.8.3",
+      "purl": "pkg:cargo/memchr@2.8.4",
       "externalReferences": [
         {
           "type": "website",
@@ -4029,7 +3820,7 @@
     {
       "type": "library",
       "name": "mime",
-      "version": "0.3.17",
+      "version": "0.3.18",
       "licenses": [
         {
           "license": {
@@ -4037,7 +3828,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/mime@0.3.17",
+      "purl": "pkg:cargo/mime@0.3.18",
       "externalReferences": [
         {
           "type": "website",
@@ -4066,8 +3857,27 @@
     },
     {
       "type": "library",
+      "name": "miniz_oxide",
+      "version": "0.9.1",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT OR Zlib OR Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/miniz_oxide@0.9.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "mio",
-      "version": "1.2.2",
+      "version": "1.2.4",
       "licenses": [
         {
           "license": {
@@ -4075,7 +3885,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/mio@1.2.2",
+      "purl": "pkg:cargo/mio@1.2.4",
       "externalReferences": [
         {
           "type": "website",
@@ -4086,7 +3896,7 @@
     {
       "type": "library",
       "name": "muda",
-      "version": "0.19.3",
+      "version": "0.22.3",
       "licenses": [
         {
           "license": {
@@ -4094,11 +3904,30 @@
           }
         }
       ],
-      "purl": "pkg:cargo/muda@0.19.3",
+      "purl": "pkg:cargo/muda@0.22.3",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/tauri-apps/muda"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "ndk-context",
+      "version": "0.1.1",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT OR Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/ndk-context@0.1.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rust-windowing/android-ndk-rs"
         }
       ]
     },
@@ -4162,7 +3991,7 @@
     {
       "type": "library",
       "name": "notify-rust",
-      "version": "4.18.0",
+      "version": "4.19.1",
       "licenses": [
         {
           "license": {
@@ -4170,7 +3999,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/notify-rust@4.18.0",
+      "purl": "pkg:cargo/notify-rust@4.19.1",
       "externalReferences": [
         {
           "type": "website",
@@ -4276,7 +4105,7 @@
     {
       "type": "library",
       "name": "num-integer",
-      "version": "0.1.46",
+      "version": "0.1.47",
       "licenses": [
         {
           "license": {
@@ -4284,7 +4113,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/num-integer@0.1.46",
+      "purl": "pkg:cargo/num-integer@0.1.47",
       "externalReferences": [
         {
           "type": "website",
@@ -4732,7 +4561,7 @@
     {
       "type": "library",
       "name": "ordered-stream",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "licenses": [
         {
           "license": {
@@ -4740,18 +4569,18 @@
           }
         }
       ],
-      "purl": "pkg:cargo/ordered-stream@0.2.0",
+      "purl": "pkg:cargo/ordered-stream@0.2.1",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/danieldg/ordered-stream"
+          "url": "https://github.com/z-galaxy/ordered-stream"
         }
       ]
     },
     {
       "type": "library",
       "name": "pango-sys",
-      "version": "0.18.0",
+      "version": "0.22.11",
       "licenses": [
         {
           "license": {
@@ -4759,7 +4588,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/pango-sys@0.18.0",
+      "purl": "pkg:cargo/pango-sys@0.22.11",
       "externalReferences": [
         {
           "type": "website",
@@ -4770,7 +4599,7 @@
     {
       "type": "library",
       "name": "pango",
-      "version": "0.18.3",
+      "version": "0.22.9",
       "licenses": [
         {
           "license": {
@@ -4778,7 +4607,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/pango@0.18.3",
+      "purl": "pkg:cargo/pango@0.22.9",
       "externalReferences": [
         {
           "type": "website",
@@ -4865,7 +4694,7 @@
     {
       "type": "library",
       "name": "phf_codegen",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -4873,7 +4702,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/phf_codegen@0.13.1",
+      "purl": "pkg:cargo/phf_codegen@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -4884,7 +4713,7 @@
     {
       "type": "library",
       "name": "phf_generator",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -4892,7 +4721,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/phf_generator@0.13.1",
+      "purl": "pkg:cargo/phf_generator@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -4903,7 +4732,7 @@
     {
       "type": "library",
       "name": "phf_macros",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -4911,7 +4740,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/phf_macros@0.13.1",
+      "purl": "pkg:cargo/phf_macros@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -4922,7 +4751,7 @@
     {
       "type": "library",
       "name": "phf_shared",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -4930,7 +4759,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/phf_shared@0.13.1",
+      "purl": "pkg:cargo/phf_shared@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -4941,7 +4770,7 @@
     {
       "type": "library",
       "name": "phf",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -4949,7 +4778,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/phf@0.13.1",
+      "purl": "pkg:cargo/phf@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -4960,7 +4789,7 @@
     {
       "type": "library",
       "name": "pin-project-lite",
-      "version": "0.2.17",
+      "version": "0.2.19",
       "licenses": [
         {
           "license": {
@@ -4968,7 +4797,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/pin-project-lite@0.2.17",
+      "purl": "pkg:cargo/pin-project-lite@0.2.19",
       "externalReferences": [
         {
           "type": "website",
@@ -4998,7 +4827,7 @@
     {
       "type": "library",
       "name": "pkg-config",
-      "version": "0.3.33",
+      "version": "0.3.34",
       "licenses": [
         {
           "license": {
@@ -5006,7 +4835,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/pkg-config@0.3.33",
+      "purl": "pkg:cargo/pkg-config@0.3.34",
       "externalReferences": [
         {
           "type": "website",
@@ -5017,7 +4846,7 @@
     {
       "type": "library",
       "name": "plist",
-      "version": "1.10.0",
+      "version": "1.11.0",
       "licenses": [
         {
           "license": {
@@ -5025,30 +4854,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/plist@1.10.0",
+      "purl": "pkg:cargo/plist@1.11.0",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/ebarnard/rust-plist/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "png",
-      "version": "0.17.16",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/png@0.17.16",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/image-rs/image-png"
         }
       ]
     },
@@ -5074,7 +4884,7 @@
     {
       "type": "library",
       "name": "polling",
-      "version": "3.11.0",
+      "version": "3.12.0",
       "licenses": [
         {
           "license": {
@@ -5082,7 +4892,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/polling@3.11.0",
+      "purl": "pkg:cargo/polling@3.12.0",
       "externalReferences": [
         {
           "type": "website",
@@ -5093,7 +4903,7 @@
     {
       "type": "library",
       "name": "potential_utf",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "licenses": [
         {
           "license": {
@@ -5101,7 +4911,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/potential_utf@0.1.5",
+      "purl": "pkg:cargo/potential_utf@0.1.6",
       "externalReferences": [
         {
           "type": "website",
@@ -5112,7 +4922,7 @@
     {
       "type": "library",
       "name": "powerfmt",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "licenses": [
         {
           "license": {
@@ -5120,30 +4930,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/powerfmt@0.2.0",
+      "purl": "pkg:cargo/powerfmt@0.2.1",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/jhpratt/powerfmt"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "ppv-lite86",
-      "version": "0.2.21",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ppv-lite86@0.2.21",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/cryptocorrosion/cryptocorrosion"
         }
       ]
     },
@@ -5169,44 +4960,6 @@
     {
       "type": "library",
       "name": "proc-macro-crate",
-      "version": "1.3.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/proc-macro-crate@1.3.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/bkchr/proc-macro-crate"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "proc-macro-crate",
-      "version": "2.0.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/proc-macro-crate@2.0.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/bkchr/proc-macro-crate"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "proc-macro-crate",
       "version": "3.5.0",
       "licenses": [
         {
@@ -5220,44 +4973,6 @@
         {
           "type": "website",
           "url": "https://github.com/bkchr/proc-macro-crate"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "proc-macro-error-attr",
-      "version": "1.0.4",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/proc-macro-error-attr@1.0.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://gitlab.com/CreepySkeleton/proc-macro-error"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "proc-macro-error",
-      "version": "1.0.4",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/proc-macro-error@1.0.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://gitlab.com/CreepySkeleton/proc-macro-error"
         }
       ]
     },
@@ -5283,7 +4998,7 @@
     {
       "type": "library",
       "name": "quick-xml",
-      "version": "0.41.0",
+      "version": "0.42.0",
       "licenses": [
         {
           "license": {
@@ -5291,7 +5006,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/quick-xml@0.41.0",
+      "purl": "pkg:cargo/quick-xml@0.42.0",
       "externalReferences": [
         {
           "type": "website",
@@ -5358,27 +5073,8 @@
     },
     {
       "type": "library",
-      "name": "rand_chacha",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/rand_chacha@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://rust-random.github.io/book"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "rand_core",
-      "version": "0.9.5",
+      "version": "0.10.1",
       "licenses": [
         {
           "license": {
@@ -5386,7 +5082,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/rand_core@0.9.5",
+      "purl": "pkg:cargo/rand_core@0.10.1",
       "externalReferences": [
         {
           "type": "website",
@@ -5397,7 +5093,7 @@
     {
       "type": "library",
       "name": "rand",
-      "version": "0.9.5",
+      "version": "0.10.5",
       "licenses": [
         {
           "license": {
@@ -5405,7 +5101,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/rand@0.9.5",
+      "purl": "pkg:cargo/rand@0.10.5",
       "externalReferences": [
         {
           "type": "website",
@@ -5454,7 +5150,7 @@
     {
       "type": "library",
       "name": "redox_users",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "licenses": [
         {
           "license": {
@@ -5462,7 +5158,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/redox_users@0.5.2",
+      "purl": "pkg:cargo/redox_users@0.5.3",
       "externalReferences": [
         {
           "type": "website",
@@ -5472,46 +5168,8 @@
     },
     {
       "type": "library",
-      "name": "ref-cast-impl",
-      "version": "1.0.26",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ref-cast-impl@1.0.26",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dtolnay/ref-cast"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "ref-cast",
-      "version": "1.0.26",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/ref-cast@1.0.26",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dtolnay/ref-cast"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "regex-automata",
-      "version": "0.4.16",
+      "version": "0.4.19",
       "licenses": [
         {
           "license": {
@@ -5519,7 +5177,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/regex-automata@0.4.16",
+      "purl": "pkg:cargo/regex-automata@0.4.19",
       "externalReferences": [
         {
           "type": "website",
@@ -5530,7 +5188,7 @@
     {
       "type": "library",
       "name": "regex-syntax",
-      "version": "0.8.11",
+      "version": "0.8.12",
       "licenses": [
         {
           "license": {
@@ -5538,7 +5196,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/regex-syntax@0.8.11",
+      "purl": "pkg:cargo/regex-syntax@0.8.12",
       "externalReferences": [
         {
           "type": "website",
@@ -5568,7 +5226,7 @@
     {
       "type": "library",
       "name": "reqwest",
-      "version": "0.13.4",
+      "version": "0.13.5",
       "licenses": [
         {
           "license": {
@@ -5576,7 +5234,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/reqwest@0.13.4",
+      "purl": "pkg:cargo/reqwest@0.13.5",
       "externalReferences": [
         {
           "type": "website",
@@ -5606,7 +5264,7 @@
     {
       "type": "library",
       "name": "rustc-hash",
-      "version": "2.1.3",
+      "version": "2.1.5",
       "licenses": [
         {
           "license": {
@@ -5614,7 +5272,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/rustc-hash@2.1.3",
+      "purl": "pkg:cargo/rustc-hash@2.1.5",
       "externalReferences": [
         {
           "type": "website",
@@ -5625,7 +5283,7 @@
     {
       "type": "library",
       "name": "rustix",
-      "version": "1.1.4",
+      "version": "1.1.6",
       "licenses": [
         {
           "license": {
@@ -5633,7 +5291,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/rustix@1.1.4",
+      "purl": "pkg:cargo/rustix@1.1.6",
       "externalReferences": [
         {
           "type": "website",
@@ -5719,44 +5377,6 @@
     },
     {
       "type": "library",
-      "name": "schemars",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/schemars@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://graham.cool/schemars/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "schemars",
-      "version": "1.2.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/schemars@1.2.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://graham.cool/schemars/"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "scopeguard",
       "version": "1.2.0",
       "licenses": [
@@ -5777,7 +5397,7 @@
     {
       "type": "library",
       "name": "secret-service",
-      "version": "5.1.0",
+      "version": "5.2.0",
       "licenses": [
         {
           "license": {
@@ -5785,7 +5405,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/secret-service@5.1.0",
+      "purl": "pkg:cargo/secret-service@5.2.0",
       "externalReferences": [
         {
           "type": "website",
@@ -5834,7 +5454,7 @@
     {
       "type": "library",
       "name": "selectors",
-      "version": "0.36.1",
+      "version": "0.41.0",
       "licenses": [
         {
           "license": {
@@ -5842,7 +5462,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/selectors@0.36.1",
+      "purl": "pkg:cargo/selectors@0.41.0",
       "externalReferences": [
         {
           "type": "website",
@@ -5929,7 +5549,7 @@
     {
       "type": "library",
       "name": "serde_json",
-      "version": "1.0.149",
+      "version": "1.0.157",
       "licenses": [
         {
           "license": {
@@ -5937,7 +5557,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/serde_json@1.0.149",
+      "purl": "pkg:cargo/serde_json@1.0.157",
       "externalReferences": [
         {
           "type": "website",
@@ -5967,7 +5587,7 @@
     {
       "type": "library",
       "name": "serde_spanned",
-      "version": "0.6.9",
+      "version": "1.1.3",
       "licenses": [
         {
           "license": {
@@ -5975,26 +5595,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/serde_spanned@0.6.9",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "serde_spanned",
-      "version": "1.1.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/serde_spanned@1.1.1",
+      "purl": "pkg:cargo/serde_spanned@1.1.3",
       "externalReferences": [
         {
           "type": "website",
@@ -6005,7 +5606,7 @@
     {
       "type": "library",
       "name": "serde_with_macros",
-      "version": "3.21.0",
+      "version": "3.25.0",
       "licenses": [
         {
           "license": {
@@ -6013,7 +5614,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/serde_with_macros@3.21.0",
+      "purl": "pkg:cargo/serde_with_macros@3.25.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6024,7 +5625,7 @@
     {
       "type": "library",
       "name": "serde_with",
-      "version": "3.21.0",
+      "version": "3.25.0",
       "licenses": [
         {
           "license": {
@@ -6032,7 +5633,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/serde_with@3.21.0",
+      "purl": "pkg:cargo/serde_with@3.25.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6119,7 +5720,7 @@
     {
       "type": "library",
       "name": "servo_arc",
-      "version": "0.4.3",
+      "version": "0.5.0",
       "licenses": [
         {
           "license": {
@@ -6127,7 +5728,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/servo_arc@0.4.3",
+      "purl": "pkg:cargo/servo_arc@0.5.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6157,7 +5758,7 @@
     {
       "type": "library",
       "name": "sha2",
-      "version": "0.11.0",
+      "version": "0.11.3",
       "licenses": [
         {
           "license": {
@@ -6165,7 +5766,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/sha2@0.11.0",
+      "purl": "pkg:cargo/sha2@0.11.3",
       "externalReferences": [
         {
           "type": "website",
@@ -6195,7 +5796,7 @@
     {
       "type": "library",
       "name": "signal-hook-registry",
-      "version": "1.4.8",
+      "version": "1.4.9",
       "licenses": [
         {
           "license": {
@@ -6203,30 +5804,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/signal-hook-registry@1.4.8",
+      "purl": "pkg:cargo/signal-hook-registry@1.4.9",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/vorner/signal-hook"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "signature",
-      "version": "3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/signature@3.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/RustCrypto/traits"
         }
       ]
     },
@@ -6252,19 +5834,19 @@
     {
       "type": "library",
       "name": "siphasher",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "licenses": [
         {
           "license": {
-            "expression": "MIT/Apache-2.0"
+            "expression": "MIT OR Apache-2.0"
           }
         }
       ],
-      "purl": "pkg:cargo/siphasher@1.0.3",
+      "purl": "pkg:cargo/siphasher@1.0.6",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://docs.rs/siphasher"
+          "url": "https://github.com/jedisct1/rust-siphash"
         }
       ]
     },
@@ -6290,7 +5872,7 @@
     {
       "type": "library",
       "name": "smallvec",
-      "version": "1.15.2",
+      "version": "1.16.7",
       "licenses": [
         {
           "license": {
@@ -6298,11 +5880,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/smallvec@1.15.2",
+      "purl": "pkg:cargo/smallvec@1.16.7",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/servo/rust-smallvec"
+          "url": "https://smallvec.rs"
         }
       ]
     },
@@ -6327,27 +5909,8 @@
     },
     {
       "type": "library",
-      "name": "softbuffer",
-      "version": "0.4.8",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/softbuffer@0.4.8",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rust-windowing/softbuffer"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "soup3-sys",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "licenses": [
         {
           "license": {
@@ -6355,18 +5918,18 @@
           }
         }
       ],
-      "purl": "pkg:cargo/soup3-sys@0.5.0",
+      "purl": "pkg:cargo/soup3-sys@0.9.0",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://gtk-rs.org"
+          "url": "https://world.pages.gitlab.gnome.org/Rust/soup3-rs/"
         }
       ]
     },
     {
       "type": "library",
       "name": "soup3",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "licenses": [
         {
           "license": {
@@ -6374,11 +5937,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/soup3@0.5.0",
+      "purl": "pkg:cargo/soup3@0.9.0",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://gitlab.gnome.org/World/Rust/soup3-rs"
+          "url": "https://world.pages.gitlab.gnome.org/Rust/soup3-rs/"
         }
       ]
     },
@@ -6403,8 +5966,27 @@
     },
     {
       "type": "library",
+      "name": "static_vcruntime",
+      "version": "3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT OR Apache-2.0 OR Zlib"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/static_vcruntime@3.0.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ChrisDenton/static_vcruntime"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "string_cache_codegen",
-      "version": "0.6.1",
+      "version": "0.11.2",
       "licenses": [
         {
           "license": {
@@ -6412,7 +5994,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/string_cache_codegen@0.6.1",
+      "purl": "pkg:cargo/string_cache_codegen@0.11.2",
       "externalReferences": [
         {
           "type": "website",
@@ -6423,7 +6005,7 @@
     {
       "type": "library",
       "name": "string_cache",
-      "version": "0.9.0",
+      "version": "0.11.0",
       "licenses": [
         {
           "license": {
@@ -6431,7 +6013,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/string_cache@0.9.0",
+      "purl": "pkg:cargo/string_cache@0.11.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6460,27 +6042,8 @@
     },
     {
       "type": "library",
-      "name": "subtle",
-      "version": "2.6.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/subtle@2.6.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://dalek.rs/"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "swift-rs",
-      "version": "1.0.7",
+      "version": "1.0.9",
       "licenses": [
         {
           "license": {
@@ -6488,30 +6051,11 @@
           }
         }
       ],
-      "purl": "pkg:cargo/swift-rs@1.0.7",
+      "purl": "pkg:cargo/swift-rs@1.0.9",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/Brendonovich/swift-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "syn",
-      "version": "1.0.109",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/syn@1.0.109",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/dtolnay/syn"
         }
       ]
     },
@@ -6537,7 +6081,7 @@
     {
       "type": "library",
       "name": "syn",
-      "version": "3.0.3",
+      "version": "3.0.10",
       "licenses": [
         {
           "license": {
@@ -6545,7 +6089,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/syn@3.0.3",
+      "purl": "pkg:cargo/syn@3.0.10",
       "externalReferences": [
         {
           "type": "website",
@@ -6556,7 +6100,7 @@
     {
       "type": "library",
       "name": "sync_wrapper",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "licenses": [
         {
           "license": {
@@ -6564,7 +6108,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/sync_wrapper@1.0.2",
+      "purl": "pkg:cargo/sync_wrapper@1.0.3",
       "externalReferences": [
         {
           "type": "website",
@@ -6575,7 +6119,7 @@
     {
       "type": "library",
       "name": "synstructure",
-      "version": "0.13.2",
+      "version": "0.14.0",
       "licenses": [
         {
           "license": {
@@ -6583,7 +6127,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/synstructure@0.13.2",
+      "purl": "pkg:cargo/synstructure@0.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6594,7 +6138,7 @@
     {
       "type": "library",
       "name": "system-deps",
-      "version": "6.2.2",
+      "version": "7.0.8",
       "licenses": [
         {
           "license": {
@@ -6602,7 +6146,26 @@
           }
         }
       ],
-      "purl": "pkg:cargo/system-deps@6.2.2",
+      "purl": "pkg:cargo/system-deps@7.0.8",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/gdesmott/system-deps"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "system-deps",
+      "version": "9.0.1",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT OR Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/system-deps@9.0.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6613,7 +6176,7 @@
     {
       "type": "library",
       "name": "tao-macros",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "licenses": [
         {
           "license": {
@@ -6621,7 +6184,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tao-macros@0.1.3",
+      "purl": "pkg:cargo/tao-macros@0.1.4",
       "externalReferences": [
         {
           "type": "website",
@@ -6632,7 +6195,7 @@
     {
       "type": "library",
       "name": "tao",
-      "version": "0.35.3",
+      "version": "0.38.0",
       "licenses": [
         {
           "license": {
@@ -6640,7 +6203,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tao@0.35.3",
+      "purl": "pkg:cargo/tao@0.38.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6651,7 +6214,7 @@
     {
       "type": "library",
       "name": "target-lexicon",
-      "version": "0.12.16",
+      "version": "0.13.5",
       "licenses": [
         {
           "license": {
@@ -6659,7 +6222,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/target-lexicon@0.12.16",
+      "purl": "pkg:cargo/target-lexicon@0.13.5",
       "externalReferences": [
         {
           "type": "website",
@@ -6670,7 +6233,7 @@
     {
       "type": "library",
       "name": "tauri-build",
-      "version": "2.6.3",
+      "version": "2.8.1",
       "licenses": [
         {
           "license": {
@@ -6678,7 +6241,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-build@2.6.3",
+      "purl": "pkg:cargo/tauri-build@2.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6689,7 +6252,7 @@
     {
       "type": "library",
       "name": "tauri-codegen",
-      "version": "2.6.3",
+      "version": "2.8.1",
       "licenses": [
         {
           "license": {
@@ -6697,7 +6260,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-codegen@2.6.3",
+      "purl": "pkg:cargo/tauri-codegen@2.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6708,7 +6271,7 @@
     {
       "type": "library",
       "name": "tauri-macros",
-      "version": "2.6.3",
+      "version": "2.8.1",
       "licenses": [
         {
           "license": {
@@ -6716,7 +6279,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-macros@2.6.3",
+      "purl": "pkg:cargo/tauri-macros@2.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6727,7 +6290,7 @@
     {
       "type": "library",
       "name": "tauri-plugin-notification",
-      "version": "2.3.3",
+      "version": "2.8.1",
       "licenses": [
         {
           "license": {
@@ -6735,7 +6298,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-plugin-notification@2.3.3",
+      "purl": "pkg:cargo/tauri-plugin-notification@2.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6746,7 +6309,7 @@
     {
       "type": "library",
       "name": "tauri-plugin",
-      "version": "2.6.3",
+      "version": "2.8.1",
       "licenses": [
         {
           "license": {
@@ -6754,7 +6317,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-plugin@2.6.3",
+      "purl": "pkg:cargo/tauri-plugin@2.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6765,7 +6328,7 @@
     {
       "type": "library",
       "name": "tauri-runtime-wry",
-      "version": "2.11.4",
+      "version": "2.14.0",
       "licenses": [
         {
           "license": {
@@ -6773,7 +6336,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-runtime-wry@2.11.4",
+      "purl": "pkg:cargo/tauri-runtime-wry@2.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6784,7 +6347,7 @@
     {
       "type": "library",
       "name": "tauri-runtime",
-      "version": "2.11.3",
+      "version": "2.13.1",
       "licenses": [
         {
           "license": {
@@ -6792,7 +6355,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-runtime@2.11.3",
+      "purl": "pkg:cargo/tauri-runtime@2.13.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6803,7 +6366,7 @@
     {
       "type": "library",
       "name": "tauri-utils",
-      "version": "2.9.3",
+      "version": "2.11.1",
       "licenses": [
         {
           "license": {
@@ -6811,7 +6374,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-utils@2.9.3",
+      "purl": "pkg:cargo/tauri-utils@2.11.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6822,7 +6385,7 @@
     {
       "type": "library",
       "name": "tauri-winres",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "licenses": [
         {
           "license": {
@@ -6830,7 +6393,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-winres@0.3.6",
+      "purl": "pkg:cargo/tauri-winres@0.3.7",
       "externalReferences": [
         {
           "type": "website",
@@ -6841,7 +6404,7 @@
     {
       "type": "library",
       "name": "tauri-winrt-notification",
-      "version": "0.7.3",
+      "version": "0.8.1",
       "licenses": [
         {
           "license": {
@@ -6849,7 +6412,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri-winrt-notification@0.7.3",
+      "purl": "pkg:cargo/tauri-winrt-notification@0.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6860,7 +6423,7 @@
     {
       "type": "library",
       "name": "tauri",
-      "version": "2.11.5",
+      "version": "2.13.1",
       "licenses": [
         {
           "license": {
@@ -6868,7 +6431,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tauri@2.11.5",
+      "purl": "pkg:cargo/tauri@2.13.1",
       "externalReferences": [
         {
           "type": "website",
@@ -6936,7 +6499,7 @@
     {
       "type": "library",
       "name": "thiserror-impl",
-      "version": "2.0.19",
+      "version": "2.0.24",
       "licenses": [
         {
           "license": {
@@ -6944,7 +6507,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/thiserror-impl@2.0.19",
+      "purl": "pkg:cargo/thiserror-impl@2.0.24",
       "externalReferences": [
         {
           "type": "website",
@@ -6974,7 +6537,7 @@
     {
       "type": "library",
       "name": "thiserror",
-      "version": "2.0.19",
+      "version": "2.0.24",
       "licenses": [
         {
           "license": {
@@ -6982,7 +6545,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/thiserror@2.0.19",
+      "purl": "pkg:cargo/thiserror@2.0.24",
       "externalReferences": [
         {
           "type": "website",
@@ -7031,7 +6594,7 @@
     {
       "type": "library",
       "name": "time",
-      "version": "0.3.54",
+      "version": "0.3.55",
       "licenses": [
         {
           "license": {
@@ -7039,7 +6602,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/time@0.3.54",
+      "purl": "pkg:cargo/time@0.3.55",
       "externalReferences": [
         {
           "type": "website",
@@ -7050,7 +6613,7 @@
     {
       "type": "library",
       "name": "tinystr",
-      "version": "0.8.3",
+      "version": "0.8.5",
       "licenses": [
         {
           "license": {
@@ -7058,7 +6621,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tinystr@0.8.3",
+      "purl": "pkg:cargo/tinystr@0.8.5",
       "externalReferences": [
         {
           "type": "website",
@@ -7068,46 +6631,8 @@
     },
     {
       "type": "library",
-      "name": "tinyvec_macros",
-      "version": "0.1.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0 OR Zlib"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/tinyvec_macros@0.1.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/Soveu/tinyvec_macros"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "tinyvec",
-      "version": "1.12.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Zlib OR Apache-2.0 OR MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/tinyvec@1.12.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/Lokathor/tinyvec"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "tokio-util",
-      "version": "0.7.19",
+      "version": "0.7.20",
       "licenses": [
         {
           "license": {
@@ -7115,7 +6640,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tokio-util@0.7.19",
+      "purl": "pkg:cargo/tokio-util@0.7.20",
       "externalReferences": [
         {
           "type": "website",
@@ -7126,7 +6651,7 @@
     {
       "type": "library",
       "name": "tokio",
-      "version": "1.53.1",
+      "version": "1.54.2",
       "licenses": [
         {
           "license": {
@@ -7134,7 +6659,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tokio@1.53.1",
+      "purl": "pkg:cargo/tokio@1.54.2",
       "externalReferences": [
         {
           "type": "website",
@@ -7145,7 +6670,7 @@
     {
       "type": "library",
       "name": "toml_datetime",
-      "version": "0.6.3",
+      "version": "1.1.3+spec-1.1.0",
       "licenses": [
         {
           "license": {
@@ -7153,45 +6678,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/toml_datetime@0.6.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml_datetime",
-      "version": "0.7.5+spec-1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/toml_datetime@0.7.5+spec-1.1.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml_datetime",
-      "version": "1.1.1+spec-1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/toml_datetime@1.1.1+spec-1.1.0",
+      "purl": "pkg:cargo/toml_datetime@1.1.3+spec-1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7202,7 +6689,7 @@
     {
       "type": "library",
       "name": "toml_edit",
-      "version": "0.19.15",
+      "version": "0.25.22+spec-1.1.0",
       "licenses": [
         {
           "license": {
@@ -7210,45 +6697,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/toml_edit@0.19.15",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml_edit",
-      "version": "0.20.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/toml_edit@0.20.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml_edit",
-      "version": "0.25.13+spec-1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/toml_edit@0.25.13+spec-1.1.0",
+      "purl": "pkg:cargo/toml_edit@0.25.22+spec-1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7259,7 +6708,7 @@
     {
       "type": "library",
       "name": "toml_parser",
-      "version": "1.1.2+spec-1.1.0",
+      "version": "1.1.7+spec-1.1.0",
       "licenses": [
         {
           "license": {
@@ -7267,7 +6716,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/toml_parser@1.1.2+spec-1.1.0",
+      "purl": "pkg:cargo/toml_parser@1.1.7+spec-1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7278,7 +6727,7 @@
     {
       "type": "library",
       "name": "toml_writer",
-      "version": "1.1.2+spec-1.1.0",
+      "version": "1.2.0+spec-1.1.0",
       "licenses": [
         {
           "license": {
@@ -7286,7 +6735,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/toml_writer@1.1.2+spec-1.1.0",
+      "purl": "pkg:cargo/toml_writer@1.2.0+spec-1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7297,7 +6746,7 @@
     {
       "type": "library",
       "name": "toml",
-      "version": "0.8.2",
+      "version": "1.2.3+spec-1.1.0",
       "licenses": [
         {
           "license": {
@@ -7305,45 +6754,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/toml@0.8.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml",
-      "version": "0.9.12+spec-1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/toml@0.9.12+spec-1.1.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml",
-      "version": "1.1.3+spec-1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/toml@1.1.3+spec-1.1.0",
+      "purl": "pkg:cargo/toml@1.2.3+spec-1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7430,7 +6841,7 @@
     {
       "type": "library",
       "name": "tracing-attributes",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "licenses": [
         {
           "license": {
@@ -7438,7 +6849,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tracing-attributes@0.1.31",
+      "purl": "pkg:cargo/tracing-attributes@0.1.32",
       "externalReferences": [
         {
           "type": "website",
@@ -7449,7 +6860,7 @@
     {
       "type": "library",
       "name": "tracing-core",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "licenses": [
         {
           "license": {
@@ -7457,7 +6868,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tracing-core@0.1.36",
+      "purl": "pkg:cargo/tracing-core@0.1.37",
       "externalReferences": [
         {
           "type": "website",
@@ -7468,7 +6879,7 @@
     {
       "type": "library",
       "name": "tracing",
-      "version": "0.1.44",
+      "version": "0.1.45",
       "licenses": [
         {
           "license": {
@@ -7476,7 +6887,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tracing@0.1.44",
+      "purl": "pkg:cargo/tracing@0.1.45",
       "externalReferences": [
         {
           "type": "website",
@@ -7487,7 +6898,7 @@
     {
       "type": "library",
       "name": "tray-icon",
-      "version": "0.24.1",
+      "version": "0.27.0",
       "licenses": [
         {
           "license": {
@@ -7495,7 +6906,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/tray-icon@0.24.1",
+      "purl": "pkg:cargo/tray-icon@0.27.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7581,103 +6992,8 @@
     },
     {
       "type": "library",
-      "name": "unic-char-property",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/unic-char-property@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-char-range",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/unic-char-range@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-common",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/unic-common@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-ucd-ident",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/unic-ucd-ident@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-ucd-version",
-      "version": "0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/unic-ucd-version@0.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "unicode-ident",
-      "version": "1.0.24",
+      "version": "1.0.27",
       "licenses": [
         {
           "license": {
@@ -7685,7 +7001,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/unicode-ident@1.0.24",
+      "purl": "pkg:cargo/unicode-ident@1.0.27",
       "externalReferences": [
         {
           "type": "website",
@@ -7696,7 +7012,7 @@
     {
       "type": "library",
       "name": "unicode-segmentation",
-      "version": "1.13.3",
+      "version": "1.14.0",
       "licenses": [
         {
           "license": {
@@ -7704,7 +7020,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/unicode-segmentation@1.13.3",
+      "purl": "pkg:cargo/unicode-segmentation@1.14.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7715,7 +7031,7 @@
     {
       "type": "library",
       "name": "url",
-      "version": "2.5.8",
+      "version": "2.5.9",
       "licenses": [
         {
           "license": {
@@ -7723,7 +7039,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/url@2.5.8",
+      "purl": "pkg:cargo/url@2.5.9",
       "externalReferences": [
         {
           "type": "website",
@@ -7734,7 +7050,7 @@
     {
       "type": "library",
       "name": "urlpattern",
-      "version": "0.3.0",
+      "version": "0.6.0",
       "licenses": [
         {
           "license": {
@@ -7742,7 +7058,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/urlpattern@0.3.0",
+      "purl": "pkg:cargo/urlpattern@0.6.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7752,8 +7068,8 @@
     },
     {
       "type": "library",
-      "name": "utf8_iter",
-      "version": "1.0.4",
+      "name": "utf_types",
+      "version": "1.0.0",
       "licenses": [
         {
           "license": {
@@ -7761,7 +7077,26 @@
           }
         }
       ],
-      "purl": "pkg:cargo/utf8_iter@1.0.4",
+      "purl": "pkg:cargo/utf_types@1.0.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://docs.rs/utf_types/"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "utf8_iter",
+      "version": "1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "Apache-2.0 OR MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/utf8_iter@1.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -7810,7 +7145,7 @@
     {
       "type": "library",
       "name": "version-compare",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "licenses": [
         {
           "license": {
@@ -7818,7 +7153,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/version-compare@0.2.1",
+      "purl": "pkg:cargo/version-compare@0.2.2",
       "externalReferences": [
         {
           "type": "website",
@@ -7867,7 +7202,7 @@
     {
       "type": "library",
       "name": "walkdir",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "licenses": [
         {
           "license": {
@@ -7875,7 +7210,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/walkdir@2.5.0",
+      "purl": "pkg:cargo/walkdir@2.5.1",
       "externalReferences": [
         {
           "type": "website",
@@ -7886,7 +7221,7 @@
     {
       "type": "library",
       "name": "want",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "licenses": [
         {
           "license": {
@@ -7894,7 +7229,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/want@0.3.1",
+      "purl": "pkg:cargo/want@0.3.2",
       "externalReferences": [
         {
           "type": "website",
@@ -7943,7 +7278,7 @@
     {
       "type": "library",
       "name": "wasm-bindgen-futures",
-      "version": "0.4.76",
+      "version": "0.4.81",
       "licenses": [
         {
           "license": {
@@ -7951,7 +7286,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/wasm-bindgen-futures@0.4.76",
+      "purl": "pkg:cargo/wasm-bindgen-futures@0.4.81",
       "externalReferences": [
         {
           "type": "website",
@@ -7962,7 +7297,7 @@
     {
       "type": "library",
       "name": "wasm-bindgen-macro-support",
-      "version": "0.2.126",
+      "version": "0.2.131",
       "licenses": [
         {
           "license": {
@@ -7970,7 +7305,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.126",
+      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.131",
       "externalReferences": [
         {
           "type": "website",
@@ -7981,7 +7316,7 @@
     {
       "type": "library",
       "name": "wasm-bindgen-macro",
-      "version": "0.2.126",
+      "version": "0.2.131",
       "licenses": [
         {
           "license": {
@@ -7989,7 +7324,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.126",
+      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.131",
       "externalReferences": [
         {
           "type": "website",
@@ -8000,7 +7335,7 @@
     {
       "type": "library",
       "name": "wasm-bindgen-shared",
-      "version": "0.2.126",
+      "version": "0.2.131",
       "licenses": [
         {
           "license": {
@@ -8008,7 +7343,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.126",
+      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.131",
       "externalReferences": [
         {
           "type": "website",
@@ -8019,7 +7354,7 @@
     {
       "type": "library",
       "name": "wasm-bindgen",
-      "version": "0.2.126",
+      "version": "0.2.131",
       "licenses": [
         {
           "license": {
@@ -8027,7 +7362,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/wasm-bindgen@0.2.126",
+      "purl": "pkg:cargo/wasm-bindgen@0.2.131",
       "externalReferences": [
         {
           "type": "website",
@@ -8057,7 +7392,7 @@
     {
       "type": "library",
       "name": "web_atoms",
-      "version": "0.2.5",
+      "version": "0.3.0",
       "licenses": [
         {
           "license": {
@@ -8065,7 +7400,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/web_atoms@0.2.5",
+      "purl": "pkg:cargo/web_atoms@0.3.0",
       "externalReferences": [
         {
           "type": "website",
@@ -8076,7 +7411,7 @@
     {
       "type": "library",
       "name": "web-sys",
-      "version": "0.3.103",
+      "version": "0.3.108",
       "licenses": [
         {
           "license": {
@@ -8084,7 +7419,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/web-sys@0.3.103",
+      "purl": "pkg:cargo/web-sys@0.3.108",
       "externalReferences": [
         {
           "type": "website",
@@ -8094,8 +7429,27 @@
     },
     {
       "type": "library",
+      "name": "web-time",
+      "version": "1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT OR Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/web-time@1.1.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/daxpedda/web-time"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "webkit2gtk-sys",
-      "version": "2.0.2",
+      "version": "3.1.0",
       "licenses": [
         {
           "license": {
@@ -8103,7 +7457,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/webkit2gtk-sys@2.0.2",
+      "purl": "pkg:cargo/webkit2gtk-sys@3.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -8114,7 +7468,7 @@
     {
       "type": "library",
       "name": "webkit2gtk",
-      "version": "2.0.2",
+      "version": "3.1.0",
       "licenses": [
         {
           "license": {
@@ -8122,7 +7476,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/webkit2gtk@2.0.2",
+      "purl": "pkg:cargo/webkit2gtk@3.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -8152,7 +7506,7 @@
     {
       "type": "library",
       "name": "webview2-com-sys",
-      "version": "0.38.2",
+      "version": "0.39.1",
       "licenses": [
         {
           "license": {
@@ -8160,7 +7514,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/webview2-com-sys@0.38.2",
+      "purl": "pkg:cargo/webview2-com-sys@0.39.1",
       "externalReferences": [
         {
           "type": "website",
@@ -8171,7 +7525,7 @@
     {
       "type": "library",
       "name": "webview2-com",
-      "version": "0.38.2",
+      "version": "0.39.1",
       "licenses": [
         {
           "license": {
@@ -8179,7 +7533,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/webview2-com@0.38.2",
+      "purl": "pkg:cargo/webview2-com@0.39.1",
       "externalReferences": [
         {
           "type": "website",
@@ -8266,7 +7620,7 @@
     {
       "type": "library",
       "name": "window-vibrancy",
-      "version": "0.6.0",
+      "version": "0.8.1",
       "licenses": [
         {
           "license": {
@@ -8274,7 +7628,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/window-vibrancy@0.6.0",
+      "purl": "pkg:cargo/window-vibrancy@0.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -8303,25 +7657,6 @@
     },
     {
       "type": "library",
-      "name": "windows_aarch64_gnullvm",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_aarch64_gnullvm@0.52.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "windows_aarch64_msvc",
       "version": "0.42.2",
       "licenses": [
@@ -8332,25 +7667,6 @@
         }
       ],
       "purl": "pkg:cargo/windows_aarch64_msvc@0.42.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows_aarch64_msvc",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_aarch64_msvc@0.52.6",
       "externalReferences": [
         {
           "type": "website",
@@ -8379,44 +7695,6 @@
     },
     {
       "type": "library",
-      "name": "windows_i686_gnu",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_i686_gnu@0.52.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows_i686_gnullvm",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_i686_gnullvm@0.52.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "windows_i686_msvc",
       "version": "0.42.2",
       "licenses": [
@@ -8427,25 +7705,6 @@
         }
       ],
       "purl": "pkg:cargo/windows_i686_msvc@0.42.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows_i686_msvc",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_i686_msvc@0.52.6",
       "externalReferences": [
         {
           "type": "website",
@@ -8474,25 +7733,6 @@
     },
     {
       "type": "library",
-      "name": "windows_x86_64_gnu",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_x86_64_gnu@0.52.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "windows_x86_64_gnullvm",
       "version": "0.42.2",
       "licenses": [
@@ -8503,25 +7743,6 @@
         }
       ],
       "purl": "pkg:cargo/windows_x86_64_gnullvm@0.42.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows_x86_64_gnullvm",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_x86_64_gnullvm@0.52.6",
       "externalReferences": [
         {
           "type": "website",
@@ -8550,27 +7771,8 @@
     },
     {
       "type": "library",
-      "name": "windows_x86_64_msvc",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows_x86_64_msvc@0.52.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "windows-collections",
-      "version": "0.2.0",
+      "version": "0.3.2",
       "licenses": [
         {
           "license": {
@@ -8578,26 +7780,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-collections@0.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows-core",
-      "version": "0.61.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows-core@0.61.2",
+      "purl": "pkg:cargo/windows-collections@0.3.2",
       "externalReferences": [
         {
           "type": "website",
@@ -8627,7 +7810,7 @@
     {
       "type": "library",
       "name": "windows-future",
-      "version": "0.2.1",
+      "version": "0.3.2",
       "licenses": [
         {
           "license": {
@@ -8635,7 +7818,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-future@0.2.1",
+      "purl": "pkg:cargo/windows-future@0.3.2",
       "externalReferences": [
         {
           "type": "website",
@@ -8684,7 +7867,7 @@
     {
       "type": "library",
       "name": "windows-link",
-      "version": "0.1.3",
+      "version": "0.101.0",
       "licenses": [
         {
           "license": {
@@ -8692,7 +7875,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-link@0.1.3",
+      "purl": "pkg:cargo/windows-link@0.101.0",
       "externalReferences": [
         {
           "type": "website",
@@ -8741,7 +7924,7 @@
     {
       "type": "library",
       "name": "windows-numerics",
-      "version": "0.2.0",
+      "version": "0.3.1",
       "licenses": [
         {
           "license": {
@@ -8749,26 +7932,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-numerics@0.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows-result",
-      "version": "0.3.4",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows-result@0.3.4",
+      "purl": "pkg:cargo/windows-numerics@0.3.1",
       "externalReferences": [
         {
           "type": "website",
@@ -8798,25 +7962,6 @@
     {
       "type": "library",
       "name": "windows-strings",
-      "version": "0.4.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows-strings@0.4.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows-strings",
       "version": "0.5.1",
       "licenses": [
         {
@@ -8836,7 +7981,7 @@
     {
       "type": "library",
       "name": "windows-sys",
-      "version": "0.45.0",
+      "version": "0.101.0",
       "licenses": [
         {
           "license": {
@@ -8844,7 +7989,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-sys@0.45.0",
+      "purl": "pkg:cargo/windows-sys@0.101.0",
       "externalReferences": [
         {
           "type": "website",
@@ -8855,7 +8000,7 @@
     {
       "type": "library",
       "name": "windows-sys",
-      "version": "0.59.0",
+      "version": "0.45.0",
       "licenses": [
         {
           "license": {
@@ -8863,7 +8008,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-sys@0.59.0",
+      "purl": "pkg:cargo/windows-sys@0.45.0",
       "externalReferences": [
         {
           "type": "website",
@@ -8911,27 +8056,8 @@
     },
     {
       "type": "library",
-      "name": "windows-targets",
-      "version": "0.52.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT OR Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/windows-targets@0.52.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "windows-threading",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "licenses": [
         {
           "license": {
@@ -8939,7 +8065,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows-threading@0.1.0",
+      "purl": "pkg:cargo/windows-threading@0.2.1",
       "externalReferences": [
         {
           "type": "website",
@@ -8969,7 +8095,7 @@
     {
       "type": "library",
       "name": "windows",
-      "version": "0.61.3",
+      "version": "0.62.2",
       "licenses": [
         {
           "license": {
@@ -8977,7 +8103,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/windows@0.61.3",
+      "purl": "pkg:cargo/windows@0.62.2",
       "externalReferences": [
         {
           "type": "website",
@@ -8988,7 +8114,7 @@
     {
       "type": "library",
       "name": "winnow",
-      "version": "0.5.40",
+      "version": "1.0.5",
       "licenses": [
         {
           "license": {
@@ -8996,45 +8122,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/winnow@0.5.40",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/winnow-rs/winnow"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "winnow",
-      "version": "0.7.15",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/winnow@0.7.15",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/winnow-rs/winnow"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "winnow",
-      "version": "1.0.4",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:cargo/winnow@1.0.4",
+      "purl": "pkg:cargo/winnow@1.0.5",
       "externalReferences": [
         {
           "type": "website",
@@ -9045,7 +8133,7 @@
     {
       "type": "library",
       "name": "winreg",
-      "version": "0.55.0",
+      "version": "0.56.0",
       "licenses": [
         {
           "license": {
@@ -9053,7 +8141,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/winreg@0.55.0",
+      "purl": "pkg:cargo/winreg@0.56.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9083,7 +8171,7 @@
     {
       "type": "library",
       "name": "writeable",
-      "version": "0.6.3",
+      "version": "0.6.4",
       "licenses": [
         {
           "license": {
@@ -9091,7 +8179,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/writeable@0.6.3",
+      "purl": "pkg:cargo/writeable@0.6.4",
       "externalReferences": [
         {
           "type": "website",
@@ -9102,7 +8190,7 @@
     {
       "type": "library",
       "name": "wry",
-      "version": "0.55.1",
+      "version": "0.58.2",
       "licenses": [
         {
           "license": {
@@ -9110,7 +8198,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/wry@0.55.1",
+      "purl": "pkg:cargo/wry@0.58.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9159,7 +8247,7 @@
     {
       "type": "library",
       "name": "yoke-derive",
-      "version": "0.8.2",
+      "version": "0.8.4",
       "licenses": [
         {
           "license": {
@@ -9167,7 +8255,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/yoke-derive@0.8.2",
+      "purl": "pkg:cargo/yoke-derive@0.8.4",
       "externalReferences": [
         {
           "type": "website",
@@ -9178,7 +8266,7 @@
     {
       "type": "library",
       "name": "yoke",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "licenses": [
         {
           "license": {
@@ -9186,7 +8274,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/yoke@0.8.3",
+      "purl": "pkg:cargo/yoke@0.8.4",
       "externalReferences": [
         {
           "type": "website",
@@ -9197,7 +8285,7 @@
     {
       "type": "library",
       "name": "zbus_macros",
-      "version": "5.18.0",
+      "version": "5.19.0",
       "licenses": [
         {
           "license": {
@@ -9205,7 +8293,26 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zbus_macros@5.18.0",
+      "purl": "pkg:cargo/zbus_macros@5.19.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/z-galaxy/zbus/"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zbus_macros",
+      "version": "6.8.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/zbus_macros@6.8.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9216,7 +8323,7 @@
     {
       "type": "library",
       "name": "zbus_names",
-      "version": "4.3.4",
+      "version": "4.3.5",
       "licenses": [
         {
           "license": {
@@ -9224,7 +8331,26 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zbus_names@4.3.4",
+      "purl": "pkg:cargo/zbus_names@4.3.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/z-galaxy/zbus/"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zbus_utils",
+      "version": "6.2.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/zbus_utils@6.2.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9235,7 +8361,7 @@
     {
       "type": "library",
       "name": "zbus-secret-service-keyring-store",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "licenses": [
         {
           "license": {
@@ -9243,7 +8369,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zbus-secret-service-keyring-store@1.0.0",
+      "purl": "pkg:cargo/zbus-secret-service-keyring-store@1.0.1",
       "externalReferences": [
         {
           "type": "website",
@@ -9254,7 +8380,7 @@
     {
       "type": "library",
       "name": "zbus",
-      "version": "5.18.0",
+      "version": "5.19.0",
       "licenses": [
         {
           "license": {
@@ -9262,7 +8388,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zbus@5.18.0",
+      "purl": "pkg:cargo/zbus@5.19.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9272,46 +8398,46 @@
     },
     {
       "type": "library",
-      "name": "zerocopy-derive",
-      "version": "0.8.55",
+      "name": "zbus",
+      "version": "6.6.0",
       "licenses": [
         {
           "license": {
-            "expression": "BSD-2-Clause OR Apache-2.0 OR MIT"
+            "expression": "MIT"
           }
         }
       ],
-      "purl": "pkg:cargo/zerocopy-derive@0.8.55",
+      "purl": "pkg:cargo/zbus@6.6.0",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/google/zerocopy"
+          "url": "https://github.com/z-galaxy/zbus/"
         }
       ]
     },
     {
       "type": "library",
-      "name": "zerocopy",
-      "version": "0.8.55",
+      "name": "zcheapstr",
+      "version": "1.4.0",
       "licenses": [
         {
           "license": {
-            "expression": "BSD-2-Clause OR Apache-2.0 OR MIT"
+            "expression": "MIT"
           }
         }
       ],
-      "purl": "pkg:cargo/zerocopy@0.8.55",
+      "purl": "pkg:cargo/zcheapstr@1.4.0",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/google/zerocopy"
+          "url": "https://github.com/z-galaxy/zcheapstr/"
         }
       ]
     },
     {
       "type": "library",
       "name": "zerofrom-derive",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "licenses": [
         {
           "license": {
@@ -9319,7 +8445,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zerofrom-derive@0.1.7",
+      "purl": "pkg:cargo/zerofrom-derive@0.1.8",
       "externalReferences": [
         {
           "type": "website",
@@ -9368,7 +8494,7 @@
     {
       "type": "library",
       "name": "zerotrie",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "licenses": [
         {
           "license": {
@@ -9376,7 +8502,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zerotrie@0.2.4",
+      "purl": "pkg:cargo/zerotrie@0.2.5",
       "externalReferences": [
         {
           "type": "website",
@@ -9387,7 +8513,7 @@
     {
       "type": "library",
       "name": "zerovec-derive",
-      "version": "0.11.3",
+      "version": "0.11.7",
       "licenses": [
         {
           "license": {
@@ -9395,7 +8521,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zerovec-derive@0.11.3",
+      "purl": "pkg:cargo/zerovec-derive@0.11.7",
       "externalReferences": [
         {
           "type": "website",
@@ -9406,7 +8532,7 @@
     {
       "type": "library",
       "name": "zerovec",
-      "version": "0.11.6",
+      "version": "0.11.9",
       "licenses": [
         {
           "license": {
@@ -9414,11 +8540,30 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zerovec@0.11.6",
+      "purl": "pkg:cargo/zerovec@0.11.9",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/unicode-org/icu4x"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zlib-rs",
+      "version": "0.6.10",
+      "licenses": [
+        {
+          "license": {
+            "expression": "Zlib"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/zlib-rs@0.6.10",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/trifectatechfoundation/zlib-rs"
         }
       ]
     },
@@ -9443,8 +8588,8 @@
     },
     {
       "type": "library",
-      "name": "zvariant_derive",
-      "version": "5.13.1",
+      "name": "zruntime",
+      "version": "0.2.4",
       "licenses": [
         {
           "license": {
@@ -9452,7 +8597,26 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zvariant_derive@5.13.1",
+      "purl": "pkg:cargo/zruntime@0.2.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/z-galaxy/zruntime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zvariant_derive",
+      "version": "5.15.1",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:cargo/zvariant_derive@5.15.1",
       "externalReferences": [
         {
           "type": "website",
@@ -9463,7 +8627,7 @@
     {
       "type": "library",
       "name": "zvariant_utils",
-      "version": "3.5.0",
+      "version": "4.2.0",
       "licenses": [
         {
           "license": {
@@ -9471,7 +8635,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zvariant_utils@3.5.0",
+      "purl": "pkg:cargo/zvariant_utils@4.2.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9482,7 +8646,7 @@
     {
       "type": "library",
       "name": "zvariant",
-      "version": "5.13.1",
+      "version": "5.15.1",
       "licenses": [
         {
           "license": {
@@ -9490,7 +8654,7 @@
           }
         }
       ],
-      "purl": "pkg:cargo/zvariant@5.13.1",
+      "purl": "pkg:cargo/zvariant@5.15.1",
       "externalReferences": [
         {
           "type": "website",
@@ -9501,7 +8665,7 @@
     {
       "type": "library",
       "name": "@anthropic-ai/sdk",
-      "version": "0.91.1",
+      "version": "0.129.0",
       "licenses": [
         {
           "license": {
@@ -9509,7 +8673,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40anthropic-ai%2Fsdk@0.91.1",
+      "purl": "pkg:npm/%40anthropic-ai%2Fsdk@0.129.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9519,84 +8683,8 @@
     },
     {
       "type": "library",
-      "name": "@aws-crypto/sha256-browser",
-      "version": "5.2.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40aws-crypto%2Fsha256-browser@5.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/aws/aws-sdk-js-crypto-helpers/tree/master/packages/sha256-browser"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@aws-crypto/sha256-js",
-      "version": "5.2.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40aws-crypto%2Fsha256-js@5.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/aws/aws-sdk-js-crypto-helpers/tree/master/packages/sha256-js"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@aws-crypto/supports-web-crypto",
-      "version": "5.2.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40aws-crypto%2Fsupports-web-crypto@5.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/aws/aws-sdk-js-crypto-helpers/tree/master/packages/supports-web-crypto"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@aws-crypto/util",
-      "version": "5.2.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40aws-crypto%2Futil@5.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/aws/aws-sdk-js-crypto-helpers/tree/master/packages/util"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "@aws-sdk/client-bedrock-runtime",
-      "version": "3.1048.0",
+      "version": "3.1127.0",
       "licenses": [
         {
           "license": {
@@ -9604,7 +8692,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fclient-bedrock-runtime@3.1048.0",
+      "purl": "pkg:npm/%40aws-sdk%2Fclient-bedrock-runtime@3.1127.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9615,7 +8703,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/core",
-      "version": "3.977.1",
+      "version": "3.982.2",
       "licenses": [
         {
           "license": {
@@ -9623,7 +8711,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcore@3.977.1",
+      "purl": "pkg:npm/%40aws-sdk%2Fcore@3.982.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9634,7 +8722,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-env",
-      "version": "3.972.61",
+      "version": "3.972.91",
       "licenses": [
         {
           "license": {
@@ -9642,7 +8730,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-env@3.972.61",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-env@3.972.91",
       "externalReferences": [
         {
           "type": "website",
@@ -9653,7 +8741,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-http",
-      "version": "3.972.63",
+      "version": "3.973.2",
       "licenses": [
         {
           "license": {
@@ -9661,7 +8749,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-http@3.972.63",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-http@3.973.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9672,7 +8760,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-ini",
-      "version": "3.973.6",
+      "version": "3.974.2",
       "licenses": [
         {
           "license": {
@@ -9680,7 +8768,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-ini@3.973.6",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-ini@3.974.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9691,7 +8779,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-login",
-      "version": "3.972.68",
+      "version": "3.973.2",
       "licenses": [
         {
           "license": {
@@ -9699,7 +8787,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-login@3.972.68",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-login@3.973.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9710,7 +8798,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-node",
-      "version": "3.972.72",
+      "version": "3.972.82",
       "licenses": [
         {
           "license": {
@@ -9718,7 +8806,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-node@3.972.72",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-node@3.972.82",
       "externalReferences": [
         {
           "type": "website",
@@ -9729,7 +8817,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-process",
-      "version": "3.972.61",
+      "version": "3.972.91",
       "licenses": [
         {
           "license": {
@@ -9737,7 +8825,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-process@3.972.61",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-process@3.972.91",
       "externalReferences": [
         {
           "type": "website",
@@ -9748,7 +8836,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-sso",
-      "version": "3.973.5",
+      "version": "3.974.2",
       "licenses": [
         {
           "license": {
@@ -9756,7 +8844,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-sso@3.973.5",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-sso@3.974.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9767,7 +8855,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/credential-provider-web-identity",
-      "version": "3.972.67",
+      "version": "3.973.2",
       "licenses": [
         {
           "license": {
@@ -9775,7 +8863,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-web-identity@3.972.67",
+      "purl": "pkg:npm/%40aws-sdk%2Fcredential-provider-web-identity@3.973.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9786,7 +8874,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/eventstream-handler-node",
-      "version": "3.972.30",
+      "version": "3.972.46",
       "licenses": [
         {
           "license": {
@@ -9794,7 +8882,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Feventstream-handler-node@3.972.30",
+      "purl": "pkg:npm/%40aws-sdk%2Feventstream-handler-node@3.972.46",
       "externalReferences": [
         {
           "type": "website",
@@ -9805,7 +8893,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/middleware-eventstream",
-      "version": "3.972.25",
+      "version": "3.972.42",
       "licenses": [
         {
           "license": {
@@ -9813,7 +8901,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fmiddleware-eventstream@3.972.25",
+      "purl": "pkg:npm/%40aws-sdk%2Fmiddleware-eventstream@3.972.42",
       "externalReferences": [
         {
           "type": "website",
@@ -9824,7 +8912,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/middleware-websocket",
-      "version": "3.972.43",
+      "version": "3.972.73",
       "licenses": [
         {
           "license": {
@@ -9832,7 +8920,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fmiddleware-websocket@3.972.43",
+      "purl": "pkg:npm/%40aws-sdk%2Fmiddleware-websocket@3.972.73",
       "externalReferences": [
         {
           "type": "website",
@@ -9843,7 +8931,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/nested-clients",
-      "version": "3.997.35",
+      "version": "3.998.10",
       "licenses": [
         {
           "license": {
@@ -9851,7 +8939,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fnested-clients@3.997.35",
+      "purl": "pkg:npm/%40aws-sdk%2Fnested-clients@3.998.10",
       "externalReferences": [
         {
           "type": "website",
@@ -9862,7 +8950,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/signature-v4-multi-region",
-      "version": "3.996.42",
+      "version": "3.996.53",
       "licenses": [
         {
           "license": {
@@ -9870,7 +8958,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fsignature-v4-multi-region@3.996.42",
+      "purl": "pkg:npm/%40aws-sdk%2Fsignature-v4-multi-region@3.996.53",
       "externalReferences": [
         {
           "type": "website",
@@ -9881,7 +8969,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/token-providers",
-      "version": "3.1048.0",
+      "version": "3.1127.0",
       "licenses": [
         {
           "license": {
@@ -9889,7 +8977,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Ftoken-providers@3.1048.0",
+      "purl": "pkg:npm/%40aws-sdk%2Ftoken-providers@3.1127.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9900,7 +8988,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/token-providers",
-      "version": "3.1095.0",
+      "version": "3.1197.0",
       "licenses": [
         {
           "license": {
@@ -9908,7 +8996,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Ftoken-providers@3.1095.0",
+      "purl": "pkg:npm/%40aws-sdk%2Ftoken-providers@3.1197.0",
       "externalReferences": [
         {
           "type": "website",
@@ -9919,7 +9007,7 @@
     {
       "type": "library",
       "name": "@aws-sdk/types",
-      "version": "3.974.2",
+      "version": "3.975.2",
       "licenses": [
         {
           "license": {
@@ -9927,7 +9015,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Ftypes@3.974.2",
+      "purl": "pkg:npm/%40aws-sdk%2Ftypes@3.975.2",
       "externalReferences": [
         {
           "type": "website",
@@ -9937,27 +9025,8 @@
     },
     {
       "type": "library",
-      "name": "@aws-sdk/util-locate-window",
-      "version": "3.965.8",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40aws-sdk%2Futil-locate-window@3.965.8",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/util-locate-window"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "@aws-sdk/xml-builder",
-      "version": "3.972.37",
+      "version": "3.972.45",
       "licenses": [
         {
           "license": {
@@ -9965,7 +9034,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40aws-sdk%2Fxml-builder@3.972.37",
+      "purl": "pkg:npm/%40aws-sdk%2Fxml-builder@3.972.45",
       "externalReferences": [
         {
           "type": "website",
@@ -10014,7 +9083,7 @@
     {
       "type": "library",
       "name": "@earendil-works/pi-agent-core",
-      "version": "0.82.0",
+      "version": "1.11.0",
       "licenses": [
         {
           "license": {
@@ -10022,7 +9091,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40earendil-works%2Fpi-agent-core@0.82.0",
+      "purl": "pkg:npm/%40earendil-works%2Fpi-agent-core@1.11.0",
       "externalReferences": [
         {
           "type": "website",
@@ -10033,7 +9102,7 @@
     {
       "type": "library",
       "name": "@earendil-works/pi-ai",
-      "version": "0.82.0",
+      "version": "1.11.0",
       "licenses": [
         {
           "license": {
@@ -10041,7 +9110,26 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40earendil-works%2Fpi-ai@0.82.0",
+      "purl": "pkg:npm/%40earendil-works%2Fpi-ai@1.11.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/earendil-works/pi#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@earendil-works/pi-codemode",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40earendil-works%2Fpi-codemode@1.11.0",
       "externalReferences": [
         {
           "type": "website",
@@ -10052,7 +9140,7 @@
     {
       "type": "library",
       "name": "@earendil-works/pi-coding-agent",
-      "version": "0.82.0",
+      "version": "1.11.0",
       "licenses": [
         {
           "license": {
@@ -10060,7 +9148,64 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40earendil-works%2Fpi-coding-agent@0.82.0",
+      "purl": "pkg:npm/%40earendil-works%2Fpi-coding-agent@1.11.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/earendil-works/pi#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@earendil-works/pi-mcp",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40earendil-works%2Fpi-mcp@1.11.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/earendil-works/pi#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@earendil-works/pi-schema",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40earendil-works%2Fpi-schema@1.11.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/earendil-works/pi#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@earendil-works/pi-telemetry",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40earendil-works%2Fpi-telemetry@1.11.0",
       "externalReferences": [
         {
           "type": "website",
@@ -10071,7 +9216,7 @@
     {
       "type": "library",
       "name": "@earendil-works/pi-tui",
-      "version": "0.82.0",
+      "version": "1.11.0",
       "licenses": [
         {
           "license": {
@@ -10079,7 +9224,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40earendil-works%2Fpi-tui@0.82.0",
+      "purl": "pkg:npm/%40earendil-works%2Fpi-tui@1.11.0",
       "externalReferences": [
         {
           "type": "website",
@@ -10090,7 +9235,7 @@
     {
       "type": "library",
       "name": "@google/genai",
-      "version": "1.52.0",
+      "version": "3.6.1",
       "licenses": [
         {
           "license": {
@@ -10098,7 +9243,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40google%2Fgenai@1.52.0",
+      "purl": "pkg:npm/%40google%2Fgenai@3.6.1",
       "externalReferences": [
         {
           "type": "website",
@@ -10109,7 +9254,7 @@
     {
       "type": "library",
       "name": "@internationalized/date",
-      "version": "3.12.2",
+      "version": "3.12.4",
       "licenses": [
         {
           "license": {
@@ -10117,7 +9262,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40internationalized%2Fdate@3.12.2",
+      "purl": "pkg:npm/%40internationalized%2Fdate@3.12.4",
       "externalReferences": [
         {
           "type": "website",
@@ -10128,7 +9273,7 @@
     {
       "type": "library",
       "name": "@internationalized/number",
-      "version": "3.6.7",
+      "version": "3.6.10",
       "licenses": [
         {
           "license": {
@@ -10136,7 +9281,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40internationalized%2Fnumber@3.6.7",
+      "purl": "pkg:npm/%40internationalized%2Fnumber@3.6.10",
       "externalReferences": [
         {
           "type": "website",
@@ -10147,7 +9292,7 @@
     {
       "type": "library",
       "name": "@internationalized/string",
-      "version": "3.2.9",
+      "version": "3.2.10",
       "licenses": [
         {
           "license": {
@@ -10155,7 +9300,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40internationalized%2Fstring@3.2.9",
+      "purl": "pkg:npm/%40internationalized%2Fstring@3.2.10",
       "externalReferences": [
         {
           "type": "website",
@@ -10165,115 +9310,20 @@
     },
     {
       "type": "library",
-      "name": "@mariozechner/clipboard-darwin-arm64",
-      "version": "0.3.9",
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.10",
       "licenses": [
         {
           "license": {
-            "expression": "MIT"
+            "expression": "BlueOak-1.0.0"
           }
         }
       ],
-      "purl": "pkg:npm/%40mariozechner%2Fclipboard-darwin-arm64@0.3.9",
+      "purl": "pkg:npm/%40isaacs%2Fnonrecursive-glob-match@1.1.10",
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://github.com/badlogic/clipboard#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@mariozechner/clipboard-darwin-universal",
-      "version": "0.3.9",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40mariozechner%2Fclipboard-darwin-universal@0.3.9",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/badlogic/clipboard#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@mariozechner/clipboard",
-      "version": "0.3.9",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40mariozechner%2Fclipboard@0.3.9",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/badlogic/clipboard#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@mistralai/mistralai",
-      "version": "2.2.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40mistralai%2Fmistralai@2.2.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/mistralai/client-ts#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@opentelemetry/api",
-      "version": "1.9.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40opentelemetry%2Fapi@1.9.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-telemetry/opentelemetry-js/tree/main/api"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@opentelemetry/semantic-conventions",
-      "version": "1.43.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40opentelemetry%2Fsemantic-conventions@1.43.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/open-telemetry/opentelemetry-js/tree/main/semantic-conventions"
+          "url": "https://github.com/isaacs/nonrecursive-glob-match#readme"
         }
       ]
     },
@@ -10451,7 +9501,7 @@
     {
       "type": "library",
       "name": "@react-types/shared",
-      "version": "3.36.0",
+      "version": "3.37.1",
       "licenses": [
         {
           "license": {
@@ -10459,7 +9509,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40react-types%2Fshared@3.36.0",
+      "purl": "pkg:npm/%40react-types%2Fshared@3.37.1",
       "externalReferences": [
         {
           "type": "website",
@@ -10470,7 +9520,7 @@
     {
       "type": "library",
       "name": "@shikijs/core",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10478,7 +9528,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Fcore@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Fcore@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10489,7 +9539,7 @@
     {
       "type": "library",
       "name": "@shikijs/engine-javascript",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10497,7 +9547,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Fengine-javascript@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Fengine-javascript@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10508,7 +9558,7 @@
     {
       "type": "library",
       "name": "@shikijs/engine-oniguruma",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10516,7 +9566,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Fengine-oniguruma@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Fengine-oniguruma@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10527,7 +9577,7 @@
     {
       "type": "library",
       "name": "@shikijs/langs",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10535,7 +9585,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Flangs@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Flangs@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10546,7 +9596,7 @@
     {
       "type": "library",
       "name": "@shikijs/primitive",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10554,7 +9604,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Fprimitive@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Fprimitive@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10565,7 +9615,7 @@
     {
       "type": "library",
       "name": "@shikijs/themes",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10573,7 +9623,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Fthemes@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Fthemes@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10584,7 +9634,7 @@
     {
       "type": "library",
       "name": "@shikijs/types",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -10592,7 +9642,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Ftypes@4.3.1",
+      "purl": "pkg:npm/%40shikijs%2Ftypes@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10603,7 +9653,7 @@
     {
       "type": "library",
       "name": "@shikijs/vscode-textmate",
-      "version": "10.0.2",
+      "version": "10.1.0",
       "licenses": [
         {
           "license": {
@@ -10611,7 +9661,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40shikijs%2Fvscode-textmate@10.0.2",
+      "purl": "pkg:npm/%40shikijs%2Fvscode-textmate@10.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -10641,7 +9691,7 @@
     {
       "type": "library",
       "name": "@smithy/core",
-      "version": "3.30.0",
+      "version": "3.43.3",
       "licenses": [
         {
           "license": {
@@ -10649,7 +9699,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Fcore@3.30.0",
+      "purl": "pkg:npm/%40smithy%2Fcore@3.43.3",
       "externalReferences": [
         {
           "type": "website",
@@ -10660,7 +9710,7 @@
     {
       "type": "library",
       "name": "@smithy/credential-provider-imds",
-      "version": "4.4.14",
+      "version": "4.6.0",
       "licenses": [
         {
           "license": {
@@ -10668,7 +9718,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Fcredential-provider-imds@4.4.14",
+      "purl": "pkg:npm/%40smithy%2Fcredential-provider-imds@4.6.0",
       "externalReferences": [
         {
           "type": "website",
@@ -10679,7 +9729,7 @@
     {
       "type": "library",
       "name": "@smithy/fetch-http-handler",
-      "version": "5.6.11",
+      "version": "5.8.1",
       "licenses": [
         {
           "license": {
@@ -10687,7 +9737,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Ffetch-http-handler@5.6.11",
+      "purl": "pkg:npm/%40smithy%2Ffetch-http-handler@5.8.1",
       "externalReferences": [
         {
           "type": "website",
@@ -10697,27 +9747,8 @@
     },
     {
       "type": "library",
-      "name": "@smithy/is-array-buffer",
-      "version": "2.2.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40smithy%2Fis-array-buffer@2.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/awslabs/smithy-typescript/tree/main/packages/is-array-buffer"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "@smithy/node-http-handler",
-      "version": "4.7.3",
+      "version": "4.12.1",
       "licenses": [
         {
           "license": {
@@ -10725,7 +9756,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Fnode-http-handler@4.7.3",
+      "purl": "pkg:npm/%40smithy%2Fnode-http-handler@4.12.1",
       "externalReferences": [
         {
           "type": "website",
@@ -10736,7 +9767,7 @@
     {
       "type": "library",
       "name": "@smithy/node-http-handler",
-      "version": "4.9.11",
+      "version": "4.14.2",
       "licenses": [
         {
           "license": {
@@ -10744,7 +9775,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Fnode-http-handler@4.9.11",
+      "purl": "pkg:npm/%40smithy%2Fnode-http-handler@4.14.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10755,7 +9786,7 @@
     {
       "type": "library",
       "name": "@smithy/signature-v4",
-      "version": "5.6.10",
+      "version": "5.7.6",
       "licenses": [
         {
           "license": {
@@ -10763,7 +9794,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Fsignature-v4@5.6.10",
+      "purl": "pkg:npm/%40smithy%2Fsignature-v4@5.7.6",
       "externalReferences": [
         {
           "type": "website",
@@ -10774,7 +9805,7 @@
     {
       "type": "library",
       "name": "@smithy/types",
-      "version": "4.16.1",
+      "version": "4.21.0",
       "licenses": [
         {
           "license": {
@@ -10782,49 +9813,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40smithy%2Ftypes@4.16.1",
+      "purl": "pkg:npm/%40smithy%2Ftypes@4.21.0",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/types"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@smithy/util-buffer-from",
-      "version": "2.2.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40smithy%2Futil-buffer-from@2.2.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/awslabs/smithy-typescript/tree/main/packages/util-buffer-from"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@smithy/util-utf8",
-      "version": "2.3.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40smithy%2Futil-utf8@2.3.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/awslabs/smithy-typescript/tree/main/packages/util-utf8"
         }
       ]
     },
@@ -10850,7 +9843,7 @@
     {
       "type": "library",
       "name": "@tanstack/react-virtual",
-      "version": "3.14.8",
+      "version": "3.15.4",
       "licenses": [
         {
           "license": {
@@ -10858,7 +9851,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40tanstack%2Freact-virtual@3.14.8",
+      "purl": "pkg:npm/%40tanstack%2Freact-virtual@3.15.4",
       "externalReferences": [
         {
           "type": "website",
@@ -10869,7 +9862,7 @@
     {
       "type": "library",
       "name": "@tanstack/virtual-core",
-      "version": "3.17.6",
+      "version": "3.22.2",
       "licenses": [
         {
           "license": {
@@ -10877,7 +9870,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40tanstack%2Fvirtual-core@3.17.6",
+      "purl": "pkg:npm/%40tanstack%2Fvirtual-core@3.22.2",
       "externalReferences": [
         {
           "type": "website",
@@ -10888,7 +9881,7 @@
     {
       "type": "library",
       "name": "@tauri-apps/api",
-      "version": "2.11.1",
+      "version": "2.13.0",
       "licenses": [
         {
           "license": {
@@ -10896,7 +9889,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40tauri-apps%2Fapi@2.11.1",
+      "purl": "pkg:npm/%40tauri-apps%2Fapi@2.13.0",
       "externalReferences": [
         {
           "type": "website",
@@ -11021,7 +10014,7 @@
     {
       "type": "library",
       "name": "@types/node",
-      "version": "22.19.11",
+      "version": "22.20.8",
       "licenses": [
         {
           "license": {
@@ -11029,7 +10022,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types%2Fnode@22.19.11",
+      "purl": "pkg:npm/%40types%2Fnode@22.20.8",
       "externalReferences": [
         {
           "type": "website",
@@ -11040,7 +10033,7 @@
     {
       "type": "library",
       "name": "@types/react",
-      "version": "19.2.14",
+      "version": "19.3.4",
       "licenses": [
         {
           "license": {
@@ -11048,7 +10041,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types%2Freact@19.2.14",
+      "purl": "pkg:npm/%40types%2Freact@19.3.4",
       "externalReferences": [
         {
           "type": "website",
@@ -11144,6 +10137,25 @@
         }
       ],
       "purl": "pkg:npm/agent-base@7.1.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/TooTallNate/proxy-agents#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "agent-base",
+      "version": "9.0.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/agent-base@9.0.0",
       "externalReferences": [
         {
           "type": "website",
@@ -11287,7 +10299,7 @@
     {
       "type": "library",
       "name": "brace-expansion",
-      "version": "5.0.9",
+      "version": "5.0.12",
       "licenses": [
         {
           "license": {
@@ -11295,7 +10307,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/brace-expansion@5.0.9",
+      "purl": "pkg:npm/brace-expansion@5.0.12",
       "externalReferences": [
         {
           "type": "website",
@@ -11344,7 +10356,7 @@
     {
       "type": "library",
       "name": "chalk",
-      "version": "5.6.2",
+      "version": "6.0.0",
       "licenses": [
         {
           "license": {
@@ -11352,7 +10364,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/chalk@5.6.2",
+      "purl": "pkg:npm/chalk@6.0.0",
       "externalReferences": [
         {
           "type": "website",
@@ -11496,7 +10508,7 @@
     {
       "type": "library",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "licenses": [
         {
           "license": {
@@ -11504,7 +10516,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "externalReferences": [
         {
           "type": "website",
@@ -11743,7 +10755,7 @@
     {
       "type": "library",
       "name": "fast-uri",
-      "version": "3.1.8",
+      "version": "3.1.9",
       "licenses": [
         {
           "license": {
@@ -11751,7 +10763,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/fast-uri@3.1.8",
+      "purl": "pkg:npm/fast-uri@3.1.9",
       "externalReferences": [
         {
           "type": "website",
@@ -11856,25 +10868,6 @@
     },
     {
       "type": "library",
-      "name": "glob",
-      "version": "13.0.6",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/glob@13.0.6",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/node-glob#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "google-auth-library",
       "version": "10.9.1",
       "licenses": [
@@ -11932,27 +10925,8 @@
     },
     {
       "type": "library",
-      "name": "has-flag",
-      "version": "4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/has-flag@4.0.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/has-flag#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "hast-util-to-html",
-      "version": "9.0.5",
+      "version": "9.0.7",
       "licenses": [
         {
           "license": {
@@ -11960,7 +10934,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/hast-util-to-html@9.0.5",
+      "purl": "pkg:npm/hast-util-to-html@9.0.7",
       "externalReferences": [
         {
           "type": "website",
@@ -12085,7 +11059,7 @@
     {
       "type": "library",
       "name": "http-proxy-agent",
-      "version": "7.0.2",
+      "version": "9.1.0",
       "licenses": [
         {
           "license": {
@@ -12093,7 +11067,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/http-proxy-agent@7.0.2",
+      "purl": "pkg:npm/http-proxy-agent@9.1.0",
       "externalReferences": [
         {
           "type": "website",
@@ -12122,8 +11096,8 @@
     },
     {
       "type": "library",
-      "name": "ignore",
-      "version": "7.0.5",
+      "name": "https-proxy-agent",
+      "version": "9.1.0",
       "licenses": [
         {
           "license": {
@@ -12131,7 +11105,26 @@
           }
         }
       ],
-      "purl": "pkg:npm/ignore@7.0.5",
+      "purl": "pkg:npm/https-proxy-agent@9.1.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/TooTallNate/proxy-agents#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "ignore",
+      "version": "7.0.8",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/ignore@7.0.8",
       "externalReferences": [
         {
           "type": "website",
@@ -12426,6 +11419,25 @@
     },
     {
       "type": "library",
+      "name": "lovely-mermaid",
+      "version": "0.3.3",
+      "licenses": [
+        {
+          "license": {
+            "expression": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/lovely-mermaid@0.3.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/xl0/lovely-mermaid#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "lru-cache",
       "version": "11.5.2",
       "licenses": [
@@ -12464,8 +11476,8 @@
     },
     {
       "type": "library",
-      "name": "marked",
-      "version": "18.0.5",
+      "name": "marked-cjk-friendly",
+      "version": "0.1.2",
       "licenses": [
         {
           "license": {
@@ -12473,7 +11485,26 @@
           }
         }
       ],
-      "purl": "pkg:npm/marked@18.0.5",
+      "purl": "pkg:npm/marked-cjk-friendly@0.1.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/tats-u/markdown-cjk-friendly#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "marked",
+      "version": "18.0.11",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/marked@18.0.11",
       "externalReferences": [
         {
           "type": "website",
@@ -13301,7 +12332,7 @@
     {
       "type": "library",
       "name": "minimatch",
-      "version": "10.2.5",
+      "version": "11.0.13",
       "licenses": [
         {
           "license": {
@@ -13309,30 +12340,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/minimatch@10.2.5",
+      "purl": "pkg:npm/minimatch@11.0.13",
       "externalReferences": [
         {
           "type": "website",
           "url": "https://github.com/isaacs/minimatch#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "minipass",
-      "version": "7.1.3",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/minipass@7.1.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/minipass#readme"
         }
       ]
     },
@@ -13434,7 +12446,7 @@
     {
       "type": "library",
       "name": "openai",
-      "version": "6.26.0",
+      "version": "7.59.0",
       "licenses": [
         {
           "license": {
@@ -13442,7 +12454,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/openai@6.26.0",
+      "purl": "pkg:npm/openai@7.59.0",
       "externalReferences": [
         {
           "type": "website",
@@ -13528,25 +12540,6 @@
     },
     {
       "type": "library",
-      "name": "path-scurry",
-      "version": "2.0.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/path-scurry@2.0.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/path-scurry#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "proper-lockfile",
       "version": "4.1.2",
       "licenses": [
@@ -13586,7 +12579,7 @@
     {
       "type": "library",
       "name": "protobufjs",
-      "version": "7.6.5",
+      "version": "7.6.6",
       "licenses": [
         {
           "license": {
@@ -13594,7 +12587,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/protobufjs@7.6.5",
+      "purl": "pkg:npm/protobufjs@7.6.6",
       "externalReferences": [
         {
           "type": "website",
@@ -13604,8 +12597,46 @@
     },
     {
       "type": "library",
+      "name": "proxy-agent-negotiate",
+      "version": "1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/proxy-agent-negotiate@1.1.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/TooTallNate/proxy-agents#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "quickjs-wasi",
+      "version": "3.6.2",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/quickjs-wasi@3.6.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/vercel-labs/quickjs-wasi#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "react-aria-components",
-      "version": "1.19.0",
+      "version": "1.23.0",
       "licenses": [
         {
           "license": {
@@ -13613,7 +12644,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/react-aria-components@1.19.0",
+      "purl": "pkg:npm/react-aria-components@1.23.0",
       "externalReferences": [
         {
           "type": "website",
@@ -13624,7 +12655,7 @@
     {
       "type": "library",
       "name": "react-aria",
-      "version": "3.50.0",
+      "version": "3.54.0",
       "licenses": [
         {
           "license": {
@@ -13632,7 +12663,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/react-aria@3.50.0",
+      "purl": "pkg:npm/react-aria@3.54.0",
       "externalReferences": [
         {
           "type": "website",
@@ -13643,7 +12674,7 @@
     {
       "type": "library",
       "name": "react-dom",
-      "version": "19.2.8",
+      "version": "19.3.1",
       "licenses": [
         {
           "license": {
@@ -13651,7 +12682,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/react-dom@19.2.8",
+      "purl": "pkg:npm/react-dom@19.3.1",
       "externalReferences": [
         {
           "type": "website",
@@ -13681,7 +12712,7 @@
     {
       "type": "library",
       "name": "react-stately",
-      "version": "3.48.0",
+      "version": "3.52.0",
       "licenses": [
         {
           "license": {
@@ -13689,7 +12720,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/react-stately@3.48.0",
+      "purl": "pkg:npm/react-stately@3.52.0",
       "externalReferences": [
         {
           "type": "website",
@@ -13700,7 +12731,7 @@
     {
       "type": "library",
       "name": "react",
-      "version": "19.2.8",
+      "version": "19.3.1",
       "licenses": [
         {
           "license": {
@@ -13708,7 +12739,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/react@19.2.8",
+      "purl": "pkg:npm/react@19.3.1",
       "externalReferences": [
         {
           "type": "website",
@@ -13928,7 +12959,7 @@
     {
       "type": "library",
       "name": "scheduler",
-      "version": "0.27.0",
+      "version": "0.28.0",
       "licenses": [
         {
           "license": {
@@ -13936,7 +12967,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/scheduler@0.27.0",
+      "purl": "pkg:npm/scheduler@0.28.0",
       "externalReferences": [
         {
           "type": "website",
@@ -13947,7 +12978,7 @@
     {
       "type": "library",
       "name": "semver",
-      "version": "7.8.0",
+      "version": "7.8.6",
       "licenses": [
         {
           "license": {
@@ -13955,7 +12986,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/semver@7.8.0",
+      "purl": "pkg:npm/semver@7.8.6",
       "externalReferences": [
         {
           "type": "website",
@@ -14004,7 +13035,7 @@
     {
       "type": "library",
       "name": "shiki",
-      "version": "4.3.1",
+      "version": "4.8.2",
       "licenses": [
         {
           "license": {
@@ -14012,7 +13043,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/shiki@4.3.1",
+      "purl": "pkg:npm/shiki@4.8.2",
       "externalReferences": [
         {
           "type": "website",
@@ -14055,6 +13086,25 @@
         {
           "type": "website",
           "url": "https://github.com/wooorm/space-separated-tokens#readme"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "standardwebhooks",
+      "version": "1.4.2",
+      "licenses": [
+        {
+          "license": {
+            "expression": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/standardwebhooks@1.4.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/standard-webhooks/standard-webhooks/tree/main/libraries/javascript"
         }
       ]
     },
@@ -14112,25 +13162,6 @@
         {
           "type": "website",
           "url": "https://github.com/remarkablemark/style-to-object#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "supports-color",
-      "version": "8.1.1",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/supports-color@8.1.1",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/supports-color#readme"
         }
       ]
     },
@@ -14213,7 +13244,7 @@
     {
       "type": "library",
       "name": "typebox",
-      "version": "1.1.38",
+      "version": "1.3.27",
       "licenses": [
         {
           "license": {
@@ -14221,7 +13252,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/typebox@1.1.38",
+      "purl": "pkg:npm/typebox@1.3.27",
       "externalReferences": [
         {
           "type": "website",
@@ -14251,7 +13282,7 @@
     {
       "type": "library",
       "name": "undici",
-      "version": "8.10.2",
+      "version": "8.12.4",
       "licenses": [
         {
           "license": {
@@ -14259,7 +13290,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/undici@8.10.2",
+      "purl": "pkg:npm/undici@8.12.4",
       "externalReferences": [
         {
           "type": "website",
@@ -14479,7 +13510,7 @@
     {
       "type": "library",
       "name": "ws",
-      "version": "8.21.1",
+      "version": "8.23.4",
       "licenses": [
         {
           "license": {
@@ -14487,7 +13518,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/ws@8.21.1",
+      "purl": "pkg:npm/ws@8.23.4",
       "externalReferences": [
         {
           "type": "website",
@@ -14511,44 +13542,6 @@
         {
           "type": "website",
           "url": "https://eemeli.org/yaml/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "zod-to-json-schema",
-      "version": "3.25.2",
-      "licenses": [
-        {
-          "license": {
-            "expression": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/zod-to-json-schema@3.25.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/StefanTerdell/zod-to-json-schema#readme"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "zod",
-      "version": "4.4.3",
-      "licenses": [
-        {
-          "license": {
-            "expression": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/zod@4.4.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://zod.dev"
         }
       ]
     },

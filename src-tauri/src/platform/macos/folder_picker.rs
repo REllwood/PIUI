@@ -9,6 +9,11 @@ use tauri::WebviewWindow;
 pub(crate) async fn present(
     window: WebviewWindow,
 ) -> Result<Option<PathBuf>, NativeFolderPickerError> {
+    // Lets a debug build be driven end to end without the out-of-process panel.
+    #[cfg(debug_assertions)]
+    if let Some(path) = std::env::var_os("PIUI_DEV_PICK_DIRECTORY") {
+        return Ok(Some(PathBuf::from(path)));
+    }
     let (sender, mut receiver) = tauri::async_runtime::channel(1);
     window
         .with_webview(move |webview| {
@@ -29,7 +34,8 @@ pub(crate) async fn present(
             panel.setCanChooseFiles(false);
             panel.setAllowsMultipleSelection(false);
             panel.setResolvesAliases(false);
-            panel.setCanCreateDirectories(false);
+            // Someone starting from nothing needs to make their first folder here.
+            panel.setCanCreateDirectories(true);
             let completion_panel = panel.clone();
             let completion: RcBlock<dyn Fn(NSModalResponse) + 'static> =
                 RcBlock::new(move |response| {

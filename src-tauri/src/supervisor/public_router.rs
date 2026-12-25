@@ -6,7 +6,7 @@
 //! work that any live stream may project; they go to the cancelled stream
 //! when known, otherwise to the oldest live stream. Everything else, and
 //! anything that arrives while no stream is listening, uses the general
-//! queue that status requests and harnesses read.
+//! queue that status requests and tests read.
 
 use super::stdio::GenerationControl;
 use crate::protocol::{Envelope, ProtocolKind};

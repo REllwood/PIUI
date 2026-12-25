@@ -69,3 +69,29 @@ export function isForbiddenDocumentationPath(path) {
   return hasForbiddenDocumentationDirectory(segments.slice(0, -1))
     || isForbiddenDocumentationFile(segments[segments.length - 1]);
 }
+
+const DEVELOPMENT_DIRECTORIES = new Set([
+  '@types',
+  '.bin',
+  '.cache',
+  '.git',
+  '.github',
+  '.history',
+  '.pnpm',
+  '.pnpm-store',
+]);
+const DEVELOPMENT_FILE =
+  /^(?:\.DS_Store|\.modules\.yaml|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|\.editorconfig|\.eslintignore|\.gitignore|\.npmignore|\.nvmrc|\.(?:eslintrc|jscs|prettier|travis|yarnrc).*)$|\.(?:d\.)?[mc]?ts$|\.map$/;
+// Prebuilt binaries for platforms PIUI does not ship on.
+const FOREIGN_NATIVE_PACKAGE =
+  /(?:^|\/)node_modules\/(?:@mariozechner\/clipboard-(?!darwin-arm64(?:\/|$))|@earendil-works\/pi-tui\/native\/(?:win32|darwin\/prebuilds\/darwin-x64)(?:\/|$))/;
+
+/** Whether staging removes this path, given relative to the closure root. */
+export function isPrunedFromClosure(path, isDirectory) {
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  return isDirectory
+    ? DEVELOPMENT_DIRECTORIES.has(name)
+      || FOREIGN_NATIVE_PACKAGE.test(path)
+      || isForbiddenDocumentationDirectoryPath(path)
+    : DEVELOPMENT_FILE.test(name) || isForbiddenDocumentationFile(name);
+}

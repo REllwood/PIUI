@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ModelRuntime } from '@earendil-works/pi-coding-agent';
-import type { ProtocolEnvelope } from '@piui/protocol';
+import { PI_VERSION, type ProtocolEnvelope } from '@piui/protocol';
 import { describe, expect, it } from 'vitest';
 import { HostRequestClient } from '../src/bridge/host-requests';
 import { SidecarRouter } from '../src/bridge/router';
@@ -34,11 +34,25 @@ function sourceFiles(path: string): string[] {
   return allFiles(path).filter((target) => target.endsWith('.ts'));
 }
 
+describe('runtime version pin', () => {
+  it('matches the Pi packages every manifest installs', () => {
+    const repository = resolve(import.meta.dirname, '../..');
+    for (const manifest of ['package.json', 'sidecar/package.json', 'sidecar/production/package.json']) {
+      const { dependencies } = JSON.parse(readFileSync(join(repository, manifest), 'utf8')) as {
+        dependencies: Record<string, string>;
+      };
+      const pinned = Object.entries(dependencies).filter(([name]) => name.startsWith('@earendil-works/pi-'));
+      expect(pinned.length, manifest).toBeGreaterThan(0);
+      for (const [name, version] of pinned) expect(version, `${manifest} ${name}`).toBe(PI_VERSION);
+    }
+  });
+});
+
 describe('public Pi SDK adapter', () => {
   it('loads the exact pinned package-root SDK and required probes', () => {
     expect(assertPublicSdk).not.toThrow();
     const metadata = publicSdkMetadata();
-    expect(metadata.piVersion).toBe('0.82.0');
+    expect(metadata.piVersion).toBe(PI_VERSION);
     expect(metadata.nodeVersion).toMatch(/^22\./);
     expect(Object.values(REQUIRED_PUBLIC_CAPABILITIES).every(Boolean)).toBe(true);
     expect(metadata.capabilities).toEqual(expect.arrayContaining([

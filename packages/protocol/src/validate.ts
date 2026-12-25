@@ -4,6 +4,7 @@ import messagesSchema from '../schema/messages.schema.json' with { type: 'json' 
 import approvalSchema from '../schema/approval.schema.json' with { type: 'json' };
 import { PROTOCOL_LIMITS } from './index.js';
 import type { ProtocolEnvelope, UnknownEventDiagnostic } from './types.js';
+import { PI_VERSION, PROTOCOL_VERSION } from './versions.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
 const validateEnvelope = ajv.compile(envelopeSchema) as ValidateFunction<ProtocolEnvelope>;
@@ -85,6 +86,13 @@ export function validateParsedEnvelope(value: unknown): ProtocolEnvelope | Unkno
     ]);
   }
   const envelope = value as ProtocolEnvelope;
+  if (
+    envelope.kind === 'handshake' &&
+    (envelope.payload.protocolVersion !== PROTOCOL_VERSION ||
+      envelope.payload.piVersion !== PI_VERSION)
+  ) {
+    throw new ProtocolValidationError('Handshake version mismatch');
+  }
   const privateApproval = (envelope.kind === 'host-request' || envelope.kind === 'host-response')
     && (String(envelope.payload.method ?? '').startsWith('approval.') || envelope.decisionId !== undefined);
   if (privateApproval && !validateApprovalPayload(envelope.payload)) {

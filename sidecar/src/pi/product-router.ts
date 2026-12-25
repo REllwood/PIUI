@@ -9,7 +9,7 @@ import type {
   PiAdapter,
   PiAdapterOptions,
 } from './adapter.js';
-import { Pi082Adapter } from './pi-082-adapter.js';
+import { PiSdkAdapter } from './pi-sdk-adapter.js';
 
 const INTERNAL_ID = /^rust-product-[A-Za-z0-9._:-]{1,111}$/;
 const PUBLIC_ID = /^web-[A-Za-z0-9._:-]{1,124}$/;
@@ -469,11 +469,11 @@ export class ProductRuntime {
   #adapter: Promise<PiAdapter> | undefined;
 
   // The factory is an in-process test seam; the sidecar entry point always uses
-  // the pinned Pi 0.82 adapter.
+  // the pinned Pi adapter.
   constructor(
     host: HostRequestClient,
     generation: number,
-    createAdapter: PiAdapterFactory = (options) => Pi082Adapter.create(options),
+    createAdapter: PiAdapterFactory = (options) => PiSdkAdapter.create(options),
   ) {
     this.#host = host;
     this.#generation = generation;
