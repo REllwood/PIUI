@@ -1,7 +1,6 @@
 import { Icon } from '../components/icons/Icon';
 import { StatusPill } from '../components/primitives/StatusPill';
 import { LoadingLabel } from '../components/primitives/LoadingLabel';
-import { countLabel } from '../domain/copy';
 import { isTurnActive } from '../domain/machines';
 import { useProduct } from './ProductContext';
 
@@ -37,7 +36,11 @@ export function MainToolbar({
         type="button"
         className="main-toolbar__scope"
         onClick={onChooseProject}
-        aria-label={activeOperation === 'project' ? 'Choosing project' : 'Choose project'}
+        aria-label={
+          snapshot.workspace && activeOperation !== 'project'
+            ? `Choose project: ${snapshot.workspace.name}`
+            : undefined
+        }
         title={
           running
             ? 'Finish or stop the current work before switching projects.'
@@ -64,7 +67,7 @@ export function MainToolbar({
           <button
             type="button"
             className="approval-toolbar-button"
-            aria-label={`Open ${countLabel(pending, 'pending approval')}`}
+            aria-label={`Approval needed · ${pending}`}
             onClick={onOpenApprovals}
           >
             <Icon name="shield" />
@@ -77,7 +80,6 @@ export function MainToolbar({
         <button
           type="button"
           className="toolbar-command-button"
-          aria-label="More workspace actions"
           onClick={onOpenCommands}
         >
           <span>Commands</span>

@@ -66,12 +66,12 @@ test('models and thinking are available in Simple mode without submitting the dr
   await dialog.getByRole('button', { name: 'Save choice' }).click();
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole('button', { name: 'Choose model: GPT-5.4 mini, Quick thinking' }),
+    page.getByRole('button', { name: 'Choose model: GPT-5.4 mini Quick thinking' }),
   ).toBeFocused();
   await expect(composer).toHaveValue('A draft to keep.');
   await page.getByRole('button', { name: /^New conversation/ }).click();
   await expect(
-    page.getByRole('button', { name: 'Choose model: GPT-5.4 mini, Quick thinking' }),
+    page.getByRole('button', { name: 'Choose model: GPT-5.4 mini Quick thinking' }),
   ).toBeVisible();
 });
 
@@ -101,7 +101,7 @@ test('approval and change reviews can be reopened on a wide window', async ({ pa
   await page.goto('/?fixture=product');
   await page.getByRole('button', { name: 'Close approval' }).click();
   await expect(page.getByRole('button', { name: 'Approve once' })).toBeHidden();
-  await page.getByRole('button', { name: /Open 1 pending approval/ }).click();
+  await page.getByRole('button', { name: 'Approval needed · 1' }).click();
   await expect(page.getByRole('button', { name: 'Approve once' })).toBeVisible();
   await page.getByRole('button', { name: 'Close approval' }).click();
   await page
@@ -152,7 +152,7 @@ for (const viewport of [
     await page.goto('/?fixture=product');
     const review = page.getByRole('complementary', { name: 'Context review' });
     if (!(await review.isVisible())) {
-      await page.getByRole('button', { name: /Open 1 pending approval/ }).click();
+      await page.getByRole('button', { name: 'Approval needed · 1' }).click();
     }
     const decision = review.getByRole('group', { name: 'Run the local verification suite' });
     const command = decision.getByRole('region', { name: 'Command' });

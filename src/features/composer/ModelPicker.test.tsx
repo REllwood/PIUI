@@ -87,7 +87,7 @@ function openPicker() {
       <ModelPicker />
     </div>,
   );
-  const trigger = screen.getByRole('button', { name: 'Choose model: Thorough, Balanced thinking' });
+  const trigger = screen.getByRole('button', { name: 'Choose model: Thorough Balanced thinking' });
   fireEvent.click(trigger);
   return trigger;
 }
@@ -179,7 +179,7 @@ describe('composer model picker', () => {
     };
     render(<ModelPicker />);
     fireEvent.click(
-      screen.getByRole('button', { name: `Choose model: Thorough, ${label} thinking` }),
+      screen.getByRole('button', { name: `Choose model: Thorough ${label} thinking` }),
     );
     const select = screen.getByRole('combobox', { name: 'Thinking' }) as HTMLSelectElement;
     expect(select.value).toBe(value);
@@ -215,7 +215,7 @@ describe('composer model picker', () => {
     const { rerender } = render(<ModelPicker />);
     expect(
       screen
-        .getByRole('button', { name: 'Choose model: Thorough, Balanced thinking' })
+        .getByRole('button', { name: 'Choose model: Thorough Balanced thinking' })
         .hasAttribute('disabled'),
     ).toBe(true);
     product = {
@@ -226,7 +226,7 @@ describe('composer model picker', () => {
     rerender(<ModelPicker />);
     expect(
       screen
-        .getByRole('button', { name: 'Choose model: Thorough, Balanced thinking' })
+        .getByRole('button', { name: 'Choose model: Thorough Balanced thinking' })
         .hasAttribute('disabled'),
     ).toBe(true);
   });
