@@ -134,6 +134,7 @@ pub fn run() {
             commands::credentials::credential_import_inspect,
             commands::credentials::credential_import_selected,
             commands::approval::approval_pending,
+            commands::approval::approval_snapshot,
             commands::approval::approval_submit,
             commands::workspace::workspace_select_directory,
             commands::workspace::workspace_open,
