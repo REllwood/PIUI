@@ -150,7 +150,7 @@ describe('product runtime end to end with real Pi turns', () => {
     release.resolve();
     const thirdEvents = await third;
     expect(thirdEvents.at(-1)?.type).toBe('complete');
-    expect(streamedText(thirdEvents)).toBe('Working on the first request.Handled the follow-up.');
+    expect(streamedText(thirdEvents)).toBe('Working on the first request.\n\nHandled the follow-up.');
     expect(followUpContexts).toEqual(['Only check the README']);
 
     // The turn end re-acknowledged Pi's own appends, so ordinary work continues.

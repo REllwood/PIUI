@@ -658,10 +658,19 @@ export class PiSdkAdapter implements PiAdapter {
       };
       const coalescer = new TextDeltaCoalescer((value) => push({ type: 'text', text: value }));
       text = coalescer;
+      let wrote = false;
+      let gap = '';
       unsubscribe = runtime.session.subscribe((event) => {
         if (event.type === 'message_update' && event.assistantMessageEvent.type === 'text_delta') {
-          coalescer.push(event.assistantMessageEvent.delta);
+          const { delta } = event.assistantMessageEvent;
+          if (!delta) return;
+          coalescer.push(gap + delta);
+          wrote = true;
+          gap = '';
         } else if (event.type === 'message_end' && event.message.role === 'assistant') {
+          // One turn can hold several messages: after a tool, a retry or a
+          // follow-up. Each one starts its own paragraph.
+          if (wrote) gap = '\n\n';
           // Pi retries by itself, so only the last reply decides the turn.
           failure =
             event.message.stopReason === 'error'
