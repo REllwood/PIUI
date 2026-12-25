@@ -47,6 +47,9 @@ pub fn run() {
                 .map_err(std::io::Error::other)?;
             let application_data_directory =
                 app.path().app_data_dir().map_err(std::io::Error::other)?;
+            let workspace_registry = domain::workspace::WorkspaceRegistry::remembering(
+                application_data_directory.join("remembered-workspaces-v1.json"),
+            );
             let storage = commands::application::AppStorageState::new(application_data_directory);
             if let Some(window) = app.get_webview_window("main") {
                 // Matches `--canvas` in the theme files, so the first frame does
@@ -65,9 +68,10 @@ pub fn run() {
             app.manage(platform::attachments::AttachmentRegistry::default());
             platform::menu::install(app)?;
             let credential_proxy = credentials::CredentialProxy::default();
-            app.manage(commands::bridge::BridgeState::new_with_credentials(
+            app.manage(commands::bridge::BridgeState::with_parts(
                 paths,
                 credential_proxy.clone(),
+                workspace_registry,
             ));
             app.manage(commands::credentials::CredentialSheetState::new(
                 credential_proxy,
@@ -137,6 +141,7 @@ pub fn run() {
             commands::approval::approval_submit,
             commands::approval::approval_submit_group,
             commands::workspace::workspace_select_directory,
+            commands::workspace::workspace_open,
             commands::workspace::workspace_inspect,
             commands::workspace::workspace_open_untrusted,
             commands::workspace::workspace_authorise,

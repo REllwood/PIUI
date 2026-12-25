@@ -1,3 +1,4 @@
+use crate::storage::remembered_workspaces::{FolderStamp, RememberedWorkspaces};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::ffi::{CStr, CString, OsStr};
@@ -203,6 +204,7 @@ struct RegistryInner {
 
 pub struct WorkspaceRegistry {
     inner: Mutex<RegistryInner>,
+    remembered: Option<RememberedWorkspaces>,
 }
 
 impl Default for WorkspaceRegistry {
@@ -211,6 +213,7 @@ impl Default for WorkspaceRegistry {
             inner: Mutex::new(RegistryInner {
                 records: HashMap::with_capacity(MAX_WORKSPACES),
             }),
+            remembered: None,
         }
     }
 }
@@ -405,22 +408,67 @@ impl WorkspaceRegistry {
         operation()
     }
 
-    pub fn acquire_selected_directory(&self, selected: &Path) -> Result<WorkspaceSummary, String> {
-        let metadata =
-            fs::symlink_metadata(selected).map_err(|_| WORKSPACE_REJECTED.to_string())?;
-        if metadata.file_type().is_symlink() || !metadata.is_dir() || !selected.is_absolute() {
-            return Err(WORKSPACE_REJECTED.into());
-        }
-        let handle = open_directory_nofollow(selected)?;
-        let identity = identity_for_fd(handle.as_raw_fd())?;
-        let canonical_path =
-            fs::canonicalize(selected).map_err(|_| WORKSPACE_REJECTED.to_string())?;
-        let canonical_handle = open_directory_nofollow(&canonical_path)?;
-        if identity_for_fd(canonical_handle.as_raw_fd())? != identity {
-            return Err(WORKSPACE_REJECTED.into());
-        }
-        drop(canonical_handle);
+    /// A registry that still knows its folders, and the trust they were given,
+    /// after PIUI restarts.
+    pub fn remembering(file: PathBuf) -> Self {
+        let mut registry = Self::default();
+        registry.remembered = Some(RememberedWorkspaces::new(file));
+        registry
+    }
 
+    pub fn acquire_selected_directory(&self, selected: &Path) -> Result<WorkspaceSummary, String> {
+        let (capability, stamp) = open_folder(selected)?;
+        let known_id = self
+            .remembered
+            .as_ref()
+            .and_then(|remembered| remembered.by_folder(&capability.canonical_path, stamp))
+            .map(|known| known.id);
+        let path = capability.canonical_path.clone();
+        let id = known_id.unwrap_or_else(|| format!("workspace-{}", Uuid::new_v4().simple()));
+        let summary = self.insert(id, capability)?;
+        if let Some(remembered) = &self.remembered {
+            // The folder still works now if this fails. It has to be chosen again next time.
+            let _ = remembered.remember(&summary.workspace_id, &path, stamp);
+        }
+        Ok(summary)
+    }
+
+    /// Finds a folder by the id it was given, now or before a restart.
+    pub(crate) fn acquire_known(&self, workspace_id: &str) -> Result<WorkspaceSummary, String> {
+        if let Ok(open) = self.summary(workspace_id) {
+            return Ok(open);
+        }
+        let known = self
+            .remembered
+            .as_ref()
+            .and_then(|remembered| remembered.by_id(workspace_id))
+            .ok_or_else(|| WORKSPACE_UNAVAILABLE.to_string())?;
+        let (capability, stamp) =
+            open_folder(&known.path).map_err(|_| WORKSPACE_UNAVAILABLE.to_string())?;
+        if capability.canonical_path != known.path || stamp != known.stamp {
+            return Err(WORKSPACE_UNAVAILABLE.into());
+        }
+        self.insert(known.id, capability)
+    }
+
+    pub(crate) fn trust_is_remembered(&self, workspace_id: &str) -> bool {
+        self.remembered
+            .as_ref()
+            .and_then(|remembered| remembered.by_id(workspace_id))
+            .is_some_and(|known| known.trusted)
+    }
+
+    pub(crate) fn forget_trust(&self, workspace_id: &str) -> Result<(), String> {
+        self.remembered
+            .as_ref()
+            .map_or(Ok(()), |remembered| remembered.forget_trust(workspace_id))
+    }
+
+    fn insert(
+        &self,
+        id: String,
+        capability: DirectoryCapability,
+    ) -> Result<WorkspaceSummary, String> {
         let mut inner = self
             .inner
             .lock()
@@ -428,23 +476,17 @@ impl WorkspaceRegistry {
         if let Some(existing) = inner
             .records
             .values()
-            .find(|record| record.capability.identity == identity)
+            .find(|record| record.capability.identity == capability.identity)
         {
             return Ok(summary(existing));
         }
         if inner.records.len() >= MAX_WORKSPACES {
             return Err(WORKSPACE_CAPACITY.into());
         }
-        let id = format!("workspace-{}", Uuid::new_v4().simple());
-        let display_label = safe_display_label(&canonical_path);
         let record = WorkspaceRecord {
             id: id.clone(),
-            display_label,
-            capability: DirectoryCapability {
-                handle,
-                canonical_path,
-                identity,
-            },
+            display_label: safe_display_label(&capability.canonical_path),
+            capability,
             lifecycle: WorkspaceLifecycle::Acquired,
             trust_state: TrustState::Untrusted,
             revision: 0,
@@ -602,7 +644,13 @@ impl WorkspaceRegistry {
         record.trust_state = TrustState::Trusted;
         record.resource = InternalResourceState::NotLoaded;
         record.lease_id = Some(grant.lease_id.clone());
-        Ok(summary(record))
+        let result = summary(record);
+        drop(inner);
+        if let Some(remembered) = &self.remembered {
+            // Trust holds for this run if this fails. It has to be given again next time.
+            let _ = remembered.trust(&grant.workspace_id);
+        }
+        Ok(result)
     }
 
     pub(crate) fn rollback_authorise(&self, grant: &TrustGrant) {
@@ -1074,6 +1122,29 @@ fn open_directory_nofollow(path: &Path) -> Result<File, String> {
         .map_err(|_| WORKSPACE_REJECTED.into())
 }
 
+fn open_folder(selected: &Path) -> Result<(DirectoryCapability, FolderStamp), String> {
+    let metadata = fs::symlink_metadata(selected).map_err(|_| WORKSPACE_REJECTED.to_string())?;
+    if metadata.file_type().is_symlink() || !metadata.is_dir() || !selected.is_absolute() {
+        return Err(WORKSPACE_REJECTED.into());
+    }
+    let handle = open_directory_nofollow(selected)?;
+    let identity = identity_for_fd(handle.as_raw_fd())?;
+    let canonical_path = fs::canonicalize(selected).map_err(|_| WORKSPACE_REJECTED.to_string())?;
+    let canonical_handle = open_directory_nofollow(&canonical_path)?;
+    if identity_for_fd(canonical_handle.as_raw_fd())? != identity {
+        return Err(WORKSPACE_REJECTED.into());
+    }
+    let stamp = FolderStamp::of(&handle)?;
+    Ok((
+        DirectoryCapability {
+            handle,
+            canonical_path,
+            identity,
+        },
+        stamp,
+    ))
+}
+
 fn duplicate_fd(fd: RawFd) -> Result<OwnedFd, String> {
     let duplicated = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 0) };
     if duplicated < 0 {
@@ -1452,6 +1523,151 @@ mod tests {
         .unwrap();
         fs::write(root.join("AGENTS.md"), "hostile context").unwrap();
         root
+    }
+
+    fn set_locked(file: &Path, locked: bool) {
+        let path = CString::new(file.to_str().unwrap()).unwrap();
+        let flags = if locked { libc::UF_IMMUTABLE } else { 0 };
+        assert_eq!(unsafe { libc::chflags(path.as_ptr(), flags) }, 0);
+    }
+
+    fn open_and_trust(registry: &WorkspaceRegistry, folder: &Path) -> String {
+        let id = registry
+            .acquire_selected_directory(folder)
+            .unwrap()
+            .workspace_id;
+        registry.inspect_metadata(&id).unwrap();
+        registry.open_untrusted(&id, 0).unwrap();
+        registry.authorise(&id, 0).unwrap();
+        id
+    }
+
+    #[test]
+    fn a_folder_keeps_its_id_and_its_trust_after_a_restart() {
+        let root = fixture();
+        let state = fixture();
+        let file = state.join("remembered.json");
+        let id = open_and_trust(&WorkspaceRegistry::remembering(file.clone()), &root);
+
+        let restarted = WorkspaceRegistry::remembering(file);
+        let known = restarted.acquire_known(&id).unwrap();
+        assert_eq!(known.workspace_id, id);
+        // Remembering trust is not trust. It still has to be granted again.
+        assert_eq!(known.trust_state, TrustState::Untrusted);
+        assert_eq!(known.revision, 0);
+        assert!(restarted.execution_context(&id, 0).is_err());
+        assert!(restarted.trust_is_remembered(&id));
+        assert_eq!(
+            restarted
+                .acquire_selected_directory(&root)
+                .unwrap()
+                .workspace_id,
+            id
+        );
+        assert!(restarted.trust_is_remembered(&id));
+
+        for folder in [root, state] {
+            fs::remove_dir_all(folder).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_folder_that_was_replaced_moved_or_linked_is_not_reopened() {
+        let root = fixture();
+        let elsewhere = fixture();
+        let state = fixture();
+        let file = state.join("remembered.json");
+        let id = open_and_trust(&WorkspaceRegistry::remembering(file.clone()), &root);
+        let reopen = || WorkspaceRegistry::remembering(file.clone()).acquire_known(&id);
+
+        let moved = root.with_extension("moved");
+        fs::rename(&root, &moved).unwrap();
+        assert!(reopen().is_err());
+
+        std::os::unix::fs::symlink(&moved, &root).unwrap();
+        assert!(reopen().is_err());
+        fs::remove_file(&root).unwrap();
+
+        fs::create_dir(&root).unwrap();
+        assert!(reopen().is_err());
+
+        // Choosing the new folder starts again, without the old folder's trust.
+        let registry = WorkspaceRegistry::remembering(file.clone());
+        let replacement = registry
+            .acquire_selected_directory(&root)
+            .unwrap()
+            .workspace_id;
+        assert_ne!(replacement, id);
+        assert!(!registry.trust_is_remembered(&replacement));
+        assert!(!registry.trust_is_remembered(&id));
+
+        for folder in [root, moved, elsewhere, state] {
+            fs::remove_dir_all(folder).unwrap();
+        }
+    }
+
+    #[test]
+    fn revoked_trust_stays_revoked_or_says_that_it_could_not_be_saved() {
+        let root = fixture();
+        let state = fixture();
+        let file = state.join("remembered.json");
+        let first = WorkspaceRegistry::remembering(file.clone());
+        let id = open_and_trust(&first, &root);
+        first.forget_trust(&id).unwrap();
+        let restarted = WorkspaceRegistry::remembering(file.clone());
+        assert!(restarted.acquire_known(&id).is_ok());
+        assert!(!restarted.trust_is_remembered(&id));
+
+        // Never say trust is gone while a locked file still holds it.
+        fs::remove_file(&file).unwrap();
+        let second = WorkspaceRegistry::remembering(file.clone());
+        let id = open_and_trust(&second, &root);
+        set_locked(&file, true);
+        let locked = second.forget_trust(&id);
+        set_locked(&file, false);
+        assert_eq!(locked.unwrap_err(), "workspace-trust-not-forgotten");
+        second.forget_trust(&id).unwrap();
+        assert!(!WorkspaceRegistry::remembering(file).trust_is_remembered(&id));
+
+        for folder in [root, state] {
+            fs::remove_dir_all(folder).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_damaged_or_edited_record_grants_nothing() {
+        let root = fixture();
+        let state = fixture();
+        let file = state.join("remembered.json");
+        let id = open_and_trust(&WorkspaceRegistry::remembering(file.clone()), &root);
+        let good = fs::read_to_string(&file).unwrap();
+        assert!(good.contains(&id));
+
+        for damaged in [
+            String::new(),
+            good[..good.len() / 2].to_string(),
+            good.replace("\"version\":1", "\"version\":2"),
+            good.replace("\"trusted\":true", "\"trusted\":true,\"extra\":1"),
+            good.replace(&id, "workspace-1"),
+            good.replace("\"path\":\"/", "\"path\":\""),
+        ] {
+            assert_ne!(damaged, good);
+            fs::write(&file, damaged).unwrap();
+            let registry = WorkspaceRegistry::remembering(file.clone());
+            assert!(registry.acquire_known(&id).is_err());
+            assert!(!registry.trust_is_remembered(&id));
+        }
+        let unknown = format!("workspace-{}", Uuid::new_v4().simple());
+        fs::write(&file, good).unwrap();
+        assert!(
+            WorkspaceRegistry::remembering(file)
+                .acquire_known(&unknown)
+                .is_err()
+        );
+
+        for folder in [root, state] {
+            fs::remove_dir_all(folder).unwrap();
+        }
     }
 
     #[test]

@@ -1,5 +1,7 @@
 use super::bridge::BridgeState;
-use crate::domain::workspace::{LoadStart, ResourceCounts, WorkspaceSummary};
+use crate::domain::workspace::{
+    LoadStart, ResourceCounts, TrustState, WorkspaceLifecycle, WorkspaceSummary,
+};
 use crate::protocol::{Envelope, ProtocolKind};
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -113,6 +115,26 @@ pub(crate) fn open_workspace_untrusted(
         return Err(PRIVATE_REJECTED.into());
     }
     Ok(summary)
+}
+
+/// Opens a folder PIUI knows and answers how it stands. Trust that was given and
+/// never revoked goes through the same steps as trust given just now, so it gets
+/// its own lease and revision.
+pub(crate) fn open_workspace(
+    state: &BridgeState,
+    workspace_id: &str,
+) -> Result<WorkspaceSummary, String> {
+    let registry = state.workspace_registry();
+    let mut workspace = registry.acquire_known(workspace_id)?;
+    if workspace.lifecycle != WorkspaceLifecycle::OpenUntrusted {
+        let inspected = registry.inspect_metadata(workspace_id)?;
+        workspace = open_workspace_untrusted(state, workspace_id, inspected.revision)?;
+    }
+    if workspace.trust_state == TrustState::Untrusted && registry.trust_is_remembered(workspace_id)
+    {
+        workspace = authorise_workspace(state, workspace_id, workspace.revision)?;
+    }
+    Ok(workspace)
 }
 
 pub(crate) fn authorise_workspace(
@@ -270,6 +292,18 @@ pub(crate) fn revoke_workspace(
     workspace_id: &str,
     expected_revision: u64,
 ) -> Result<WorkspaceSummary, String> {
+    // Forgotten first, so a crash part way through cannot bring the trust back.
+    let forgotten = state.workspace_registry().forget_trust(workspace_id);
+    let revoked = revoke_open_workspace(state, workspace_id, expected_revision)?;
+    forgotten?;
+    Ok(revoked)
+}
+
+fn revoke_open_workspace(
+    state: &BridgeState,
+    workspace_id: &str,
+    expected_revision: u64,
+) -> Result<WorkspaceSummary, String> {
     let registry = state.workspace_registry();
     // Rust authority changes first. If any code attempt was associated with a
     // generation, that exact generation is cut off before a mirror request.
@@ -335,9 +369,9 @@ pub(crate) fn revoke_workspace(
 fn sync_workspace(state: &BridgeState, workspace_id: &str, generation: u64) -> Result<(), String> {
     let sync = state.workspace_registry().sync_state(workspace_id)?;
     let trust_state = match sync.trust_state {
-        crate::domain::workspace::TrustState::Untrusted => "untrusted",
-        crate::domain::workspace::TrustState::Trusted => "trusted",
-        crate::domain::workspace::TrustState::Revoked => "revoked",
+        TrustState::Untrusted => "untrusted",
+        TrustState::Trusted => "trusted",
+        TrustState::Revoked => "revoked",
     };
     let mut payload = Map::from_iter([
         ("schemaVersion".into(), Value::from(SCHEMA_VERSION)),
@@ -410,6 +444,17 @@ pub async fn workspace_select_directory(
     selected
         .map(|path| acquire_selected_directory(state.inner(), &path))
         .transpose()
+}
+
+#[tauri::command]
+pub async fn workspace_open(
+    state: State<'_, BridgeState>,
+    workspace_id: String,
+) -> Result<WorkspaceSummary, String> {
+    let transport = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || open_workspace(&transport, &workspace_id))
+        .await
+        .map_err(|_| "workspace worker failed".to_string())?
 }
 
 #[tauri::command]
@@ -723,10 +768,7 @@ process.stdin.resume();
             .mark_live(&trusted.workspace_id, generation);
 
         let revoked = revoke_workspace(&state, &trusted.workspace_id, trusted.revision).unwrap();
-        assert_eq!(
-            revoked.trust_state,
-            crate::domain::workspace::TrustState::Revoked
-        );
+        assert_eq!(revoked.trust_state, TrustState::Revoked);
         let status = state.supervisor().lock().unwrap().status();
         assert!(!status.running, "the runtime's generation must be cut off");
         assert!(
@@ -750,6 +792,70 @@ process.stdin.resume();
                 fs::copy(entry.path(), target).unwrap();
             }
         }
+    }
+
+    #[test]
+    #[ignore = "requires the staged official Node runtime and sidecar resources"]
+    fn a_trusted_project_opens_again_after_piui_restarts() {
+        let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let fixture =
+            std::env::temp_dir().join(format!("piui-remembered-{}", Uuid::new_v4().simple()));
+        let project = fixture.join("project");
+        fs::create_dir_all(&project).unwrap();
+        let start = || {
+            let paths = SupervisorPaths::validated(
+                manifest.join("binaries/piui-node-aarch64-apple-darwin"),
+                manifest.join("resources/sidecar"),
+            )
+            .expect("stage the official runtime first");
+            let state = BridgeState::with_parts(
+                paths,
+                crate::credentials::CredentialProxy::default(),
+                crate::domain::workspace::WorkspaceRegistry::remembering(
+                    fixture.join("state/remembered.json"),
+                ),
+            );
+            bridge_start_transport(&state).unwrap();
+            state
+        };
+
+        let first = start();
+        let id = acquire_selected_directory(&first, &project)
+            .unwrap()
+            .workspace_id;
+        assert_eq!(
+            open_workspace(&first, &id).unwrap().trust_state,
+            TrustState::Untrusted
+        );
+        // Asking again, and choosing the same folder again, must both work.
+        let again = acquire_selected_directory(&first, &project).unwrap();
+        assert_eq!(again.workspace_id, id);
+        let open = open_workspace(&first, &id).unwrap();
+        let trusted = authorise_workspace(&first, &id, open.revision).unwrap();
+        assert_eq!(open_workspace(&first, &id).unwrap(), trusted);
+        load_trusted_workspace(&first, &id, trusted.revision).unwrap();
+        bridge_stop_transport(&first).unwrap();
+
+        let second = start();
+        let reopened = open_workspace(&second, &id).unwrap();
+        assert_eq!(reopened.trust_state, TrustState::Trusted);
+        load_trusted_workspace(&second, &id, reopened.revision).unwrap();
+        let revoked = revoke_workspace(&second, &id, reopened.revision).unwrap();
+        assert_eq!(revoked.trust_state, TrustState::Revoked);
+        bridge_start_transport(&second).unwrap();
+        assert_eq!(
+            open_workspace(&second, &id).unwrap().trust_state,
+            TrustState::Revoked
+        );
+        bridge_stop_transport(&second).unwrap();
+
+        let third = start();
+        assert_eq!(
+            open_workspace(&third, &id).unwrap().trust_state,
+            TrustState::Untrusted
+        );
+        bridge_stop_transport(&third).unwrap();
+        fs::remove_dir_all(fixture).unwrap();
     }
 
     #[test]

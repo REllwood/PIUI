@@ -40,12 +40,20 @@ pub struct BridgeState {
 
 impl BridgeState {
     pub fn new(paths: SupervisorPaths) -> Self {
-        Self::new_with_credentials(paths, CredentialProxy::default())
+        Self::with_parts(
+            paths,
+            CredentialProxy::default(),
+            WorkspaceRegistry::default(),
+        )
     }
 
-    pub fn new_with_credentials(paths: SupervisorPaths, credential_proxy: CredentialProxy) -> Self {
+    pub fn with_parts(
+        paths: SupervisorPaths,
+        credential_proxy: CredentialProxy,
+        workspace_registry: WorkspaceRegistry,
+    ) -> Self {
         let approval_registry = Arc::new(ApprovalRegistry::default());
-        let workspace_registry = Arc::new(WorkspaceRegistry::default());
+        let workspace_registry = Arc::new(workspace_registry);
         Self {
             supervisor: Arc::new(Mutex::new(
                 SidecarSupervisor::with_registries_and_credentials(
