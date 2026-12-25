@@ -81,6 +81,7 @@ describe('a turn the provider refuses', () => {
   async function runTurn(
     retry: object = { enabled: false },
     onText: (sessionId: string, generation: number) => Promise<unknown> = async () => undefined,
+    texts: readonly string[] = ['Hello'],
   ): Promise<AdapterTurnEvent[]> {
     const agentDir = join(root, 'agent');
     const { port } = server.address() as AddressInfo;
@@ -121,20 +122,22 @@ describe('a turn the provider refuses', () => {
       modelId: 'demo',
     });
     const events: AdapterTurnEvent[] = [];
-    const turn = adapter.streamTurn(
-      {
-        requestId: 'turn-1',
-        sessionId: session.id,
-        generation: session.generation,
-        text: 'Hello',
-        retryPrevious: false,
-        images: [],
-      },
-      new AbortController().signal,
-    );
-    for await (const event of turn) {
-      events.push(event);
-      if (event.type === 'text') await onText(session.id, session.generation);
+    for (const [index, text] of texts.entries()) {
+      const turn = adapter.streamTurn(
+        {
+          requestId: `turn-${index + 1}`,
+          sessionId: session.id,
+          generation: session.generation,
+          text,
+          retryPrevious: false,
+          images: [],
+        },
+        new AbortController().signal,
+      );
+      for await (const event of turn) {
+        events.push(event);
+        if (event.type === 'text') await onText(session.id, session.generation);
+      }
     }
     return events;
   }
@@ -175,6 +178,24 @@ describe('a turn the provider refuses', () => {
     ]);
     expect(events.at(-1)?.type).toBe('failed');
     expect(requests).toBe(1);
+  });
+
+  it('does not send a follow-up that was waiting when the turn was stopped', async () => {
+    replies = [breakOff('Half an ans', new Promise(() => undefined)), say('Second reply')];
+    let stopped = false;
+    const events = await runTurn(
+      { enabled: false },
+      async (sessionId, generation) => {
+        if (stopped) return;
+        stopped = true;
+        await adapter?.queueFollowUp(sessionId, generation, 'And then this');
+        await adapter?.stopTurn('turn-1');
+      },
+      ['Hello', 'Something else'],
+    );
+    expect(events.filter((event) => event.type === 'stopped')).toHaveLength(1);
+    expect(events.at(-1)?.type).toBe('complete');
+    expect(requests).toBe(2);
   });
 
   it('completes when a retry succeeds', async () => {

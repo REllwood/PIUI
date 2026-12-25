@@ -618,6 +618,8 @@ export class PiSdkAdapter implements PiAdapter {
     const active = this.#turns.begin(request, signal);
     this.#queueNumbers.set(request.sessionId, 0);
     const abort = () => {
+      // Pi keeps its queue on a stop and would send it after the next reply.
+      runtime.session.clearQueue();
       void runtime.session.abort();
     };
     let unsubscribe: (() => void) | undefined;
