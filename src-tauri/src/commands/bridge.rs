@@ -389,12 +389,6 @@ pub fn bridge_observe_status(state: &BridgeState) -> Result<SidecarStatus, Strin
     Ok(observed)
 }
 
-#[tauri::command]
-pub async fn sidecar_status(state: State<'_, BridgeState>) -> Result<SidecarStatus, String> {
-    // Observing a failure may trigger an automatic restart and handshake.
-    run_blocking(state.inner(), bridge_status_transport).await
-}
-
 async fn run_blocking<T: Send + 'static>(
     state: &BridgeState,
     operation: fn(&BridgeState) -> Result<T, String>,
@@ -503,14 +497,6 @@ pub fn bridge_abandon_snapshot_transport_for_test(
     Ok(())
 }
 
-#[tauri::command]
-pub async fn bridge_send(state: State<'_, BridgeState>, envelope: Envelope) -> Result<(), String> {
-    let transport = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || bridge_send_transport(&transport, &envelope))
-        .await
-        .map_err(|_| "sidecar worker failed".to_string())?
-}
-
 pub fn bridge_stop_transport(state: &BridgeState) -> Result<(), String> {
     let mut supervisor = state
         .supervisor
@@ -520,11 +506,6 @@ pub fn bridge_stop_transport(state: &BridgeState) -> Result<(), String> {
         state.deactivate_generation(generation)?;
     }
     supervisor.stop()
-}
-
-#[tauri::command]
-pub async fn sidecar_stop(state: State<'_, BridgeState>) -> Result<(), String> {
-    run_blocking(state.inner(), bridge_stop_transport).await
 }
 
 #[cfg(test)]
