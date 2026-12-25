@@ -3,6 +3,7 @@
 //   node scripts/inspect-bundle.mjs [path/to/PIUI.app]
 import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -95,10 +96,13 @@ export async function inspectBundle(app) {
     const bytes = await readFile(absolute);
     const text = bytes.toString('latin1');
     if (DEVELOPMENT_ENDPOINT.test(text)) problems.push(`Development endpoint: ${path}`);
-    if (text.includes(root)) problems.push(`Build machine path: ${path}`);
+    if (text.includes(root) || text.includes(`${homedir()}/`)) {
+      problems.push(`Build machine path: ${path}`);
+    }
     if (MACH_O_MAGIC.has(bytes.subarray(0, 4).toString('hex'))) {
       const architectures = run('/usr/bin/lipo', ['-archs', absolute]).stdout.trim();
       if (architectures !== 'arm64') problems.push(`Not arm64 only: ${path} (${architectures})`);
+      if (path !== HOST && path !== NODE) problems.push(`Unexpected native code: ${path}`);
     } else if (!bytes.includes(0) && SECRET_TEXT.test(text)) {
       problems.push(`Credential-shaped text: ${path}`);
     }

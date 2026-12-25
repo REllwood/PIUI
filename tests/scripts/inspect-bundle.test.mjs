@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cp, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, cp, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test, { after, before } from 'node:test';
 import { inspectBundle } from '../../scripts/inspect-bundle.mjs';
@@ -116,6 +116,16 @@ for (const [label, change, expected, sealOptions] of [
     await writeFile(join(contents, 'Resources/resources/sidecar/dist/index.js'), `// ${root}/src`);
     await writeManifest(app);
   }, /Build machine path/u],
+  ['a path in the home folder of whoever built it', async (contents, app) => {
+    await writeFile(join(contents, 'Resources/resources/sidecar/dist/index.js'), `// ${homedir()}/.cargo/registry`);
+    await writeManifest(app);
+  }, /Build machine path/u],
+  ['a native module', async (contents, app) => {
+    const module = join(contents, 'Resources/resources/sidecar/dist/module.node');
+    compile(module);
+    await chmod(module, 0o644);
+    await writeManifest(app);
+  }, /Unexpected native code: .*sidecar\/dist\/module\.node/u],
   ['an Intel executable', (contents) => compile(join(contents, 'MacOS/piui'), 'x86_64'), /Not arm64 only: Contents\/MacOS\/piui \(x86_64\)/u],
   ['a third executable', async (contents, app) => {
     compile(join(contents, 'Resources/resources/sidecar/dist/tool'));
