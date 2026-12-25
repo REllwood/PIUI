@@ -43,6 +43,7 @@ struct CredentialSheetControllerIvars {
     validation_label: Retained<NSTextField>,
     save_button: Retained<NSButton>,
     save_shape: Retained<NSBox>,
+    palette: Palette,
     revealing: Cell<bool>,
     completion_sender: RefCell<Option<CompletionSender>>,
     completed: Cell<bool>,
@@ -179,13 +180,17 @@ impl CredentialSheetController {
     fn new(
         mtm: MainThreadMarker,
         provider_label: &str,
-        palette: &Palette,
+        palette: Palette,
         completion_sender: CompletionSender,
     ) -> (Retained<Self>, Retained<NSView>) {
         let content = NSView::initWithFrame(
             NSView::alloc(mtm),
             rect(0.0, 0.0, SHEET_WIDTH, SHEET_HEIGHT),
         );
+        // macOS tints a sheet's own background, so PIUI paints over all of it.
+        let backdrop = style::backdrop(mtm, content.frame(), palette.surface, palette.surface);
+        backdrop.setCornerRadius(0.0);
+        content.addSubview(&backdrop);
 
         let title = NSTextField::labelWithString(
             &NSString::from_str(&format!("Add an API key for {provider_label}")),
@@ -303,6 +308,7 @@ impl CredentialSheetController {
             validation_label,
             save_button,
             save_shape,
+            palette,
             revealing: Cell::new(false),
             completion_sender: RefCell::new(Some(completion_sender)),
             completed: Cell::new(false),
@@ -367,10 +373,18 @@ impl CredentialSheetController {
     }
 
     fn set_ready_to_save(&self, ready: bool) {
-        self.ivars().save_button.setEnabled(ready);
-        self.ivars()
-            .save_shape
-            .setAlphaValue(if ready { 1.0 } else { 0.45 });
+        let palette = &self.ivars().palette;
+        let (fill, label) = if ready {
+            (palette.primary, palette.primary_on)
+        } else {
+            (palette.field, palette.muted)
+        };
+        let save_button = &self.ivars().save_button;
+        save_button.setEnabled(ready);
+        save_button.setContentTintColor(Some(&style::colour(label)));
+        let shape = &self.ivars().save_shape;
+        shape.setFillColor(&style::colour(fill));
+        shape.setBorderColor(&style::colour(fill));
     }
 
     fn update_key_view_loop(&self) {
@@ -577,7 +591,7 @@ pub(crate) async fn present(
 
             let palette = Palette::new(dark);
             let (controller, content) =
-                CredentialSheetController::new(mtm, &provider_label, &palette, sender);
+                CredentialSheetController::new(mtm, &provider_label, palette, sender);
             // SAFETY: The content rect and style are plain values, and the sheet
             // is retained by the completion block until it has been dismissed.
             let sheet = unsafe {

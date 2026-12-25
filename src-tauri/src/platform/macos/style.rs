@@ -8,6 +8,7 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{MainThreadMarker, NSRect, NSString};
 
+#[derive(Clone, Copy)]
 pub(super) struct Palette {
     pub(super) surface: u32,
     pub(super) field: u32,
