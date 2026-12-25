@@ -11,10 +11,7 @@ fn gap_requests_one_snapshot_from_the_last_accepted_sequence() {
     let root = std::env::temp_dir().join(format!(
         "piui-sequencing-{}-{}",
         std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
+        uuid::Uuid::new_v4()
     ));
     fs::create_dir_all(root.join("dist")).unwrap();
     fs::write(root.join("manifest.json"), "{}\n").unwrap();

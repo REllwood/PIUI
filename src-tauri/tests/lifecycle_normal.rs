@@ -200,10 +200,7 @@ fn temporary_fixture(label: &str) -> std::path::PathBuf {
     let root = std::env::temp_dir().join(format!(
         "piui-{label}-{}-{}",
         std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
+        uuid::Uuid::new_v4()
     ));
     fs::create_dir_all(&root).unwrap();
     root

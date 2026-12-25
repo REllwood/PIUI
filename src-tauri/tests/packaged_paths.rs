@@ -1,16 +1,12 @@
 use piui_lib::supervisor::SupervisorPaths;
 use std::fs;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(unix)]
 use std::os::unix::fs::{PermissionsExt, symlink};
 
 fn temporary_bundle() -> PathBuf {
-    let nonce = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
+    let nonce = uuid::Uuid::new_v4();
     std::env::temp_dir().join(format!("piui-bundle-paths-{}-{nonce}", std::process::id()))
 }
 
