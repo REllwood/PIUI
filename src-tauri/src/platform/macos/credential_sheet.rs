@@ -2,17 +2,19 @@ use super::super::{
     CredentialSecretValidation, CredentialSheetDecision, NativeCredentialSheetError,
     credential_secret_validation,
 };
+use super::style::{self, Palette};
 use crate::credentials::SecretMaterial;
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{NSObjectProtocol, ProtocolObject};
 use objc2::{DefinedClass, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSAccessibility, NSAlert, NSAlertFirstButtonReturn, NSButton, NSControlStateValueOff,
-    NSControlStateValueOn, NSControlTextEditingDelegate, NSModalResponse, NSSecureTextField,
-    NSTextField, NSTextFieldDelegate, NSView, NSWindow, NSWindowWillCloseNotification,
+    NSAccessibility, NSAppearanceCustomization, NSBackingStoreType, NSBox, NSButton,
+    NSControlStateValueOff, NSControlStateValueOn, NSControlTextEditingDelegate, NSModalResponse,
+    NSModalResponseCancel, NSModalResponseOK, NSPasteboard, NSPasteboardTypeString,
+    NSSecureTextField, NSTextField, NSTextFieldDelegate, NSView, NSWindow, NSWindowStyleMask,
+    NSWindowTitleVisibility, NSWindowWillCloseNotification,
 };
-use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString};
 use objc2_foundation::{
     MainThreadMarker, NSNotification, NSNotificationCenter, NSObject, NSPoint, NSRect, NSSize,
     NSString, NSUTF8StringEncoding,
@@ -20,10 +22,15 @@ use objc2_foundation::{
 use std::cell::{Cell, RefCell};
 use tauri::WebviewWindow;
 
-const ACCESSORY_WIDTH: f64 = 420.0;
-const ACCESSORY_HEIGHT: f64 = 150.0;
-const FIELD_HEIGHT: f64 = 28.0;
+const PADDING: f64 = 28.0;
+const CONTENT_WIDTH: f64 = 420.0;
+const SHEET_WIDTH: f64 = CONTENT_WIDTH + 2.0 * PADDING;
+const SHEET_HEIGHT: f64 = 340.0;
 const BUTTON_HEIGHT: f64 = 44.0;
+
+const fn rect(x: f64, y: f64, width: f64, height: f64) -> NSRect {
+    NSRect::new(NSPoint::new(x, y), NSSize::new(width, height))
+}
 
 type CredentialSheetOutcome = Result<CredentialSheetDecision, NativeCredentialSheetError>;
 type CompletionSender = tauri::async_runtime::Sender<CredentialSheetOutcome>;
@@ -35,6 +42,8 @@ struct CredentialSheetControllerIvars {
     reveal_button: Retained<NSButton>,
     validation_label: Retained<NSTextField>,
     save_button: Retained<NSButton>,
+    save_shape: Retained<NSBox>,
+    palette: Palette,
     revealing: Cell<bool>,
     completion_sender: RefCell<Option<CompletionSender>>,
     completed: Cell<bool>,
@@ -80,7 +89,7 @@ define_class!(
             let validation = validation_for_value(&value);
             if validation != CredentialSecretValidation::Ready {
                 self.clear_active_field();
-                self.ivars().save_button.setEnabled(false);
+                self.set_ready_to_save(false);
                 let message = match validation {
                     CredentialSecretValidation::Empty => "Enter an API key to continue.",
                     CredentialSecretValidation::TooLong => "The API key is too long.",
@@ -142,6 +151,20 @@ define_class!(
             self.update_validation();
         }
 
+        // SAFETY: The selector is installed only on the Save button, which is
+        // retained by this controller.
+        #[unsafe(method(saveAPIKey:))]
+        fn save_api_key(&self, _sender: &NSButton) {
+            self.end_sheet(NSModalResponseOK);
+        }
+
+        // SAFETY: The selector is installed only on the Cancel button, which
+        // belongs to the sheet this controller is retained by.
+        #[unsafe(method(cancelAPIKey:))]
+        fn cancel_api_key(&self, _sender: &NSButton) {
+            self.end_sheet(NSModalResponseCancel);
+        }
+
         // SAFETY: The controller is registered for this selector only with
         // NSWindowWillCloseNotification from its calling parent window.
         #[unsafe(method(parentWindowWillClose:))]
@@ -152,19 +175,55 @@ define_class!(
 );
 
 impl CredentialSheetController {
+    /// Builds the whole sheet in PIUI's own style. It stays native so the key is
+    /// typed, checked and saved without ever entering the web view.
     fn new(
         mtm: MainThreadMarker,
-        save_button: Retained<NSButton>,
-        cancel_button: &NSButton,
+        provider_label: &str,
+        palette: Palette,
         completion_sender: CompletionSender,
     ) -> (Retained<Self>, Retained<NSView>) {
-        let field_frame = NSRect::new(
-            NSPoint::new(0.0, 82.0),
-            NSSize::new(ACCESSORY_WIDTH, FIELD_HEIGHT),
+        let content = NSView::initWithFrame(
+            NSView::alloc(mtm),
+            rect(0.0, 0.0, SHEET_WIDTH, SHEET_HEIGHT),
         );
+        // macOS tints a sheet's own background, so PIUI paints over all of it.
+        let backdrop = style::backdrop(mtm, content.frame(), palette.surface, palette.surface);
+        backdrop.setCornerRadius(0.0);
+        content.addSubview(&backdrop);
+
+        let title = NSTextField::labelWithString(
+            &NSString::from_str(&format!("Add an API key for {provider_label}")),
+            mtm,
+        );
+        title.setFrame(rect(PADDING, 280.0, CONTENT_WIDTH, 28.0));
+        style::text(&title, 20.0, true, palette.text);
+        let explanation = NSTextField::wrappingLabelWithString(
+            &NSString::from_str(
+                "The key goes straight into the macOS Keychain. PIUI never shows it in the \
+                 main window.",
+            ),
+            mtm,
+        );
+        explanation.setFrame(rect(PADDING, 234.0, CONTENT_WIDTH, 40.0));
+        style::text(&explanation, 13.0, false, palette.muted);
+
+        let field_shape = style::backdrop(
+            mtm,
+            rect(PADDING, 158.0, CONTENT_WIDTH, BUTTON_HEIGHT),
+            palette.field,
+            palette.border,
+        );
+        let field_frame = rect(PADDING + 14.0, 169.0, CONTENT_WIDTH - 28.0, 21.0);
         let secure_field =
             NSSecureTextField::initWithFrame(NSSecureTextField::alloc(mtm), field_frame);
         let reveal_field = NSTextField::initWithFrame(NSTextField::alloc(mtm), field_frame);
+        for field in [&*secure_field as &NSTextField, &*reveal_field] {
+            field.setBordered(false);
+            field.setBezeled(false);
+            field.setDrawsBackground(false);
+            style::text(field, 14.0, false, palette.text);
+        }
         reveal_field.setHidden(true);
         reveal_field.setAutomaticTextCompletionEnabled(false);
         reveal_field.setAllowsEditingTextAttributes(false);
@@ -176,10 +235,8 @@ impl CredentialSheetController {
         reveal_field.setAccessibilityLabel(Some(&NSString::from_str("API key")));
 
         let label = NSTextField::labelWithString(&NSString::from_str("API key"), mtm);
-        label.setFrame(NSRect::new(
-            NSPoint::new(0.0, 116.0),
-            NSSize::new(ACCESSORY_WIDTH, 20.0),
-        ));
+        label.setFrame(rect(PADDING, 208.0, CONTENT_WIDTH, 18.0));
+        style::text(&label, 13.0, true, palette.text);
         // SAFETY: The label and both fields are retained by the same accessory
         // view/controller lifetime.
         unsafe {
@@ -189,25 +246,24 @@ impl CredentialSheetController {
 
         let validation_label =
             NSTextField::labelWithString(&NSString::from_str("Enter an API key to continue."), mtm);
-        validation_label.setFrame(NSRect::new(
-            NSPoint::new(0.0, 58.0),
-            NSSize::new(ACCESSORY_WIDTH, 18.0),
-        ));
+        validation_label.setFrame(rect(PADDING, 134.0, CONTENT_WIDTH, 18.0));
+        style::text(&validation_label, 12.0, false, palette.muted);
 
-        // SAFETY: The target and selector are installed after the controller
-        // is initialised and retained for the lifetime of this button.
-        let paste_button = unsafe {
-            NSButton::buttonWithTitle_target_action(
-                &NSString::from_str("Paste API key"),
-                None,
-                None,
-                mtm,
-            )
-        };
-        paste_button.setFrame(NSRect::new(
-            NSPoint::new(0.0, 0.0),
-            NSSize::new(150.0, BUTTON_HEIGHT),
-        ));
+        for view in [&*title, &*explanation, &*label, &*validation_label] {
+            content.addSubview(view);
+        }
+        content.addSubview(&field_shape);
+        content.addSubview(&secure_field);
+        content.addSubview(&reveal_field);
+
+        let quiet = (palette.surface, palette.border, palette.text);
+        let (paste_button, _) = style::button(
+            mtm,
+            &content,
+            "Paste API key",
+            rect(PADDING, 82.0, 136.0, BUTTON_HEIGHT),
+            quiet,
+        );
         paste_button.setAccessibilityHelp(Some(&NSString::from_str(
             "Pastes text from the clipboard into the protected API key field.",
         )));
@@ -221,29 +277,29 @@ impl CredentialSheetController {
                 mtm,
             )
         };
-        reveal_button.setFrame(NSRect::new(
-            NSPoint::new(166.0, 0.0),
-            NSSize::new(180.0, BUTTON_HEIGHT),
-        ));
+        reveal_button.setFrame(rect(PADDING + 152.0, 82.0, 180.0, BUTTON_HEIGHT));
+        content.addSubview(&reveal_button);
         reveal_button.setAccessibilityHelp(Some(&NSString::from_str(
-            "Shows or hides the API key inside this protected macOS sheet.",
+            "Shows or hides the API key inside this window.",
         )));
 
-        let accessory = NSView::initWithFrame(
-            NSView::alloc(mtm),
-            NSRect::new(
-                NSPoint::new(0.0, 0.0),
-                NSSize::new(ACCESSORY_WIDTH, ACCESSORY_HEIGHT),
-            ),
+        let (cancel_button, _) = style::button(
+            mtm,
+            &content,
+            "Cancel",
+            rect(SHEET_WIDTH - PADDING - 212.0, PADDING, 96.0, BUTTON_HEIGHT),
+            quiet,
         );
-        accessory.addSubview(&label);
-        accessory.addSubview(&secure_field);
-        accessory.addSubview(&reveal_field);
-        accessory.addSubview(&validation_label);
-        accessory.addSubview(&paste_button);
-        accessory.addSubview(&reveal_button);
+        let (save_button, save_shape) = style::button(
+            mtm,
+            &content,
+            "Save key",
+            rect(SHEET_WIDTH - PADDING - 104.0, PADDING, 104.0, BUTTON_HEIGHT),
+            (palette.primary, palette.primary, palette.primary_on),
+        );
+        save_button.setKeyEquivalent(&NSString::from_str("\r"));
+        cancel_button.setKeyEquivalent(&NSString::from_str("\u{1b}"));
 
-        save_button.setEnabled(false);
         let this = Self::alloc(mtm).set_ivars(CredentialSheetControllerIvars {
             secure_field,
             reveal_field,
@@ -251,6 +307,8 @@ impl CredentialSheetController {
             reveal_button,
             validation_label,
             save_button,
+            save_shape,
+            palette,
             revealing: Cell::new(false),
             completion_sender: RefCell::new(Some(completion_sender)),
             completed: Cell::new(false),
@@ -258,6 +316,7 @@ impl CredentialSheetController {
         });
         // SAFETY: NSObject's init signature is correct for this subclass.
         let this: Retained<Self> = unsafe { msg_send![super(this), init] };
+        this.set_ready_to_save(false);
 
         // SAFETY: The controller implements each installed selector and both
         // text fields' delegate protocols, and the controller is retained by
@@ -269,6 +328,10 @@ impl CredentialSheetController {
                     .paste_button
                     .setAction(Some(sel!(pasteAPIKey:)));
             }
+            this.ivars().save_button.setTarget(Some(&*this));
+            this.ivars().save_button.setAction(Some(sel!(saveAPIKey:)));
+            cancel_button.setTarget(Some(&*this));
+            cancel_button.setAction(Some(sel!(cancelAPIKey:)));
             this.ivars().reveal_button.setTarget(Some(&*this));
             this.ivars()
                 .reveal_button
@@ -291,14 +354,37 @@ impl CredentialSheetController {
             }
             this.ivars()
                 .reveal_button
-                .setNextKeyView(Some(cancel_button));
+                .setNextKeyView(Some(&cancel_button));
             cancel_button.setNextKeyView(Some(&this.ivars().save_button));
             this.ivars()
                 .save_button
                 .setNextKeyView(Some(&this.ivars().secure_field));
         }
 
-        (this, accessory)
+        (this, content)
+    }
+
+    fn end_sheet(&self, response: NSModalResponse) {
+        if let Some(sheet) = self.ivars().secure_field.window()
+            && let Some(parent) = sheet.sheetParent()
+        {
+            parent.endSheet_returnCode(&sheet, response);
+        }
+    }
+
+    fn set_ready_to_save(&self, ready: bool) {
+        let palette = &self.ivars().palette;
+        let (fill, label) = if ready {
+            (palette.primary, palette.primary_on)
+        } else {
+            (palette.field, palette.muted)
+        };
+        let save_button = &self.ivars().save_button;
+        save_button.setEnabled(ready);
+        save_button.setContentTintColor(Some(&style::colour(label)));
+        let shape = &self.ivars().save_shape;
+        shape.setFillColor(&style::colour(fill));
+        shape.setBorderColor(&style::colour(fill));
     }
 
     fn update_key_view_loop(&self) {
@@ -323,7 +409,7 @@ impl CredentialSheetController {
         let validation = validation_for_value(&value);
         if validation == CredentialSecretValidation::TooLong {
             self.clear_active_field();
-            self.ivars().save_button.setEnabled(false);
+            self.set_ready_to_save(false);
             self.ivars()
                 .validation_label
                 .setStringValue(&NSString::from_str("The API key is too long."));
@@ -331,7 +417,7 @@ impl CredentialSheetController {
         }
 
         let valid = validation == CredentialSecretValidation::Ready;
-        self.ivars().save_button.setEnabled(valid);
+        self.set_ready_to_save(valid);
         let message = if validation == CredentialSecretValidation::Empty {
             "Enter an API key to continue."
         } else {
@@ -378,7 +464,7 @@ impl CredentialSheetController {
             unsafe { window.endEditingFor(None) };
         }
 
-        let outcome = if response == NSAlertFirstButtonReturn {
+        let outcome = if response == NSModalResponseOK {
             let value = if self.ivars().revealing.get() {
                 self.ivars().reveal_field.stringValue()
             } else {
@@ -484,6 +570,7 @@ mod tests {
 pub(crate) async fn present(
     window: WebviewWindow,
     provider_label: String,
+    dark: bool,
 ) -> Result<CredentialSheetDecision, NativeCredentialSheetError> {
     let (sender, mut receiver) = tauri::async_runtime::channel(1);
     window
@@ -502,33 +589,43 @@ pub(crate) async fn present(
                 return;
             };
 
-            let alert = NSAlert::new(mtm);
-            alert.setMessageText(&NSString::from_str(&format!(
-                "Add an API key for {provider_label}"
-            )));
-            alert.setInformativeText(&NSString::from_str(
-                "The API key stays in this macOS sheet and is saved in Keychain.",
-            ));
-            let save_button = alert.addButtonWithTitle(&NSString::from_str("Save"));
-            let cancel_button = alert.addButtonWithTitle(&NSString::from_str("Cancel"));
-            let (controller, accessory) =
-                CredentialSheetController::new(mtm, save_button, &cancel_button, sender);
-            alert.setAccessoryView(Some(&accessory));
-            alert.layout();
-            let sheet_window = alert.window();
-            sheet_window.setInitialFirstResponder(Some(&controller.ivars().secure_field));
+            let palette = Palette::new(dark);
+            let (controller, content) =
+                CredentialSheetController::new(mtm, &provider_label, palette, sender);
+            // SAFETY: The content rect and style are plain values, and the sheet
+            // is retained by the completion block until it has been dismissed.
+            let sheet = unsafe {
+                NSWindow::initWithContentRect_styleMask_backing_defer(
+                    NSWindow::alloc(mtm),
+                    content.frame(),
+                    NSWindowStyleMask::Titled | NSWindowStyleMask::FullSizeContentView,
+                    NSBackingStoreType::Buffered,
+                    false,
+                )
+            };
+            // SAFETY: Rust owns this window, so closing it must not release it.
+            unsafe { sheet.setReleasedWhenClosed(false) };
+            sheet.setTitlebarAppearsTransparent(true);
+            sheet.setTitleVisibility(NSWindowTitleVisibility::Hidden);
+            sheet.setTitle(&NSString::from_str("Add an API key"));
+            sheet.setAppearance(palette.appearance().as_deref());
+            sheet.setBackgroundColor(Some(&style::colour(palette.surface)));
+            sheet.setContentView(Some(&content));
+            sheet.setInitialFirstResponder(Some(&controller.ivars().secure_field));
 
             controller.observe_parent_close(&parent);
             let completion_parent = parent.clone();
             let completion_controller = controller.clone();
+            let completion_sheet = sheet.clone();
             let completion: RcBlock<dyn Fn(NSModalResponse) + 'static> =
                 RcBlock::new(move |response| {
+                    completion_sheet.orderOut(None);
                     if completion_controller.complete_with_response(response) {
                         completion_parent.makeKeyAndOrderFront(None);
                     }
                 });
-            alert.beginSheetModalForWindow_completionHandler(&parent, Some(&completion));
-            sheet_window.makeFirstResponder(Some(&controller.ivars().secure_field));
+            parent.beginSheet_completionHandler(&sheet, Some(&completion));
+            sheet.makeFirstResponder(Some(&controller.ivars().secure_field));
         })
         .map_err(|_| NativeCredentialSheetError::unavailable())?;
 

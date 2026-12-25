@@ -1091,6 +1091,11 @@ fn report_helper_output(diagnostics: &Mutex<VecDeque<String>>) {
     }
 }
 
+/// macOS checks the bundled runtime the first time it runs, which makes that
+/// start several times slower than any later one. On a busy or older Mac ten
+/// seconds was not enough.
+const HANDSHAKE_DEADLINE: Duration = Duration::from_secs(45);
+
 struct RunningSidecar {
     generation: u64,
     child: Child,
@@ -1230,7 +1235,7 @@ impl SidecarSupervisor {
             StderrRedactor::for_current_user(),
         );
         let mut decoder = ProtocolDecoder::default();
-        let handshake = match raw_receiver.recv_timeout(Duration::from_secs(10)) {
+        let handshake = match raw_receiver.recv_timeout(HANDSHAKE_DEADLINE) {
             Ok(RawFrame::Line(line)) => decoder
                 .decode(&line)
                 .map_err(|_| "sidecar stdout protocol violation".to_string()),
@@ -1325,6 +1330,10 @@ impl SidecarSupervisor {
         self.record_failure(error.clone());
         let _ = terminate_group(&mut child, process_group);
         Err(error)
+    }
+
+    pub(crate) fn credential_proxy(&self) -> CredentialProxy {
+        self.credential_proxy.clone()
     }
 
     /// Every failure passes through here, so an automatic restart can recover

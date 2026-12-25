@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>Pi needs this to work in a project you keep on your Desktop.</string>
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>Pi needs this to work in a project you keep in Documents.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>Pi needs this to work in a project you keep in Downloads.</string>
+  <key>NSNetworkVolumesUsageDescription</key>
+  <string>Pi needs this to work in a project you keep on a network drive.</string>
+  <key>NSRemovableVolumesUsageDescription</key>
+  <string>Pi needs this to work in a project you keep on an external drive.</string>
+</dict>
+</plist>

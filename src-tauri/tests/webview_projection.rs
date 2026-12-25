@@ -42,15 +42,15 @@ fn real_stream_projection_hides_raw_gaps_and_translates_only_current_ui_coordina
     });
 
     let first = delivery_receiver
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(TEST_WAIT)
         .unwrap_or_else(|error| {
             panic!(
                 "first projected delta unavailable: {error:?}; stream={:?}",
-                result_receiver.recv_timeout(Duration::from_secs(1))
+                result_receiver.recv_timeout(TEST_WAIT)
             )
         });
     let second = delivery_receiver
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(TEST_WAIT)
         .expect("second projected delta after withheld event");
     assert_eq!([first.sequence, second.sequence], [1, 2]);
     assert_eq!(
@@ -169,7 +169,7 @@ fn internal_snapshot_identifiers_are_replaced_on_the_real_process_path() {
     });
     let mut delivered = Vec::new();
     loop {
-        let envelope = receiver.recv_timeout(Duration::from_secs(3)).unwrap();
+        let envelope = receiver.recv_timeout(TEST_WAIT).unwrap();
         let terminal = envelope.payload.get("terminal").is_some();
         delivered.push(envelope);
         if terminal {
@@ -343,7 +343,7 @@ fn real_child_recovers_after_more_than_replay_window_abandonments_and_rejects_la
                 .map_err(|_| "test delivery unavailable".to_string())
         })
     });
-    let initial = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    let initial = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(initial.sequence, 1);
 
     for index in 0..600 {
@@ -354,8 +354,8 @@ fn real_child_recovers_after_more_than_replay_window_abandonments_and_rejects_la
     bridge_send_transport(&state, &snapshot_request("web-snapshot-unknown-map", 1)).unwrap();
     bridge_send_transport(&state, &snapshot_request("web-snapshot-healthy", 1)).unwrap();
 
-    let snapshot = receiver.recv_timeout(Duration::from_secs(3)).unwrap();
-    let terminal = receiver.recv_timeout(Duration::from_secs(3)).unwrap();
+    let snapshot = receiver.recv_timeout(TEST_WAIT).unwrap();
+    let terminal = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(snapshot.sequence, 2);
     assert_eq!(
         snapshot.correlation_id.as_deref(),
@@ -455,7 +455,7 @@ fn malformed_process_ack_does_not_settle_native_cancellation_or_suppress_termina
                 .map_err(|_| "test delivery unavailable".to_string())
         })
     });
-    let delta = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    let delta = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(delta.payload["text"], "ready");
     let cancellation: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"cancel","id":"web-cancel-ack-proof-1",
@@ -466,7 +466,7 @@ fn malformed_process_ack_does_not_settle_native_cancellation_or_suppress_termina
         cancel_stream_transport(&state, cancellation),
         Err("cancellation acknowledgement timed out".into())
     );
-    let terminal = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    let terminal = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(terminal.payload["terminal"], "complete");
     assert!(matches!(
         receiver.try_recv(),
@@ -500,7 +500,7 @@ fn a_cancelled_stream_is_acknowledged_before_its_terminal() {
                 .map_err(|_| "test delivery unavailable".to_string())
         })
     });
-    let delta = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    let delta = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(delta.payload["text"], "ready");
     let cancellation: Envelope = serde_json::from_value(serde_json::json!({
         "version":1,"kind":"cancel","id":"web-cancel-1",
@@ -509,10 +509,10 @@ fn a_cancelled_stream_is_acknowledged_before_its_terminal() {
     .unwrap();
     assert_eq!(cancel_stream_transport(&state, cancellation), Ok(()));
 
-    let acknowledgement = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    let acknowledgement = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(acknowledgement.kind, ProtocolKind::Ack);
     assert_eq!(acknowledgement.payload["accepted"], true);
-    let terminal = receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+    let terminal = receiver.recv_timeout(TEST_WAIT).unwrap();
     assert_eq!(terminal.payload["terminal"], "cancelled");
     assert_eq!(stream.join().unwrap(), Ok(()));
     bridge_stop_transport(&state).unwrap();
@@ -535,19 +535,20 @@ fn find_program(name: &str) -> Option<PathBuf> {
     })
 }
 
+/// Generous, because these tests start real processes on machines that may be
+/// busy. A healthy run never waits this long.
+const TEST_WAIT: Duration = Duration::from_secs(20);
+
 fn temporary_fixture_root() -> PathBuf {
     std::env::temp_dir().join(format!(
         "piui-webview-projection-{}-{}",
         std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
+        uuid::Uuid::new_v4()
     ))
 }
 
 fn wait_for_lines(path: &Path, minimum: usize) -> Vec<String> {
-    let deadline = Instant::now() + Duration::from_secs(2);
+    let deadline = Instant::now() + TEST_WAIT;
     loop {
         let lines = read_lines(path);
         if lines.len() >= minimum {

@@ -53,13 +53,17 @@ describe('Tauri authority boundary', () => {
     expect(registered).not.toContain('http_request');
   });
 
-  it('keeps the sole production window on core-only capability permissions', () => {
+  it('lets the main window listen, unlisten and be dragged, and nothing else', () => {
     const capability = JSON.parse(
       readFileSync(resolve(root, 'src-tauri/capabilities/default.json'), 'utf8'),
     ) as { windows: string[]; permissions: string[] };
     expect(capability.windows).toEqual(['main']);
-    expect(capability.permissions).toEqual(['core:default']);
-    expect(JSON.stringify(capability)).not.toMatch(/shell|filesystem|fs:|http|process/iu);
+    expect(capability.permissions).toEqual([
+      'core:event:allow-listen',
+      'core:event:allow-unlisten',
+      'core:window:allow-start-dragging',
+      'core:window:allow-internal-toggle-maximize',
+    ]);
   });
 
   it('uses the exact restrictive content policies, in the app and in development', () => {

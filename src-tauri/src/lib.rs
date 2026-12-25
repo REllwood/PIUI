@@ -34,15 +34,34 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(security::navigation::init())
         .plugin(tauri_plugin_notification::init())
+        .on_page_load(|webview, payload| {
+            // The window stays hidden until there is something in it, so nobody
+            // sees an empty grey frame while the interface loads.
+            if payload.event() == tauri::webview::PageLoadEvent::Finished {
+                let _ = webview.window().show();
+            }
+        })
         .setup(|app| {
             use tauri::Manager;
             let paths = supervisor::SupervisorPaths::from_app(app.handle())
                 .map_err(std::io::Error::other)?;
             let application_data_directory =
                 app.path().app_data_dir().map_err(std::io::Error::other)?;
-            app.manage(commands::application::AppStorageState::new(
-                application_data_directory,
-            ));
+            let storage = commands::application::AppStorageState::new(application_data_directory);
+            if let Some(window) = app.get_webview_window("main") {
+                // Matches `--canvas` in the theme files, so the first frame does
+                // not flash a different colour.
+                let system_is_dark = window
+                    .theme()
+                    .is_ok_and(|theme| theme == tauri::Theme::Dark);
+                let canvas = if storage.prefers_dark(system_is_dark) {
+                    tauri::window::Color(0x08, 0x0a, 0x09, 0xff)
+                } else {
+                    tauri::window::Color(0xf2, 0xf4, 0xef, 0xff)
+                };
+                let _ = window.set_background_color(Some(canvas));
+            }
+            app.manage(storage);
             app.manage(platform::attachments::AttachmentRegistry::default());
             platform::menu::install(app)?;
             let credential_proxy = credentials::CredentialProxy::default();

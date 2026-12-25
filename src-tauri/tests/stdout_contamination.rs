@@ -3,13 +3,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 fn fixture_root(name: &str, script: &str) -> (PathBuf, SupervisorPaths) {
-    let nonce = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
+    let nonce = uuid::Uuid::new_v4();
     let root = std::env::temp_dir().join(format!("piui-{name}-{}-{nonce}", std::process::id()));
     fs::create_dir_all(root.join("dist")).unwrap();
     fs::write(root.join("dist/index.js"), script).unwrap();
