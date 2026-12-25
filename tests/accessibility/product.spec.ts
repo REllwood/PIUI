@@ -81,7 +81,7 @@ test('Toolbar search and workspace actions are operable', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Architecture gate' })).toBeVisible();
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByPlaceholder('Search sessions, projects or branches')).toBeFocused();
-  await page.getByRole('button', { name: 'More workspace actions' }).click();
+  await page.getByRole('button', { name: /^Commands/ }).click();
   await expect(page.getByRole('dialog', { name: 'Search commands' })).toBeVisible();
   await page.getByRole('button', { name: 'Close command menu' }).click();
   await navigation.getByRole('button', { name: 'New conversation' }).click();
