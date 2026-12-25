@@ -31,6 +31,14 @@ const say = (text: string): Reply => (response) => {
   response.end(`${chunk({ role: 'assistant', content: text })}${chunk({}, 'stop')}data: [DONE]\n\n`);
 };
 
+const useTool = (text: string): Reply => (response) => {
+  const call = { name: 'read', arguments: JSON.stringify({ path: 'notes.txt' }) };
+  response.writeHead(200, { 'content-type': 'text/event-stream' });
+  response.write(chunk({ role: 'assistant', content: text }));
+  response.write(chunk({ tool_calls: [{ index: 0, id: 'call-1', type: 'function', function: call }] }));
+  response.end(`${chunk({}, 'tool_calls')}data: [DONE]\n\n`);
+};
+
 /** Sends some text, then drops the connection once `release` settles. */
 const breakOff = (text: string, release: Promise<unknown>): Reply => (response) => {
   response.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -202,6 +210,17 @@ describe('a turn the provider refuses', () => {
     replies = [refuse(503, 'overloaded'), say('Hello again')];
     const events = await runTurn({ enabled: true, maxRetries: 2, baseDelayMs: 1 });
     expect(requests).toBeGreaterThan(1);
+    expect(events.at(-1)?.type).toBe('complete');
+  });
+
+  it.each([
+    ['using a tool', useTool('I will look.'), 'I will look.'],
+    ['a retry', breakOff('Half an ans', Promise.resolve()), 'Half an ans'],
+  ])('starts a new paragraph when Pi writes again after %s', async (_label, first, before) => {
+    replies = [first, say('All done.')];
+    const events = await runTurn({ enabled: true, maxRetries: 2, baseDelayMs: 1 });
+    const text = events.map((event) => (event.type === 'text' ? event.text : '')).join('');
+    expect(text).toBe(`${before}\n\nAll done.`);
     expect(events.at(-1)?.type).toBe('complete');
   });
 
