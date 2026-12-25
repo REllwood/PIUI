@@ -176,7 +176,7 @@ export function ModelPicker() {
         aria-expanded={open}
         aria-label={
           currentModel
-            ? `Choose model: ${currentModel.name}${currentModel.reasoning ? `, ${currentThinking?.label} thinking` : ''}`
+            ? `Choose model: ${currentModel.name}${currentModel.reasoning ? ` ${currentThinking?.label} thinking` : ''}`
             : 'Choose a model'
         }
         disabled={busy}
@@ -187,7 +187,7 @@ export function ModelPicker() {
         }
         onClick={show}
       >
-        <span className="model-picker__trigger-name">{currentModel?.name ?? 'Choose a model'}</span>
+        <span className="model-picker__trigger-name">{currentModel?.name ?? 'Choose a model'}</span>{' '}
         {currentModel?.reasoning && (
           <span className="model-picker__trigger-thinking">{currentThinking?.label} thinking</span>
         )}

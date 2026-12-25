@@ -57,7 +57,7 @@ const AUDITED_STYLESHEET_PATHS = new Set([
   '/src/features/sessions/supporting-routes.css',
   '/src/features/settings/settings.css',
 ]);
-const AUDITED_VITE_DEPENDENCY_PATH = /^\/node_modules\/\.vite\/deps\/(?:chunk-[A-Z0-9]+|rolldown-runtime-[A-Za-z0-9_-]+|core-[A-Za-z0-9_-]+|lib-[A-Za-z0-9_-]+|space-separated-tokens-[A-Za-z0-9_-]+|ccount-[A-Za-z0-9_-]+|css-[A-Za-z0-9_-]+|javascript-[A-Za-z0-9_-]+|react|react-dom|react_jsx-runtime|react_jsx-dev-runtime|react-dom_client|@tauri-apps_api_core|react-markdown|remark-gfm|shiki_core|shiki_engine_javascript|shiki_themes_github-dark-default__mjs|shiki_langs_(?:bash|css|html|javascript|json|markdown|rust|tsx|typescript)__mjs|@shikijs_engine-javascript|@shikijs_themes_github-dark-default|@shikijs_langs_(?:bash|css|html|javascript|json|markdown|rust|tsx|typescript))\.js$/;
+const AUDITED_VITE_DEPENDENCY_PATH = /^\/node_modules\/\.vite\/deps\/(?:chunk-[A-Z0-9]+|(?:react|react-dom|jsx-runtime)-[A-Za-z0-9_-]+|rolldown-runtime-[A-Za-z0-9_-]+|core-[A-Za-z0-9_-]+|lib-[A-Za-z0-9_-]+|space-separated-tokens-[A-Za-z0-9_-]+|ccount-[A-Za-z0-9_-]+|css-[A-Za-z0-9_-]+|javascript-[A-Za-z0-9_-]+|react|react-dom|react_jsx-runtime|react_jsx-dev-runtime|react-dom_client|@tauri-apps_api_core|react-markdown|remark-gfm|shiki_core|shiki_engine_javascript|shiki_themes_github-dark-default__mjs|shiki_langs_(?:bash|css|html|javascript|json|markdown|rust|tsx|typescript)__mjs|@shikijs_engine-javascript|@shikijs_themes_github-dark-default|@shikijs_langs_(?:bash|css|html|javascript|json|markdown|rust|tsx|typescript))\.js$/;
 
 function requestKey(request: Request): string {
   return `${request.method()} ${request.resourceType()} ${request.url()}`;
