@@ -56,14 +56,15 @@ test('runtime files that only look like documentation are kept', () => {
   }
 });
 
-test('development files and foreign native packages are pruned', () => {
+test('development files and terminal native modules are pruned', () => {
   for (const [path, isDirectory] of [
     ['node_modules/.bin', true],
     ['node_modules/@types', true],
     ['node_modules/@mariozechner/clipboard-darwin-x64', true],
     ['node_modules/@mariozechner/clipboard-linux-arm64-gnu', true],
-    ['node_modules/@earendil-works/pi-tui/native/win32', true],
-    ['node_modules/@earendil-works/pi-tui/native/darwin/prebuilds/darwin-x64', true],
+    ['node_modules/@mariozechner/clipboard-darwin-arm64', true],
+    ['node_modules/@earendil-works/pi-tui/native', true],
+    ['node_modules/@earendil-works/pi-tui/native/darwin/prebuilds/darwin-arm64', true],
     ['node_modules/package/docs', true],
     ['node_modules/package/index.d.ts', false],
     ['node_modules/package/index.d.mts', false],
@@ -76,8 +77,9 @@ test('development files and foreign native packages are pruned', () => {
     assert.equal(isPrunedFromClosure(path, isDirectory), true, path);
   }
   for (const [path, isDirectory] of [
-    ['node_modules/@mariozechner/clipboard-darwin-arm64', true],
-    ['node_modules/@earendil-works/pi-tui/native/darwin/prebuilds/darwin-arm64', true],
+    ['node_modules/@mariozechner/clipboard', true],
+    ['node_modules/@earendil-works/pi-tui/dist', true],
+    ['node_modules/@earendil-works/pi-tui/dist/native-platform.js', false],
     ['node_modules/package/dist', true],
     ['node_modules/package/index.js', false],
     ['node_modules/package/LICENSE', false],
