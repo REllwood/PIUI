@@ -2,6 +2,7 @@ import {
   fauxAssistantMessage,
   fauxProvider,
   fauxToolCall,
+  isContextOverflow,
   type AssistantMessage,
   type AuthEvent,
   type AuthInteraction,
@@ -15,6 +16,7 @@ import {
 export const publicFauxAssistantMessage = fauxAssistantMessage;
 export const publicFauxProvider = fauxProvider;
 export const publicFauxToolCall = fauxToolCall;
+export const publicIsContextOverflow = isContextOverflow;
 export type PublicAssistantMessage = AssistantMessage;
 export type PublicAiProvider = Provider;
 export type PublicSimpleStreamOptions = SimpleStreamOptions;

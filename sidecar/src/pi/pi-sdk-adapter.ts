@@ -49,6 +49,7 @@ import {
 import { TypedSettingsAdapter, isThinkingLevel, type SettingScope } from './settings.js';
 import { ResourceRegistry } from './resources.js';
 import { TextDeltaCoalescer } from './text-coalescer.js';
+import { turnFailureCode } from './turn-failures.js';
 import { TurnRegistry } from './turns.js';
 
 export class PiSdkAdapter implements PiAdapter {
@@ -617,6 +618,8 @@ export class PiSdkAdapter implements PiAdapter {
     const active = this.#turns.begin(request, signal);
     this.#queueNumbers.set(request.sessionId, 0);
     const abort = () => {
+      // Pi keeps its queue on a stop and would send it after the next reply.
+      runtime.session.clearQueue();
       void runtime.session.abort();
     };
     let unsubscribe: (() => void) | undefined;
@@ -646,6 +649,7 @@ export class PiSdkAdapter implements PiAdapter {
       const pending: AdapterTurnEvent[] = [];
       let wake: (() => void) | undefined;
       let terminal = false;
+      let failure: string | undefined;
       const push = (event: Omit<AdapterTurnEvent, 'requestId' | 'sequence'>) => {
         pending.push({ ...event, requestId: request.requestId, sequence: active.nextSequence() });
         const release = wake;
@@ -654,9 +658,30 @@ export class PiSdkAdapter implements PiAdapter {
       };
       const coalescer = new TextDeltaCoalescer((value) => push({ type: 'text', text: value }));
       text = coalescer;
+      let wrote = false;
+      let gap = '';
       unsubscribe = runtime.session.subscribe((event) => {
         if (event.type === 'message_update' && event.assistantMessageEvent.type === 'text_delta') {
-          coalescer.push(event.assistantMessageEvent.delta);
+          const { delta } = event.assistantMessageEvent;
+          if (!delta) return;
+          coalescer.push(gap + delta);
+          wrote = true;
+          gap = '';
+        } else if (event.type === 'message_end' && event.message.role === 'assistant') {
+          // One turn can hold several messages: after a tool, a retry or a
+          // follow-up. Each one starts its own paragraph.
+          if (wrote) gap = '\n\n';
+          // Pi retries by itself, so only the last reply decides the turn.
+          failure =
+            event.message.stopReason === 'error'
+              ? turnFailureCode(event.message.errorMessage)
+              : undefined;
+        } else if (event.type === 'agent_end') {
+          // Left alone, Pi would send a queued follow-up straight after the reply
+          // it depends on failed. It recovers a conversation that is too long.
+          if (failure && !event.willRetry && failure !== 'conversation-too-long') {
+            runtime.session.clearQueue();
+          }
         } else if (event.type === 'tool_execution_start') {
           coalescer.flush();
           push({
@@ -687,7 +712,9 @@ export class PiSdkAdapter implements PiAdapter {
             await this.#finishOwnTurn(runtime, turn);
             coalescer.flush();
             terminal = true;
-            push({ type: active.controller.signal.aborted ? 'stopped' : 'complete' });
+            if (active.controller.signal.aborted) push({ type: 'stopped' });
+            else if (failure) push({ type: 'failed', code: failure });
+            else push({ type: 'complete' });
           },
           async (error: unknown) => {
             runtime.session.clearQueue();
@@ -697,7 +724,7 @@ export class PiSdkAdapter implements PiAdapter {
             const code =
               error instanceof Error && error.message === 'This action was not approved.'
                 ? 'tool-not-approved'
-                : 'provider-turn-failed';
+                : turnFailureCode(error instanceof Error ? error.message : undefined);
             push({ type: active.controller.signal.aborted ? 'stopped' : 'failed', code });
           },
         )
